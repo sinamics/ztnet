@@ -399,12 +399,17 @@
 			"buttons": {
 				"viewStashedMembers": "Afficher les membres cachés",
 				"viewPermanentlyDeletedMembers": "Afficher les membres supprimés définitivement",
-				"deleteAll": "Supprimer Tous les Cachés ({count})"
+				"deleteAll": "Supprimer Tous les Cachés ({count})",
+				"remove": "Supprimer"
 			},
 			"bulkDelete": {
 				"modalTitle": "Supprimer Tous les Membres Cachés ?",
 				"modalDescription": "Cela supprimera définitivement les {count} membres cachés. Ils resteront dans le contrôleur ZeroTier, mais seront masqués et ne réapparaîtront pas comme nouvelles demandes d'adhésion.",
 				"modalWarning": "Vous pourrez les réactiver plus tard depuis la liste des membres supprimés définitivement."
+			},
+			"remove": {
+				"modalTitle": "Supprimer {id} définitivement ?",
+				"modalDescription": "Le membre est supprimé du contrôleur ZeroTier et de la base de données, avec ses notes. Si l'appareil essaie encore de rejoindre le réseau, il réapparaîtra comme une nouvelle demande d'adhésion."
 			}
 		},
 		"inviteMemberByMail": {

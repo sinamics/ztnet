@@ -399,12 +399,17 @@
 			"buttons": {
 				"viewStashedMembers": "View stashed members",
 				"viewPermanentlyDeletedMembers": "View permanently deleted members",
-				"deleteAll": "Delete All Stashed ({count})"
+				"deleteAll": "Delete All Stashed ({count})",
+				"remove": "Remove"
 			},
 			"bulkDelete": {
 				"modalTitle": "Delete All Stashed Members?",
 				"modalDescription": "This will permanently delete all {count} stashed members. They remain in the ZeroTier controller but are hidden and will not reappear as new join requests.",
 				"modalWarning": "You can re-activate them later from the permanently deleted members list."
+			},
+			"remove": {
+				"modalTitle": "Remove {id} for good?",
+				"modalDescription": "The member is removed from the ZeroTier controller and the database, together with its notes. If the device still tries to join the network, it comes back as a new join request."
 			}
 		},
 		"inviteMemberByMail": {

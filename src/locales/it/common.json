@@ -399,12 +399,17 @@
 			"buttons": {
 				"viewStashedMembers": "Mostra membri archiviati",
 				"viewPermanentlyDeletedMembers": "Mostra membri eliminati definitivamente",
-				"deleteAll": "Elimina tutti i membri archiviati ({count})"
+				"deleteAll": "Elimina tutti i membri archiviati ({count})",
+				"remove": "Rimuovi"
 			},
 			"bulkDelete": {
 				"modalTitle": "Eliminare tutti i membri archiviati?",
 				"modalDescription": "Tutti i {count} membri archiviati verranno eliminati definitivamente. Resteranno nel controller ZeroTier, ma saranno nascosti e non riappariranno come nuove richieste di accesso.",
 				"modalWarning": "Potrai riattivarli in seguito dall'elenco dei membri eliminati definitivamente."
+			},
+			"remove": {
+				"modalTitle": "Rimuovere {id} definitivamente?",
+				"modalDescription": "Il membro viene rimosso dal controller ZeroTier e dal database, insieme alle sue note. Se il dispositivo prova ancora a unirsi alla rete, ricomparirà come nuova richiesta di accesso."
 			}
 		},
 		"inviteMemberByMail": {

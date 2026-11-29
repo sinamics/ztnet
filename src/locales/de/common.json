@@ -399,12 +399,17 @@
 			"buttons": {
 				"viewStashedMembers": "Versteckte Mitglieder anzeigen",
 				"viewPermanentlyDeletedMembers": "Endgültig gelöschte Mitglieder anzeigen",
-				"deleteAll": "Alle Versteckten löschen ({count})"
+				"deleteAll": "Alle Versteckten löschen ({count})",
+				"remove": "Entfernen"
 			},
 			"bulkDelete": {
 				"modalTitle": "Alle versteckten Mitglieder löschen?",
 				"modalDescription": "Dadurch werden alle {count} versteckten Mitglieder endgültig gelöscht. Sie bleiben im ZeroTier-Controller erhalten, werden aber ausgeblendet und erscheinen nicht erneut als neue Beitrittsanfragen.",
 				"modalWarning": "Sie können sie später über die Liste der endgültig gelöschten Mitglieder reaktivieren."
+			},
+			"remove": {
+				"modalTitle": "{id} endgültig entfernen?",
+				"modalDescription": "Das Mitglied wird zusammen mit seinen Notizen aus dem ZeroTier-Controller und der Datenbank entfernt. Wenn das Gerät weiterhin versucht, dem Netzwerk beizutreten, erscheint es wieder als neue Beitrittsanfrage."
 			}
 		},
 		"inviteMemberByMail": {

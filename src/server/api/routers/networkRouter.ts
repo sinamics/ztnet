@@ -42,6 +42,7 @@ import {
 	queryMemberStatusEvents,
 } from "../services/memberStatusLogService";
 import { MemberStatusEventQuerySchema } from "./_schema";
+import { REMOVE_PERMANENTLY_DELETED_ROLE } from "./memberRouter";
 
 const RouteSchema = z.object({
 	target: z
@@ -156,6 +157,7 @@ export const networkRouter = createTRPCRouter({
 					zombieMembers: [] as SerializedMemberRow[],
 					permanentlyDeletedMembers: [] as SerializedMemberRow[],
 					canChangeNetworkConfig: true,
+					canRemovePermanentlyDeleted: false,
 				};
 			}
 
@@ -328,6 +330,15 @@ export const networkRouter = createTRPCRouter({
 					() => true,
 					() => false,
 				);
+				// Lets the UI show the Remove action in the permanently deleted list
+				const canRemovePermanentlyDeleted = await checkNetworkAccess(
+					ctx,
+					input.nwid,
+					REMOVE_PERMANENTLY_DELETED_ROLE,
+				).then(
+					() => true,
+					() => false,
+				);
 
 				// Construct the final response object using the already fetched network data
 				return {
@@ -349,6 +360,7 @@ export const networkRouter = createTRPCRouter({
 						serializeMemberRow(row),
 					),
 					canChangeNetworkConfig,
+					canRemovePermanentlyDeleted,
 				};
 			} catch (error) {
 				console.error("Error in getNetworkById:", error);

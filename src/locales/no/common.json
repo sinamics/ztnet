@@ -399,12 +399,17 @@
 			"buttons": {
 				"viewStashedMembers": "Se lagrede medlemmer",
 				"viewPermanentlyDeletedMembers": "Se permanent slettede medlemmer",
-				"deleteAll": "Slett Alle Lagrede ({count})"
+				"deleteAll": "Slett Alle Lagrede ({count})",
+				"remove": "Fjern"
 			},
 			"bulkDelete": {
 				"modalTitle": "Slett Alle Lagrede Medlemmer?",
 				"modalDescription": "Dette vil permanent slette alle {count} lagrede medlemmer. De forblir i ZeroTier-kontrolleren, men skjules og vises ikke igjen som nye forespørsler om å bli med.",
 				"modalWarning": "Du kan reaktivere dem senere fra listen over permanent slettede medlemmer."
+			},
+			"remove": {
+				"modalTitle": "Fjerne {id} for godt?",
+				"modalDescription": "Medlemmet fjernes fra ZeroTier-kontrolleren og databasen, sammen med notatene. Hvis enheten fortsatt prøver å bli med i nettverket, kommer den tilbake som en ny forespørsel om å bli med."
 			}
 		},
 		"inviteMemberByMail": {

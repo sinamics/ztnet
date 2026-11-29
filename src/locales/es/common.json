@@ -399,12 +399,17 @@
 			"buttons": {
 				"viewStashedMembers": "Ver miembros almacenados",
 				"viewPermanentlyDeletedMembers": "Ver miembros eliminados permanentemente",
-				"deleteAll": "Eliminar Todos los Almacenados ({count})"
+				"deleteAll": "Eliminar Todos los Almacenados ({count})",
+				"remove": "Eliminar"
 			},
 			"bulkDelete": {
 				"modalTitle": "¿Eliminar Todos los Miembros Almacenados?",
 				"modalDescription": "Esto eliminará permanentemente los {count} miembros almacenados. Permanecerán en el controlador ZeroTier, pero quedarán ocultos y no volverán a aparecer como nuevas solicitudes de unión.",
 				"modalWarning": "Puede reactivarlos más tarde desde la lista de miembros eliminados permanentemente."
+			},
+			"remove": {
+				"modalTitle": "¿Eliminar {id} definitivamente?",
+				"modalDescription": "El miembro se elimina del controlador ZeroTier y de la base de datos, junto con sus notas. Si el dispositivo sigue intentando unirse a la red, volverá a aparecer como una nueva solicitud de unión."
 			}
 		},
 		"inviteMemberByMail": {
