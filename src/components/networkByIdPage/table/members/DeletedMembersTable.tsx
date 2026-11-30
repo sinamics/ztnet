@@ -5,6 +5,7 @@ import { networkByIdInput } from "~/utils/networkQueryInput";
 import { useRouter } from "next/router";
 import { useModalStore } from "~/utils/store";
 import { useTranslations } from "next-intl";
+import { useTrpcApiErrorHandler } from "~/hooks/useTrpcApiHandler";
 import {
 	useReactTable,
 	getCoreRowModel,
@@ -55,9 +56,17 @@ export const DeletedNetworkMembersTable = ({
 	const { mutate: bulkDeleteStashed } = api.networkMember.bulkDeleteStashed.useMutation({
 		onSuccess: invalidate,
 	});
+	const handleApiError = useTrpcApiErrorHandler();
+	const { mutate: removeMember } = api.networkMember.removePermanentlyDeleted.useMutation(
+		{
+			onSuccess: invalidate,
+			onError: handleApiError,
+		},
+	);
+	const canRemove = !!networkById?.canRemovePermanentlyDeleted;
 
 	const columnHelper = createColumnHelper<DeletedMember>();
-	// biome-ignore lint/correctness/useExhaustiveDependencies: static column set
+	// biome-ignore lint/correctness/useExhaustiveDependencies: columns only change with canRemove
 	const columns = useMemo<ColumnDef<DeletedMember>[]>(
 		() => [
 			columnHelper.accessor("authorized", {
@@ -97,14 +106,39 @@ export const DeletedNetworkMembersTable = ({
 					},
 				}) =>
 					permanentlyDeleted ? (
-						<button
-							onClick={() =>
-								updateUser({ nwid, id, organizationId, updateParams: { deleted: false } })
-							}
-							className="btn btn-primary btn-xs"
-						>
-							Re-Activate
-						</button>
+						<span className="space-x-5">
+							<button
+								onClick={() =>
+									updateUser({
+										nwid,
+										id,
+										organizationId,
+										updateParams: { deleted: false },
+									})
+								}
+								className="btn btn-primary btn-xs"
+							>
+								Re-Activate
+							</button>
+							{canRemove ? (
+								<button
+									onClick={() =>
+										callModal({
+											title: (
+												<p>{t("deletedNetworkMembersTable.remove.modalTitle", { id })}</p>
+											),
+											description: (
+												<p>{t("deletedNetworkMembersTable.remove.modalDescription")}</p>
+											),
+											yesAction: () => removeMember({ nwid, id }),
+										})
+									}
+									className="bg-red-800 btn btn-xs hover:bg-red-500"
+								>
+									{t("deletedNetworkMembersTable.buttons.remove")}
+								</button>
+							) : null}
+						</span>
 					) : (
 						<span className="space-x-5">
 							<button
@@ -147,7 +181,7 @@ export const DeletedNetworkMembersTable = ({
 					),
 			}),
 		],
-		[],
+		[canRemove],
 	);
 
 	const [data, setData] = useState<DeletedMember[]>([]);

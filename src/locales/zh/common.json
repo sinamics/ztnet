@@ -399,12 +399,17 @@
 			"buttons": {
 				"viewStashedMembers": "显示隐藏的成员",
 				"viewPermanentlyDeletedMembers": "显示永久删除的成员",
-				"deleteAll": "删除所有隐藏的 ({count})"
+				"deleteAll": "删除所有隐藏的 ({count})",
+				"remove": "移除"
 			},
 			"bulkDelete": {
 				"modalTitle": "删除所有隐藏的成员？",
 				"modalDescription": "这将永久删除所有{count}个隐藏成员。它们会保留在ZeroTier控制器中，但会被隐藏，不会再以新的加入请求出现。",
 				"modalWarning": "您之后可以从永久删除的成员列表中重新激活它们。"
+			},
+			"remove": {
+				"modalTitle": "彻底移除 {id}？",
+				"modalDescription": "该成员及其备注将从 ZeroTier 控制器和数据库中移除。如果设备仍在尝试加入网络，它会作为新的加入请求再次出现。"
 			}
 		},
 		"inviteMemberByMail": {

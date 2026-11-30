@@ -53,6 +53,10 @@ const hasNetworkRole = async (
 export const MEMBER_NOTES_VIEW_ROLE: Role = Role.USER;
 export const MEMBER_NOTES_EDIT_ROLE: Role = Role.USER;
 
+// Removing a permanently deleted member for good lets the device come back as a
+// new join request, so organization networks keep it to admins.
+export const REMOVE_PERMANENTLY_DELETED_ROLE: Role = Role.ADMIN;
+
 export const networkMemberRouter = createTRPCRouter({
 	getAll: protectedProcedure.query(async ({ ctx }) => {
 		const networks = await ctx.prisma.network.findMany({
@@ -1113,6 +1117,72 @@ export const networkMemberRouter = createTRPCRouter({
 				// add error messge that webhook failed
 				throwError(error.message);
 			}
+		}),
+	removePermanentlyDeleted: protectedProcedure
+		.input(
+			z.object({
+				nwid: z.string({ error: "network ID not provided!" }),
+				id: z.string({ error: "memberId not provided!" }),
+			}),
+		)
+		.mutation(async ({ ctx, input }) => {
+			await checkNetworkAccess(ctx, input.nwid, REMOVE_PERMANENTLY_DELETED_ROLE);
+
+			const member = await ctx.prisma.network_members.findFirst({
+				where: { id: input.id, nwid: input.nwid, permanentlyDeleted: true },
+				select: { id: true, nwid_ref: { select: { organizationId: true } } },
+			});
+			if (!member) {
+				return throwError("Member is not permanently deleted!", "NOT_FOUND");
+			}
+
+			// The member stays on the controller while it is permanently deleted.
+			try {
+				await ztController.member_delete({
+					ctx,
+					central: false,
+					nwid: input.nwid,
+					memberId: input.id,
+				});
+			} catch (error) {
+				if ((error as { status?: number }).status !== 404) throw error;
+			}
+
+			// Notes and label assignments are removed with the row (cascade). The flag is
+			// checked again, so a member re-activated during the controller call is kept.
+			const { count } = await ctx.prisma.network_members.deleteMany({
+				where: { id: input.id, nwid: input.nwid, permanentlyDeleted: true },
+			});
+			if (count === 0) {
+				return throwError(
+					"Member was re-activated while it was being removed!",
+					"CONFLICT",
+				);
+			}
+
+			const organizationId = member.nwid_ref.organizationId;
+			await ctx.prisma.activityLog.create({
+				data: {
+					action: `Removed permanently deleted member ${input.id} from network ${input.nwid}`,
+					performedById: ctx.session.user.id,
+					organizationId,
+				},
+			});
+
+			try {
+				await sendWebhook<MemberDeleted>({
+					hookType: HookType.MEMBER_DELETED,
+					organizationId: organizationId ?? undefined,
+					deletedMemberId: input.id,
+					userId: ctx.session.user.id,
+					userEmail: ctx.session.user.email,
+					networkId: input.nwid,
+				});
+			} catch (error) {
+				console.error("Failed to send member deleted webhook:", error);
+			}
+
+			return { removed: true };
 		}),
 	getNotedMemberIds: protectedProcedure
 		.input(z.object({ nwid: z.string() }))

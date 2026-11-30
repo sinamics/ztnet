@@ -399,12 +399,17 @@
 			"buttons": {
 				"viewStashedMembers": "Pokaż ukrytych",
 				"viewPermanentlyDeletedMembers": "Pokaż trwale usuniętych",
-				"deleteAll": "Usuń Wszystkich Ukrytych ({count})"
+				"deleteAll": "Usuń Wszystkich Ukrytych ({count})",
+				"remove": "Usuń"
 			},
 			"bulkDelete": {
 				"modalTitle": "Usunąć wszystkich ukrytych członków?",
 				"modalDescription": "Operacja trwale usunie wszystkich {count} ukrytych członków. Pozostaną oni w kontrolerze ZeroTier, ale zostaną ukryci i nie pojawią się ponownie jako nowe prośby o dołączenie.",
 				"modalWarning": "Możesz ich później ponownie aktywować z listy trwale usuniętych członków."
+			},
+			"remove": {
+				"modalTitle": "Usunąć {id} na stałe?",
+				"modalDescription": "Członek zostanie usunięty z kontrolera ZeroTier i z bazy danych wraz z notatkami. Jeśli urządzenie nadal będzie próbowało dołączyć do sieci, pojawi się ponownie jako nowa prośba o dołączenie."
 			}
 		},
 		"inviteMemberByMail": {

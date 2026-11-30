@@ -11,6 +11,12 @@ jest.mock("next/router", () => ({
 	useRouter: jest.fn(),
 }));
 
+const mockToastError = jest.fn();
+jest.mock("react-hot-toast", () => ({
+	__esModule: true,
+	default: { error: (message: string) => mockToastError(message) },
+}));
+
 const mockCallModal = jest.fn();
 jest.mock("~/utils/store", () => ({
 	useModalStore: (selector: (s: { callModal: jest.Mock }) => unknown) =>
@@ -29,6 +35,7 @@ describe("<DeletedNetworkMembersTable />", () => {
 	const updateUser = jest.fn();
 	const deleteMember = jest.fn();
 	const bulkDeleteStashed = jest.fn();
+	const removeMember = jest.fn();
 
 	const renderTable = (props: { permanentlyDeleted?: boolean }) =>
 		render(
@@ -65,6 +72,60 @@ describe("<DeletedNetworkMembersTable />", () => {
 		(api.networkMember as any).bulkDeleteStashed = {
 			useMutation: jest.fn().mockReturnValue({ mutate: bulkDeleteStashed }),
 		};
+		// biome-ignore lint/suspicious/noExplicitAny: not part of the shared mock
+		(api.networkMember as any).removePermanentlyDeleted = {
+			useMutation: jest.fn().mockReturnValue({ mutate: removeMember }),
+		};
+	});
+
+	const allowRemove = (canRemovePermanentlyDeleted: boolean) => {
+		api.network.getNetworkById.useQuery = jest.fn().mockReturnValue({
+			data: {
+				zombieMembers: [member("stashed01", "Stashed node")],
+				permanentlyDeletedMembers: [member("deleted01", "Deleted node")],
+				canRemovePermanentlyDeleted,
+			},
+			refetch: jest.fn(),
+		});
+	};
+
+	it("hides Remove from users who may not remove permanently deleted members", () => {
+		allowRemove(false);
+		renderTable({ permanentlyDeleted: true });
+
+		expect(screen.getByText("deleted01")).toBeInTheDocument();
+		expect(screen.queryByRole("button", { name: "Remove" })).not.toBeInTheDocument();
+	});
+
+	it("asks for confirmation before removing a permanently deleted member", () => {
+		allowRemove(true);
+		renderTable({ permanentlyDeleted: true });
+
+		const row = screen.getByText("deleted01").closest("tr") as HTMLElement;
+		fireEvent.click(within(row).getByRole("button", { name: "Remove" }));
+
+		expect(removeMember).not.toHaveBeenCalled();
+		expect(mockCallModal).toHaveBeenCalledTimes(1);
+		const { title, description, yesAction } = mockCallModal.mock.calls[0][0];
+		expect(render(title).container.textContent).toBe("Remove deleted01 for good?");
+		expect(render(description).container.textContent).toContain(
+			"it comes back as a new join request",
+		);
+
+		yesAction();
+		expect(removeMember).toHaveBeenCalledWith({ nwid: "nwid-1", id: "deleted01" });
+	});
+
+	it("shows an error when removing fails", () => {
+		allowRemove(true);
+		renderTable({ permanentlyDeleted: true });
+
+		const { onError } = (
+			api.networkMember.removePermanentlyDeleted.useMutation as jest.Mock
+		).mock.calls[0][0];
+		onError({ message: "controller unreachable" });
+
+		expect(mockToastError).toHaveBeenCalledWith("controller unreachable");
 	});
 
 	it("lists permanently deleted members and re-activates with deleted: false only", () => {
