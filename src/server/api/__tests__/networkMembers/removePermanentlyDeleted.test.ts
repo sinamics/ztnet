@@ -34,6 +34,7 @@ const setup = ({
 	prisma.userOrganizationRole.findFirst.mockResolvedValue(
 		(orgRole ? { role: orgRole } : null) as never,
 	);
+	prisma.network_members.deleteMany.mockResolvedValue({ count: 1 } as never);
 	prisma.network_members.findFirst.mockResolvedValue(
 		(permanentlyDeleted ? { id: input.id, nwid_ref: { organizationId } } : null) as never,
 	);
@@ -50,7 +51,7 @@ const setup = ({
 
 const expectNothingRemoved = (prisma: DeepMockProxy<PrismaClient>) => {
 	expect(memberDelete).not.toHaveBeenCalled();
-	expect(prisma.network_members.delete).not.toHaveBeenCalled();
+	expect(prisma.network_members.deleteMany).not.toHaveBeenCalled();
 	expect(prisma.activityLog.create).not.toHaveBeenCalled();
 	expect(sendWebhook).not.toHaveBeenCalled();
 };
@@ -76,8 +77,8 @@ describe("networkMember.removePermanentlyDeleted", () => {
 		expect(memberDelete).toHaveBeenCalledWith(
 			expect.objectContaining({ nwid: input.nwid, memberId: input.id }),
 		);
-		expect(prisma.network_members.delete).toHaveBeenCalledWith({
-			where: { id_nwid: { id: input.id, nwid: input.nwid } },
+		expect(prisma.network_members.deleteMany).toHaveBeenCalledWith({
+			where: { id: input.id, nwid: input.nwid, permanentlyDeleted: true },
 		});
 		expect(prisma.activityLog.create).toHaveBeenCalledTimes(1);
 		expect(sendWebhook).toHaveBeenCalledWith(
@@ -93,7 +94,7 @@ describe("networkMember.removePermanentlyDeleted", () => {
 
 		await caller.networkMember.removePermanentlyDeleted(input);
 
-		expect(prisma.network_members.delete).toHaveBeenCalled();
+		expect(prisma.network_members.deleteMany).toHaveBeenCalled();
 	});
 
 	test("keeps the row when the controller fails", async () => {
@@ -101,8 +102,19 @@ describe("networkMember.removePermanentlyDeleted", () => {
 		memberDelete.mockRejectedValue(Object.assign(new Error("timeout"), { status: 500 }));
 
 		await expect(caller.networkMember.removePermanentlyDeleted(input)).rejects.toThrow();
-		expect(prisma.network_members.delete).not.toHaveBeenCalled();
+		expect(prisma.network_members.deleteMany).not.toHaveBeenCalled();
 		expect(prisma.activityLog.create).not.toHaveBeenCalled();
+	});
+
+	test("keeps a member that was re-activated during the controller call", async () => {
+		const { prisma, caller } = setup();
+		prisma.network_members.deleteMany.mockResolvedValue({ count: 0 } as never);
+
+		await expect(caller.networkMember.removePermanentlyDeleted(input)).rejects.toThrow(
+			"Member was re-activated while it was being removed!",
+		);
+		expect(prisma.activityLog.create).not.toHaveBeenCalled();
+		expect(sendWebhook).not.toHaveBeenCalled();
 	});
 
 	test("allows an organization admin", async () => {
@@ -114,7 +126,7 @@ describe("networkMember.removePermanentlyDeleted", () => {
 
 		await caller.networkMember.removePermanentlyDeleted(input);
 
-		expect(prisma.network_members.delete).toHaveBeenCalled();
+		expect(prisma.network_members.deleteMany).toHaveBeenCalled();
 		expect(prisma.activityLog.create).toHaveBeenCalledWith({
 			data: expect.objectContaining({ organizationId: "org-1" }),
 		});

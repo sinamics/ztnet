@@ -5,6 +5,7 @@ import { networkByIdInput } from "~/utils/networkQueryInput";
 import { useRouter } from "next/router";
 import { useModalStore } from "~/utils/store";
 import { useTranslations } from "next-intl";
+import { useTrpcApiErrorHandler } from "~/hooks/useTrpcApiHandler";
 import {
 	useReactTable,
 	getCoreRowModel,
@@ -55,9 +56,11 @@ export const DeletedNetworkMembersTable = ({
 	const { mutate: bulkDeleteStashed } = api.networkMember.bulkDeleteStashed.useMutation({
 		onSuccess: invalidate,
 	});
+	const handleApiError = useTrpcApiErrorHandler();
 	const { mutate: removeMember } = api.networkMember.removePermanentlyDeleted.useMutation(
 		{
 			onSuccess: invalidate,
+			onError: handleApiError,
 		},
 	);
 	const canRemove = !!networkById?.canRemovePermanentlyDeleted;

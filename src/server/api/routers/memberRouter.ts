@@ -1148,10 +1148,17 @@ export const networkMemberRouter = createTRPCRouter({
 				if ((error as { status?: number }).status !== 404) throw error;
 			}
 
-			// Notes and label assignments are removed with the row (cascade).
-			await ctx.prisma.network_members.delete({
-				where: { id_nwid: { id: input.id, nwid: input.nwid } },
+			// Notes and label assignments are removed with the row (cascade). The flag is
+			// checked again, so a member re-activated during the controller call is kept.
+			const { count } = await ctx.prisma.network_members.deleteMany({
+				where: { id: input.id, nwid: input.nwid, permanentlyDeleted: true },
 			});
+			if (count === 0) {
+				return throwError(
+					"Member was re-activated while it was being removed!",
+					"CONFLICT",
+				);
+			}
 
 			const organizationId = member.nwid_ref.organizationId;
 			await ctx.prisma.activityLog.create({
