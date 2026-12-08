@@ -1487,9 +1487,9 @@ export const adminRouter = createTRPCRouter({
 							const url = new URL(dbUrl);
 							const host = url.hostname;
 							const port = url.port || "5432";
-							const username = url.username;
-							const password = url.password;
-							const database = url.pathname.slice(1); // Remove leading slash
+							const username = decodeURIComponent(url.username);
+							const password = decodeURIComponent(url.password);
+							const database = decodeURIComponent(url.pathname.slice(1)); // Remove leading slash
 
 							// Set environment variables for pg_dump
 							const env = {
@@ -1802,9 +1802,9 @@ export const adminRouter = createTRPCRouter({
 						const url = new URL(dbUrl);
 						const host = url.hostname;
 						const port = url.port || "5432";
-						const username = url.username;
-						const password = url.password;
-						const database = url.pathname.slice(1); // Remove leading slash
+						const username = decodeURIComponent(url.username);
+						const password = decodeURIComponent(url.password);
+						const database = decodeURIComponent(url.pathname.slice(1)); // Remove leading slash
 
 						// Set environment variables for psql
 						const env = {
