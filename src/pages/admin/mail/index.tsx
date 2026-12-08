@@ -15,6 +15,7 @@ import NewDeviceNotificationTemplate from "~/components/adminPage/mail/mailNewDe
 import DeviceIpChangeNotificationTemplate from "~/components/adminPage/mail/mailDeviceIpChangeNotificationTemplate";
 import VerifyEmailTemplate from "~/components/adminPage/mail/mailVerifyEmail";
 import { MailTemplateKey } from "~/utils/enums";
+import SmtpCaCertificate from "~/components/adminPage/mail/smtpCaCertificate";
 
 interface MailFormState {
 	smtpEmail: string;
@@ -78,6 +79,10 @@ const Mail = () => {
 	// Track if password field has been modified by user
 	const [passwordChanged, setPasswordChanged] = useState(false);
 
+	// New PEM text to save, and whether the stored certificate should be removed
+	const [caCert, setCaCert] = useState("");
+	const [removeCaCert, setRemoveCaCert] = useState(false);
+
 	// Initialize form state from server data
 	useEffect(() => {
 		if (options) {
@@ -96,6 +101,8 @@ const Mail = () => {
 			});
 			setHasChanges(false);
 			setPasswordChanged(false);
+			setCaCert("");
+			setRemoveCaCert(false);
 		}
 	}, [options]);
 
@@ -135,7 +142,18 @@ const Mail = () => {
 			passwordValue = formState.smtpPassword || null; // empty string becomes null to clear
 		}
 
-		setMailOptions({
+		// A pasted certificate replaces the stored one, so it wins over "remove"
+		const caCertValue = caCert.trim() ? caCert : removeCaCert ? null : undefined;
+
+		// Reset only once saved, so a rejected certificate can be corrected and resent
+		const onSaved = () => {
+			setHasChanges(false);
+			setPasswordChanged(false);
+			setCaCert("");
+			setRemoveCaCert(false);
+		};
+
+		const values = {
 			smtpEmail: formState.smtpEmail || undefined,
 			smtpFromName: formState.smtpFromName || undefined,
 			smtpHost: formState.smtpHost || undefined,
@@ -145,9 +163,9 @@ const Mail = () => {
 			smtpUsername: formState.smtpUsername || undefined,
 			smtpPassword: passwordValue,
 			smtpRequireTLS: formState.smtpRequireTLS,
-		});
-		setHasChanges(false);
-		setPasswordChanged(false);
+			smtpCaCert: caCertValue,
+		};
+		setMailOptions(values, { onSuccess: onSaved });
 	};
 
 	if (loadingOptions) {
@@ -357,6 +375,19 @@ const Mail = () => {
 						onChange={(e) => handleInputChange("smtpRequireTLS", e.target.checked)}
 					/>
 				</div>
+				<SmtpCaCertificate
+					certificates={options?.smtpCaCertificates ?? []}
+					value={caCert}
+					removed={removeCaCert}
+					onChange={(value) => {
+						setCaCert(value);
+						setHasChanges(true);
+					}}
+					onRemove={() => {
+						setRemoveCaCert(true);
+						setHasChanges(true);
+					}}
+				/>
 			</MenuSectionDividerWrapper>
 
 			{/* Save and Test Buttons */}

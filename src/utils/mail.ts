@@ -9,6 +9,7 @@ import { prisma } from "~/server/db";
 import ejs from "ejs";
 import { GlobalOptions, UserOptions } from "@prisma/client";
 import { MailTemplateKey } from "./enums";
+import tls from "node:tls";
 
 export const inviteOrganizationTemplate = () => {
 	return {
@@ -378,12 +379,18 @@ export function getReadableSmtpError(error: Error): string {
 	}
 
 	// Certificate errors
+	if (messageLower.includes("does not match certificate's altnames")) {
+		return "The mail server certificate does not name this SMTP host. Use a host name or IP address listed in the certificate.";
+	}
+
+	// OpenSSL 3 writes "self-signed", older versions "self signed"
 	if (
-		messageLower.includes("self signed certificate") ||
+		/self[- ]signed certificate/.test(messageLower) ||
 		messageLower.includes("certificate has expired") ||
-		messageLower.includes("unable to verify")
+		messageLower.includes("unable to verify") ||
+		messageLower.includes("unable to get local issuer certificate")
 	) {
-		return "SSL certificate verification failed. If using a self-signed certificate, disable 'Verify SSL Certificate' in settings.";
+		return "SSL certificate verification failed. If using a self-signed certificate or a private CA, add it under Security in the mail settings, or disable 'Verify SSL Certificate'. Expired certificates must be renewed.";
 	}
 
 	// STARTTLS required but not available
@@ -465,6 +472,10 @@ export async function createTransporter() {
 				: undefined,
 		tls: {
 			rejectUnauthorized: globalOptions.smtpRequireTLS,
+			// `ca` replaces the default list, so keep the defaults next to the custom one
+			...(globalOptions.smtpCaCert
+				? { ca: [...tls.getCACertificates("default"), globalOptions.smtpCaCert] }
+				: {}),
 			// Enforce minimum TLS 1.2 to prevent downgrade attacks to vulnerable versions
 			minVersion: "TLSv1.2",
 		},
