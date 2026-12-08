@@ -9,7 +9,7 @@ import { prisma } from "~/server/db";
 import ejs from "ejs";
 import { GlobalOptions, UserOptions } from "@prisma/client";
 import { MailTemplateKey } from "./enums";
-import tls from "node:tls";
+import { getSmtpTrustedCertificates } from "./smtpCa";
 
 export const inviteOrganizationTemplate = () => {
 	return {
@@ -472,9 +472,8 @@ export async function createTransporter() {
 				: undefined,
 		tls: {
 			rejectUnauthorized: globalOptions.smtpRequireTLS,
-			// `ca` replaces the default list, so keep the defaults next to the custom one
 			...(globalOptions.smtpCaCert
-				? { ca: [...tls.getCACertificates("default"), globalOptions.smtpCaCert] }
+				? { ca: getSmtpTrustedCertificates(globalOptions.smtpCaCert) }
 				: {}),
 			// Enforce minimum TLS 1.2 to prevent downgrade attacks to vulnerable versions
 			minVersion: "TLSv1.2",

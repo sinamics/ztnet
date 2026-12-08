@@ -1,5 +1,10 @@
 import { describe, test, expect } from "@jest/globals";
-import { describeSmtpCaCertificate, normalizeSmtpCaCertificate } from "../smtpCa";
+import tls from "node:tls";
+import {
+	describeSmtpCaCertificate,
+	getSmtpTrustedCertificates,
+	normalizeSmtpCaCertificate,
+} from "../smtpCa";
 
 // Public certificates only, generated for these tests and valid for 100 years
 const CA = `-----BEGIN CERTIFICATE-----
@@ -63,6 +68,26 @@ describe("normalizeSmtpCaCertificate", () => {
 		],
 	])("rejects %s", (_name, input, message) => {
 		expect(() => normalizeSmtpCaCertificate(input)).toThrow(message);
+	});
+});
+
+describe("getSmtpTrustedCertificates", () => {
+	test("keeps the default CAs next to the custom one", () => {
+		const result = getSmtpTrustedCertificates(CA);
+
+		expect(result.length).toBeGreaterThan(1);
+		expect(result.at(-1)).toBe(CA);
+	});
+
+	test("uses the bundled CAs where Node cannot list the defaults", () => {
+		const original = tls.getCACertificates;
+		Object.assign(tls, { getCACertificates: undefined });
+
+		try {
+			expect(getSmtpTrustedCertificates(CA)).toEqual([...tls.rootCertificates, CA]);
+		} finally {
+			Object.assign(tls, { getCACertificates: original });
+		}
 	});
 });
 

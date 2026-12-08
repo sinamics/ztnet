@@ -1,5 +1,6 @@
 import { X509Certificate } from "node:crypto";
 import { isIP } from "node:net";
+import tls from "node:tls";
 
 export const SMTP_CA_MAX_LENGTH = 65536;
 
@@ -44,6 +45,17 @@ export function normalizeSmtpCaCertificate(input: string): string {
 	}
 
 	return certificates.map((certificate) => certificate.toString()).join("");
+}
+
+/**
+ * The list to hand to TLS. `ca` replaces the default list, so the defaults have to
+ * be passed next to the custom certificate.
+ */
+export function getSmtpTrustedCertificates(custom: string): string[] {
+	// getCACertificates needs Node 22.15, the standalone installer still uses Node 20
+	const defaults = tls.getCACertificates?.("default") ?? tls.rootCertificates;
+
+	return [...defaults, custom];
 }
 
 export function describeSmtpCaCertificate(
