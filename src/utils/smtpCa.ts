@@ -12,7 +12,7 @@ export interface SmtpCaCertificateInfo {
 	validTo: string;
 	fingerprint256: string;
 	expired: boolean;
-	// Neither a CA nor self signed: trusting it alone cannot complete the chain
+	// No chain to a self signed certificate among the saved and default ones
 	needsIssuer: boolean;
 	// A server certificate that does not name the configured SMTP host
 	hostMismatch: boolean;
@@ -47,15 +47,44 @@ export function normalizeSmtpCaCertificate(input: string): string {
 	return certificates.map((certificate) => certificate.toString()).join("");
 }
 
+function getDefaultCertificates(): readonly string[] {
+	// getCACertificates needs Node 22.15, the standalone installer still uses Node 20
+	return tls.getCACertificates?.("default") ?? tls.rootCertificates;
+}
+
+/**
+ * Follows the issuers of a certificate until a self signed one. Every matching issuer
+ * is tried, because a cross signed CA can lead to a dead end.
+ */
+function reachesRoot(
+	certificate: X509Certificate,
+	candidates: X509Certificate[],
+	visited = new Set<string>(),
+): boolean {
+	if (
+		certificate.subject === certificate.issuer &&
+		certificate.verify(certificate.publicKey)
+	) {
+		return true;
+	}
+
+	visited.add(certificate.fingerprint256);
+
+	return candidates.some(
+		(issuer) =>
+			!visited.has(issuer.fingerprint256) &&
+			certificate.checkIssued(issuer) &&
+			certificate.verify(issuer.publicKey) &&
+			reachesRoot(issuer, candidates, visited),
+	);
+}
+
 /**
  * The list to hand to TLS. `ca` replaces the default list, so the defaults have to
  * be passed next to the custom certificate.
  */
 export function getSmtpTrustedCertificates(custom: string): string[] {
-	// getCACertificates needs Node 22.15, the standalone installer still uses Node 20
-	const defaults = tls.getCACertificates?.("default") ?? tls.rootCertificates;
-
-	return [...defaults, custom];
+	return [...getDefaultCertificates(), custom];
 }
 
 export function describeSmtpCaCertificate(
@@ -72,13 +101,15 @@ export function describeSmtpCaCertificate(
 		return [];
 	}
 
-	const hasTrustAnchor = certificates.some(
-		(certificate) => certificate.ca || certificate.subject === certificate.issuer,
-	);
+	const candidates = [
+		...certificates,
+		...getDefaultCertificates().map((root) => new X509Certificate(root)),
+	];
 
 	return certificates.map((certificate) => {
-		// CA certificates carry no alternative names, so there is nothing to compare
-		const namesHosts = Boolean(certificate.subjectAltName);
+		// A CA without alternative names does not name a host. Any other certificate
+		// does, if only in its Common Name, which checkHost falls back to
+		const namesHosts = Boolean(certificate.subjectAltName) || !certificate.ca;
 		const matchesHost =
 			smtpHost && isIP(smtpHost)
 				? certificate.checkIP(smtpHost)
@@ -90,7 +121,7 @@ export function describeSmtpCaCertificate(
 			validTo: new Date(certificate.validTo).toISOString(),
 			fingerprint256: certificate.fingerprint256,
 			expired: new Date(certificate.validTo).getTime() < Date.now(),
-			needsIssuer: !hasTrustAnchor,
+			needsIssuer: !reachesRoot(certificate, candidates),
 			hostMismatch: Boolean(smtpHost) && namesHosts && !matchesHost,
 		};
 	});

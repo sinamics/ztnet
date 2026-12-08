@@ -642,7 +642,7 @@
 			"caCertificateExpires": "Utløper",
 			"caCertificateFingerprint": "SHA-256-fingeravtrykk",
 			"caCertificateExpired": "Dette sertifikatet er utløpt og vil bli avvist.",
-			"caCertificateNeedsIssuer": "Dette sertifikatet er utstedt av en CA som ikke er inkludert. Legg til CA-sertifikatet.",
+			"caCertificateNeedsIssuer": "CA-en som utstedte dette sertifikatet, eller en CA over den, er ikke inkludert. Legg den til, med mindre e-postserveren din sender den.",
 			"caCertificateHostMismatch": "Den lagrede SMTP-verten er ikke oppført i dette sertifikatet.",
 			"useSSL": "Bruk SSL",
 			"smtpRequireTLS": "Verifiser SSL-sertifikat",

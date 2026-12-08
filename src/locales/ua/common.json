@@ -642,7 +642,7 @@
 			"caCertificateExpires": "Дійсний до",
 			"caCertificateFingerprint": "Відбиток SHA-256",
 			"caCertificateExpired": "Термін дії цього сертифіката минув, його буде відхилено.",
-			"caCertificateNeedsIssuer": "Цей сертифікат виданий CA, який не додано. Додайте сертифікат CA.",
+			"caCertificateNeedsIssuer": "CA, який видав цей сертифікат, або CA вищого рівня не додано. Додайте його, якщо ваш поштовий сервер його не надсилає.",
 			"caCertificateHostMismatch": "Збережений SMTP-хост не вказаний у цьому сертифікаті.",
 			"useSSL": "Використовувати SSL",
 			"smtpRequireTLS": "Перевіряти SSL-сертифікат",

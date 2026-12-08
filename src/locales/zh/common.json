@@ -642,7 +642,7 @@
 			"caCertificateExpires": "到期时间",
 			"caCertificateFingerprint": "SHA-256 指纹",
 			"caCertificateExpired": "此证书已过期，将被拒绝。",
-			"caCertificateNeedsIssuer": "签发此证书的 CA 未包含在内。请添加 CA 证书。",
+			"caCertificateNeedsIssuer": "未包含签发此证书的 CA 或其上级 CA。请添加该证书，除非您的邮件服务器会发送它。",
 			"caCertificateHostMismatch": "已保存的 SMTP 主机未包含在此证书中。",
 			"useSSL": "使用SSL",
 			"smtpRequireTLS": "验证SSL证书",

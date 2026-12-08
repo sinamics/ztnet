@@ -642,7 +642,7 @@
 			"caCertificateExpires": "Wygasa",
 			"caCertificateFingerprint": "Odcisk SHA-256",
 			"caCertificateExpired": "Ten certyfikat wygasł i zostanie odrzucony.",
-			"caCertificateNeedsIssuer": "Ten certyfikat wystawił urząd CA, którego nie dołączono. Dodaj certyfikat CA.",
+			"caCertificateNeedsIssuer": "Nie dołączono urzędu CA, który wystawił ten certyfikat, lub urzędu nadrzędnego. Dodaj go, chyba że wysyła go Twój serwer pocztowy.",
 			"caCertificateHostMismatch": "Zapisany host SMTP nie jest wymieniony w tym certyfikacie.",
 			"useSSL": "Użyj SSL",
 			"smtpRequireTLS": "Weryfikuj certyfikat SSL",

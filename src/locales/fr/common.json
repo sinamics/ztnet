@@ -642,7 +642,7 @@
 			"caCertificateExpires": "Expire le",
 			"caCertificateFingerprint": "Empreinte SHA-256",
 			"caCertificateExpired": "Ce certificat a expiré et sera refusé.",
-			"caCertificateNeedsIssuer": "Ce certificat a été émis par une CA qui n'est pas incluse. Ajoutez le certificat de la CA.",
+			"caCertificateNeedsIssuer": "La CA qui a émis ce certificat, ou une CA supérieure, n'est pas incluse. Ajoutez-la, sauf si votre serveur de messagerie l'envoie.",
 			"caCertificateHostMismatch": "L'hôte SMTP enregistré ne figure pas dans ce certificat.",
 			"useSSL": "Utiliser SSL",
 			"smtpRequireTLS": "Vérifier le certificat SSL",

@@ -642,7 +642,7 @@
 			"caCertificateExpires": "Expires",
 			"caCertificateFingerprint": "SHA-256 fingerprint",
 			"caCertificateExpired": "This certificate has expired and will be rejected.",
-			"caCertificateNeedsIssuer": "This certificate was issued by a CA that is not included. Add the CA certificate.",
+			"caCertificateNeedsIssuer": "The CA that issued this certificate, or one above it, is not included. Add it, unless your mail server sends it.",
 			"caCertificateHostMismatch": "The saved SMTP host is not listed in this certificate.",
 			"useSSL": "Use SSL",
 			"smtpRequireTLS": "Verify SSL Certificate",
