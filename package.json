@@ -65,7 +65,7 @@
     "superjson": "1.9.1",
     "ua-parser-js": "1.0.38",
     "unique-names-generator": "4.7.1",
-    "unzipper": "0.12.3",
+    "unzipper": "0.12.5",
     "usehooks-ts": "3.1.1",
     "zod": "^4.3.6",
     "zustand": "4.5.7"
@@ -114,7 +114,11 @@
       "minimatch": "^11.0.1"
     },
     "@prisma/config": {
-      "deepmerge-ts": "^8.0.2"
+      "deepmerge-ts": "^8.0.2",
+      "effect": "^3.22.1"
+    },
+    "engine.io-client": {
+      "ws": "^8.23.0"
     }
   }
 }
