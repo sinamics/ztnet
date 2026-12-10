@@ -31,4 +31,4 @@ Verification still requires that:
 
 A host name can also match the Common Name of a certificate without Subject Alternative Names. An IP address must always be listed as a Subject Alternative Name.
 
-ZTNET warns when the saved SMTP host is not named in a server certificate. A certificate made with plain `openssl req -x509` is marked as a CA, so it looks the same as a private CA. If it is self signed and its Common Name looks like a host name, such as `mail.example.com` or `mailserver`, ZTNET shows a warning that only applies if it is the server's own certificate. You can ignore it for a CA.
+ZTNET warns when the saved SMTP host is not named in a server certificate. A certificate made with plain `openssl req -x509` is marked as a CA, so it looks the same as a private CA. If it is self signed, its Key Usage does not include Certificate Sign, and its Common Name looks like a host name, such as `mail.example.com` or `mailserver`, ZTNET shows a warning that only applies if it is the server's own certificate. You can ignore it for a CA. A CA made with a CA tool normally declares Certificate Sign and gets no warning.

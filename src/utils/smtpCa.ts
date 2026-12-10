@@ -36,6 +36,63 @@ function getCommonNames(certificate: X509Certificate): string[] {
 		.map((line) => line.slice(3));
 }
 
+interface DerElement {
+	tag: number;
+	start: number;
+	end: number;
+}
+
+function readDer(der: Buffer, offset: number): DerElement {
+	const first = der[offset + 1];
+	let length = first;
+	let start = offset + 2;
+	// Long form: the low bits give how many bytes hold the length
+	if (first & 0x80) {
+		length = 0;
+		for (let i = 0; i < (first & 0x7f); i++) length = length * 256 + der[start + i];
+		start += first & 0x7f;
+	}
+	return { tag: der[offset], start, end: start + length };
+}
+
+function readChildren(der: Buffer, parent: DerElement): DerElement[] {
+	const children: DerElement[] = [];
+	for (let offset = parent.start; offset < parent.end; ) {
+		const child = readDer(der, offset);
+		children.push(child);
+		offset = child.end;
+	}
+	return children;
+}
+
+const KEY_USAGE_OID = Buffer.from([0x55, 0x1d, 0x0f]); // 2.5.29.15
+const KEY_CERT_SIGN = 0x04; // bit 5 of the first Key Usage byte
+
+/**
+ * Whether Key Usage allows signing certificates, which tells a CA made on purpose
+ * from a server certificate made with plain `openssl req -x509`. Node has no API
+ * for Key Usage, its `keyUsage` is the extended key usage.
+ */
+function allowsCertificateSign(certificate: X509Certificate): boolean {
+	const der = certificate.raw;
+	const tbs = readDer(der, readDer(der, 0).start);
+	// Extensions are the optional [3] field of the TBSCertificate
+	const extensions = readChildren(der, tbs).find((field) => field.tag === 0xa3);
+	if (!extensions) return false;
+
+	for (const extension of readChildren(der, readDer(der, extensions.start))) {
+		const [oid, ...rest] = readChildren(der, extension);
+		if (oid.tag !== 0x06 || !der.subarray(oid.start, oid.end).equals(KEY_USAGE_OID)) {
+			continue;
+		}
+		// The value is a BIT STRING wrapped in an OCTET STRING, after an optional
+		// critical flag. Its first byte counts the unused bits
+		const bits = readDer(der, rest[rest.length - 1].start);
+		return bits.end - bits.start > 1 && (der[bits.start + 1] & KEY_CERT_SIGN) !== 0;
+	}
+	return false;
+}
+
 function isSelfSigned(certificate: X509Certificate): boolean {
 	return (
 		certificate.subject === certificate.issuer &&
@@ -130,10 +187,12 @@ export function describeSmtpCaCertificate(
 		// A CA without alternative names normally does not name a host. Any other
 		// certificate does, if only in its Common Name, which checkHost falls back to
 		const namesHosts = Boolean(certificate.subjectAltName) || !certificate.ca;
-		// Without a SAN the CA can't be told apart from a self signed server certificate
+		// Without a SAN a CA can't be told apart from a self signed server certificate,
+		// unless its Key Usage says it signs certificates
 		const mayNameHost =
 			!namesHosts &&
 			isSelfSigned(certificate) &&
+			!allowsCertificateSign(certificate) &&
 			getCommonNames(certificate).some(looksLikeHost);
 		const matchesHost =
 			smtpHost && isIP(smtpHost)

@@ -222,6 +222,51 @@ k5NyJ/OFdP0PMhGpTh3P60hHNGHZyOYLZbR0UA/f8GBX/NxPbEO8fevGQvlwITMV
 -----END CERTIFICATE-----
 `;
 
+// Self signed CA:TRUE without SAN, with a Key Usage that allows signing certificates
+const SIGNING_CA_ONE_WORD = `-----BEGIN CERTIFICATE-----
+MIIDIzCCAgugAwIBAgIUXWh7a0FoHompa2MI+J2BvvWhI3kwDQYJKoZIhvcNAQEL
+BQAwGDEWMBQGA1UEAwwNVGVzdFNpZ25pbmdDQTAgFw0yNjEyMTAxOTQ2MzlaGA8y
+MTI2MTExNjE5NDYzOVowGDEWMBQGA1UEAwwNVGVzdFNpZ25pbmdDQTCCASIwDQYJ
+KoZIhvcNAQEBBQADggEPADCCAQoCggEBAPGs0K54W2kGCthKSfOMWGdmQpgFfVtw
+Ak2xuoIEDKLVlCKerJfWQla4Nm/70YXMa48u49dqIRpfO1moyqykr4KEvleRHdS+
+Nx6WDwUbbixB7S+HiEHadPYgDxF1b3IsKRQ6aASble9KTtt7U4KfeRi04ytY/GEY
+smQyaVsAoqxWrHJ0rMqjKClypKSrEWrjB7rGuH77Z52wlLjkZHTIWZ6Wde8WODOY
+jE+DT3CsJ1B4xxb8UB9s28qhmasu2zGFYVh+EKwUp6vvr1vRSRERD9HfeFga/z1J
+bfNQP8yauYO40pDaBYFS0nrU8BNLSVgbD+Wt7FVw83Wd8uMJQRbYr+8CAwEAAaNj
+MGEwHQYDVR0OBBYEFH3D+aUZDZE//fR5/VaT8DO8cNccMB8GA1UdIwQYMBaAFH3D
++aUZDZE//fR5/VaT8DO8cNccMA8GA1UdEwEB/wQFMAMBAf8wDgYDVR0PAQH/BAQD
+AgEGMA0GCSqGSIb3DQEBCwUAA4IBAQB6qsSLsOM9OD+kDdtegxs1z//wNRyV5nWU
+AYcvLDPSI86c+zZz8z5NKhxg3LRERTShJ6JmLVJN50VTYLqv4XVRx03yq7zLw/nV
+XYz82i8mprqrPlZnQtmglyq1aq7/fH3nBI/1xoTdT+m3Isj4nlZBfaQxLVHPv7L3
+QQjV9DNOXJiQFAc2BnKZCUroNm+50JEJdaf6qY/ScETBL6h+Xd4ZsPU3dMk1hs5T
+9xpkAI8oHOIW6mT/PNzUpRNL1RxAM1BS1RslGTzZEXCcP/L6fbeE6JYfBKVYo8qt
+PwVBmQpGdeRB7fb9tmyrS+4m4mwKv42d4KhJQgCkZuov1mrzQj1m
+-----END CERTIFICATE-----
+`;
+
+// Self signed CA:TRUE without SAN, CN=mail.test, with server Key Usage only. OpenSSL
+// does not count it as a CA, as it may not sign certificates
+const SERVER_KEY_USAGE = `-----BEGIN CERTIFICATE-----
+MIIDGzCCAgOgAwIBAgIUPUrYG4t5aPYinMF6qTF8iriBvCIwDQYJKoZIhvcNAQEL
+BQAwFDESMBAGA1UEAwwJbWFpbC50ZXN0MCAXDTI2MTIxMDE5NDYzOVoYDzIxMjYx
+MTE2MTk0NjM5WjAUMRIwEAYDVQQDDAltYWlsLnRlc3QwggEiMA0GCSqGSIb3DQEB
+AQUAA4IBDwAwggEKAoIBAQCio9hvnCi1I7GhXpMh1E6DGyEEpgduEEh4J9tJcg7b
+n0yl1O+g41ZEwWlBvZEMvsJKwZoHMklRcX+tu8/G1av1knZ5XSmR6M5vv0y5R7BT
+6Ibvvz3cFoH4EtpkVoM+NvE0XgUaECxxyY8D/lzyheLLPIXH8+miJQXA10kZYH56
+29MjX6tEgpVfrDY4N/F9uPcfmfmtSqoBklnhcnJhwcc4adbtti0EKeOXRvBMrL02
+WOnCkoZeC2ZLLVw/480e92aVgTIhT6uabsrVpSYv8tZyDz9t9XQn5nzDXdEhn3Nq
+IVtmmKegUcBxk4m49JDxwZj/h2EKaO3BCgkuVx7NIEcVAgMBAAGjYzBhMB0GA1Ud
+DgQWBBQl2M9kpGr6ecO6hWfCbcRcG8o2pTAfBgNVHSMEGDAWgBQl2M9kpGr6ecO6
+hWfCbcRcG8o2pTAPBgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB/wQEAwIFoDANBgkq
+hkiG9w0BAQsFAAOCAQEAB+OvW09gPjuna4Sp4rk7OAwlMFNh52WoJD/qBmT59kvh
+EfX8RflNF+/t43nd/Wa38ojZObVFR/SGrnteTc09JsKLrbqvvGQpOhYU2YxqyIYy
+g/9Bl0Fag6Ka5oq6dmnH7MpqGxMx6kO6U8hix6AdDvmeYc1g7jr+aImHQIj6YRMF
+O7oje8CVHXbRI3wea0a7IoAP2OqJwwxu6xoQEvChpXEtw+QJ0sPZV41M+eVog6ds
+E8ttEn2pGF2O5onXExd1xYIv1z/8GYyb69QjKzgWeHWlPteA0GZmKFLhRQq9pOGP
+As+f3FfaWTERmJHqF+wFxTH74Bp9HHX2rJawiGzMjw==
+-----END CERTIFICATE-----
+`;
+
 describe("normalizeSmtpCaCertificate", () => {
 	test("keeps only the certificate blocks", () => {
 		const result = normalizeSmtpCaCertificate(`some text\n${CA}\nmore\n${SERVER}`);
@@ -328,9 +373,16 @@ describe("describeSmtpCaCertificate", () => {
 		},
 	);
 
+	test("checks the SMTP host against a CA:TRUE certificate that may not sign", () => {
+		const [info] = describeSmtpCaCertificate(SERVER_KEY_USAGE, "other.test");
+
+		expect(info.hostMismatch).toBe("certain");
+	});
+
 	test.each([
 		["a CA named in free text", CA],
 		["an intermediate CA named after a host", HOST_NAMED_INTERMEDIATE],
+		["a one word CA that may sign certificates", SIGNING_CA_ONE_WORD],
 	])("does not check the SMTP host against %s", (_name, pem) => {
 		const [info] = describeSmtpCaCertificate(pem, "other.test");
 
