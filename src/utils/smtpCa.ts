@@ -14,8 +14,33 @@ export interface SmtpCaCertificateInfo {
 	expired: boolean;
 	// No chain to a self signed certificate among the saved and default ones
 	needsIssuer: boolean;
-	// A server certificate that does not name the configured SMTP host
-	hostMismatch: boolean;
+	// Does not name the configured SMTP host. "possible" for a self signed CA whose
+	// Common Name looks like a host, as plain `openssl req -x509` makes them
+	hostMismatch: "certain" | "possible" | null;
+}
+
+const HOST_LABEL = /^(?!-)[a-z0-9-]{1,63}(?<!-)$/i;
+
+// Single labels count too, internal networks often use names like `mailserver`
+function looksLikeHost(name: string): boolean {
+	return (
+		isIP(name) !== 0 ||
+		(name.length <= 253 && name.split(".").every((label) => HOST_LABEL.test(label)))
+	);
+}
+
+function getCommonNames(certificate: X509Certificate): string[] {
+	return certificate.subject
+		.split("\n")
+		.filter((line) => line.startsWith("CN="))
+		.map((line) => line.slice(3));
+}
+
+function isSelfSigned(certificate: X509Certificate): boolean {
+	return (
+		certificate.subject === certificate.issuer &&
+		certificate.verify(certificate.publicKey)
+	);
 }
 
 function readCertificates(pem: string): X509Certificate[] {
@@ -61,12 +86,7 @@ function reachesRoot(
 	candidates: X509Certificate[],
 	visited = new Set<string>(),
 ): boolean {
-	if (
-		certificate.subject === certificate.issuer &&
-		certificate.verify(certificate.publicKey)
-	) {
-		return true;
-	}
+	if (isSelfSigned(certificate)) return true;
 
 	visited.add(certificate.fingerprint256);
 
@@ -107,13 +127,22 @@ export function describeSmtpCaCertificate(
 	];
 
 	return certificates.map((certificate) => {
-		// A CA without alternative names does not name a host. Any other certificate
-		// does, if only in its Common Name, which checkHost falls back to
+		// A CA without alternative names normally does not name a host. Any other
+		// certificate does, if only in its Common Name, which checkHost falls back to
 		const namesHosts = Boolean(certificate.subjectAltName) || !certificate.ca;
+		// Without a SAN the CA can't be told apart from a self signed server certificate
+		const mayNameHost =
+			!namesHosts &&
+			isSelfSigned(certificate) &&
+			getCommonNames(certificate).some(looksLikeHost);
 		const matchesHost =
 			smtpHost && isIP(smtpHost)
 				? certificate.checkIP(smtpHost)
 				: certificate.checkHost(smtpHost ?? "");
+
+		let hostMismatch: SmtpCaCertificateInfo["hostMismatch"] = null;
+		if (smtpHost && !matchesHost && namesHosts) hostMismatch = "certain";
+		if (smtpHost && !matchesHost && mayNameHost) hostMismatch = "possible";
 
 		return {
 			subject: certificate.subject.replace(/\n/g, ", "),
@@ -122,7 +151,7 @@ export function describeSmtpCaCertificate(
 			fingerprint256: certificate.fingerprint256,
 			expired: new Date(certificate.validTo).getTime() < Date.now(),
 			needsIssuer: !reachesRoot(certificate, candidates),
-			hostMismatch: Boolean(smtpHost) && namesHosts && !matchesHost,
+			hostMismatch,
 		};
 	});
 }

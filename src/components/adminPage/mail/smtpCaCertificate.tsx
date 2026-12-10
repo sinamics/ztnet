@@ -3,6 +3,8 @@ import type { SmtpCaCertificateInfo } from "~/utils/smtpCa";
 
 interface Props {
 	certificates: SmtpCaCertificateInfo[];
+	// The saved host the certificates were checked against
+	smtpHost: string;
 	value: string;
 	removed: boolean;
 	onChange: (value: string) => void;
@@ -11,6 +13,7 @@ interface Props {
 
 const SmtpCaCertificate = ({
 	certificates,
+	smtpHost,
 	value,
 	removed,
 	onChange,
@@ -53,8 +56,15 @@ const SmtpCaCertificate = ({
 						{certificate.needsIssuer && (
 							<p className="text-warning">{t("mail.caCertificateNeedsIssuer")}</p>
 						)}
-						{certificate.hostMismatch && (
-							<p className="text-warning">{t("mail.caCertificateHostMismatch")}</p>
+						{certificate.hostMismatch === "certain" && (
+							<p className="text-warning">
+								{t("mail.caCertificateHostMismatch", { host: smtpHost })}
+							</p>
+						)}
+						{certificate.hostMismatch === "possible" && (
+							<p className="text-warning">
+								{t("mail.caCertificateHostMismatchPossible", { host: smtpHost })}
+							</p>
 						)}
 					</div>
 				))}

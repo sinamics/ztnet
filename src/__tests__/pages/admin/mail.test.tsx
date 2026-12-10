@@ -3,23 +3,24 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import enTranslation from "~/locales/en/common.json";
 import Mail from "~/pages/admin/mail";
+import type { SmtpCaCertificateInfo } from "~/utils/smtpCa";
 
 const setMail = jest.fn();
+
+const mockCertificate: SmtpCaCertificateInfo = {
+	subject: "CN=Test CA",
+	issuer: "CN=Test CA",
+	validTo: "2126-01-01T00:00:00.000Z",
+	fingerprint256: "AA:BB",
+	expired: false,
+	needsIssuer: false,
+	hostMismatch: null,
+};
 
 const mockOptions = {
 	smtpHost: "mail.test",
 	smtpPort: "587",
-	smtpCaCertificates: [
-		{
-			subject: "CN=Test CA",
-			issuer: "CN=Test CA",
-			validTo: "2126-01-01T00:00:00.000Z",
-			fingerprint256: "AA:BB",
-			expired: false,
-			needsIssuer: false,
-			hostMismatch: false,
-		},
-	],
+	smtpCaCertificates: [mockCertificate],
 };
 
 jest.mock("~/components/layouts/layout", () => ({
@@ -73,12 +74,31 @@ const save = () => fireEvent.click(screen.getByRole("button", { name: "Save Sett
 const sent = () => setMail.mock.calls[0][0].smtpCaCert;
 
 describe("Admin mail settings, custom certificate", () => {
-	beforeEach(() => setMail.mockReset());
+	beforeEach(() => {
+		setMail.mockReset();
+		mockCertificate.hostMismatch = null;
+	});
 
 	it("shows the stored certificate", () => {
 		renderPage();
 
 		expect(screen.getByText("AA:BB")).toBeInTheDocument();
+	});
+
+	it.each([
+		["certain", "The SMTP host mail.test is not listed in this certificate"],
+		["possible", "If this is the mail server's own certificate"],
+	] as const)("names the SMTP host in a %s host warning", (hostMismatch, text) => {
+		mockCertificate.hostMismatch = hostMismatch;
+		renderPage();
+
+		expect(screen.getByText(text, { exact: false })).toHaveTextContent("mail.test");
+	});
+
+	it("shows no host warning when the host matches", () => {
+		renderPage();
+
+		expect(screen.queryByText(/SMTP host mail\.test/)).not.toBeInTheDocument();
 	});
 
 	it("leaves the stored certificate alone when another setting changes", () => {

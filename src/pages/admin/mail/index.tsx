@@ -377,6 +377,7 @@ const Mail = () => {
 				</div>
 				<SmtpCaCertificate
 					certificates={options?.smtpCaCertificates ?? []}
+					smtpHost={options?.smtpHost ?? ""}
 					value={caCert}
 					removed={removeCaCert}
 					onChange={(value) => {
