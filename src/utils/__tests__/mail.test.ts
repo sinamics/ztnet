@@ -153,7 +153,7 @@ describe("getReadableSmtpError", () => {
 			const error = new Error("self signed certificate in certificate chain");
 			const result = getReadableSmtpError(error);
 			expect(result).toBe(
-				"SSL certificate verification failed. If using a self-signed certificate, disable 'Verify SSL Certificate' in settings.",
+				"SSL certificate verification failed. If using a self-signed certificate or a private CA, add it under Security in the mail settings, or disable 'Verify SSL Certificate'. Expired certificates must be renewed.",
 			);
 		});
 
@@ -161,7 +161,7 @@ describe("getReadableSmtpError", () => {
 			const error = new Error("certificate has expired");
 			const result = getReadableSmtpError(error);
 			expect(result).toBe(
-				"SSL certificate verification failed. If using a self-signed certificate, disable 'Verify SSL Certificate' in settings.",
+				"SSL certificate verification failed. If using a self-signed certificate or a private CA, add it under Security in the mail settings, or disable 'Verify SSL Certificate'. Expired certificates must be renewed.",
 			);
 		});
 
@@ -169,8 +169,25 @@ describe("getReadableSmtpError", () => {
 			const error = new Error("unable to verify the first certificate");
 			const result = getReadableSmtpError(error);
 			expect(result).toBe(
-				"SSL certificate verification failed. If using a self-signed certificate, disable 'Verify SSL Certificate' in settings.",
+				"SSL certificate verification failed. If using a self-signed certificate or a private CA, add it under Security in the mail settings, or disable 'Verify SSL Certificate'. Expired certificates must be renewed.",
 			);
+		});
+	});
+
+	describe("Certificate errors as written by current Node", () => {
+		test.each([
+			"self-signed certificate",
+			"self-signed certificate in certificate chain",
+			"unable to get local issuer certificate",
+		])("should explain %s", (message) => {
+			expect(getReadableSmtpError(new Error(message))).toContain("add it under Security");
+		});
+
+		test("should explain a host name mismatch", () => {
+			const error = new Error(
+				"Hostname/IP does not match certificate's altnames: Host: a. is not in the cert's altnames",
+			);
+			expect(getReadableSmtpError(error)).toContain("does not name this SMTP host");
 		});
 	});
 

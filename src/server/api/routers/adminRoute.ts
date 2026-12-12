@@ -23,6 +23,12 @@ import { detectServerMajor, resolvePgDumpPath } from "~/utils/pgVersion";
 import { getNetworkClassCIDR } from "~/utils/IPv4gen";
 import type { InvitationLinkType } from "~/types/invitation";
 import { MailTemplateKey } from "~/utils/enums";
+import {
+	SMTP_CA_MAX_LENGTH,
+	type SmtpCaCertificateInfo,
+	describeSmtpCaCertificate,
+	normalizeSmtpCaCertificate,
+} from "~/utils/smtpCa";
 import path from "node:path";
 import archiver from "archiver";
 import { BackupMetadata } from "~/types/backupRestore";
@@ -51,9 +57,12 @@ import {
 } from "~/server/api/services/controllerOptionsService";
 
 type WithError<T> = T & { error?: boolean; message?: string };
-type GlobalOptionsResponse = WithError<Omit<GlobalOptions, "smtpPassword">> & {
+type GlobalOptionsResponse = WithError<
+	Omit<GlobalOptions, "smtpPassword" | "smtpCaCert">
+> & {
 	smtpPassword: null;
 	hasSmtpPassword: boolean;
+	smtpCaCertificates: SmtpCaCertificateInfo[];
 };
 
 // A quota is a positive whole number, or null for unlimited.
@@ -556,8 +565,10 @@ export const adminRouter = createTRPCRouter({
 			}
 			// Never send actual password to client - only indicate if one exists
 			if (options) {
+				const { smtpCaCert, ...rest } = options;
 				return {
-					...options,
+					...rest,
+					smtpCaCertificates: describeSmtpCaCertificate(smtpCaCert, options.smtpHost),
 					smtpPassword: null,
 					hasSmtpPassword: Boolean(options.smtpPassword),
 				} as GlobalOptionsResponse;
@@ -658,6 +669,8 @@ export const adminRouter = createTRPCRouter({
 				smtpRequireTLS: z.boolean().optional(),
 				smtpEncryption: z.enum(["NONE", "SSL", "STARTTLS"]).optional(),
 				smtpUseAuthentication: z.boolean().optional(),
+				// null = remove, string = set, undefined = no change
+				smtpCaCert: z.string().max(SMTP_CA_MAX_LENGTH).nullable().optional(),
 			}),
 		)
 		.mutation(async ({ ctx, input }) => {
@@ -674,7 +687,18 @@ export const adminRouter = createTRPCRouter({
 			}
 			// If undefined, don't include in update (keeps existing value)
 
-			const { smtpPassword, ...restInput } = input;
+			const { smtpPassword, smtpCaCert, ...restInput } = input;
+
+			let caCertUpdate: { smtpCaCert?: string | null } = {};
+			if (smtpCaCert === null) {
+				caCertUpdate = { smtpCaCert: null };
+			} else if (smtpCaCert !== undefined) {
+				try {
+					caCertUpdate = { smtpCaCert: normalizeSmtpCaCertificate(smtpCaCert) };
+				} catch (error) {
+					throw new TRPCError({ code: "BAD_REQUEST", message: error.message });
+				}
+			}
 
 			return await ctx.prisma.globalOptions.update({
 				where: {
@@ -683,6 +707,7 @@ export const adminRouter = createTRPCRouter({
 				data: {
 					...restInput,
 					...passwordUpdate,
+					...caCertUpdate,
 				},
 			});
 		}),
