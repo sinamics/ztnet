@@ -36,6 +36,7 @@ import {
 } from "~/server/api/services/passwordResetService";
 import { DEVICE_SALT_COOKIE_NAME } from "~/utils/devices";
 import { normalizeEmail } from "~/utils/email";
+import { endUserSessions } from "~/server/api/services/sessionService";
 
 // Rate limit configuration from environment variables
 // RATE_LIMIT_WINDOW: Time window in minutes (default: 10 minutes)
@@ -534,6 +535,9 @@ export const authRouter = createTRPCRouter({
 			// the user's next sign-in would silently fail with "invalid credentials".
 			if (newHash) {
 				await upsertCredentialAccount(user.id, newHash);
+
+				// Sign out the other sessions, this one goes on.
+				await endUserSessions(ctx, user.id, ctx.session.sessionId);
 			}
 		}),
 	validateResetPasswordToken: publicProcedure
@@ -679,6 +683,9 @@ export const authRouter = createTRPCRouter({
 
 				// Mirror into the better-auth credential Account so /sign-in/email succeeds.
 				await upsertCredentialAccount(user.id, newHash);
+
+				// Sign out everywhere, the user logs in again with the new password.
+				await endUserSessions(ctx, user.id);
 
 				// Any other link still sitting in the user's inbox must stop working too.
 				await revokePasswordResetTokens(ctx.prisma, user.id);

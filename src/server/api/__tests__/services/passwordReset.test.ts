@@ -11,6 +11,7 @@ import jwt from "jsonwebtoken";
 import { PrismaClient } from "@prisma/client";
 import { appRouter } from "../../root";
 import { sendMailWithTemplate } from "~/utils/mail";
+import { userRoom } from "~/utils/socketChannels";
 import { upsertCredentialAccount } from "~/server/api/services/credentialAccountService";
 
 jest.mock("~/server/api/services/credentialAccountService", () => ({
@@ -90,9 +91,20 @@ function setup() {
 		},
 	) as never;
 
+	let sessions = [{ userId: "cluser1" }, { userId: "cluser1" }, { userId: "cluser2" }];
+	prisma.session.deleteMany = jest.fn(
+		async ({ where }: { where: { userId: string } }) => {
+			const before = sessions.length;
+			sessions = sessions.filter((s) => s.userId !== where.userId);
+			return { count: before - sessions.length };
+		},
+	) as never;
+	const socket = { data: { sessionId: "s1" }, disconnect: jest.fn() };
+	const wss = { in: jest.fn(() => ({ fetchSockets: async () => [socket] })) };
+
 	const caller = appRouter.createCaller({
 		session: null,
-		wss: null,
+		wss: wss as never,
 		prisma,
 		res: { setHeader: jest.fn() } as never,
 		req: { headers: {} } as never,
@@ -113,7 +125,17 @@ function setup() {
 			newPassword: "NewPass123!",
 		});
 
-	return { caller, prisma, users, rows: () => rows, requestLink, reset };
+	return {
+		caller,
+		prisma,
+		users,
+		wss,
+		socket,
+		rows: () => rows,
+		sessions: () => sessions,
+		requestLink,
+		reset,
+	};
 }
 
 beforeEach(() => {
@@ -157,6 +179,26 @@ describe("password reset links", () => {
 		).resolves.toHaveProperty("error");
 		await expect(reset(forged)).rejects.toThrow();
 		expect(prisma.user.update).not.toHaveBeenCalled();
+	});
+
+	it("sign the user out everywhere, and nobody else", async () => {
+		const { sessions, wss, socket, requestLink, reset } = setup();
+		const token = await requestLink("victim@example.com");
+		expect(sessions()).toHaveLength(3);
+
+		await reset(token);
+		expect(sessions()).toEqual([{ userId: "cluser2" }]);
+		expect(wss.in).toHaveBeenCalledTimes(1);
+		expect(wss.in).toHaveBeenCalledWith(userRoom("cluser1"));
+		expect(socket.disconnect).toHaveBeenCalledWith(true);
+	});
+
+	it("leave sessions alone when the link is not valid", async () => {
+		const { sessions, wss, reset } = setup();
+
+		await expect(reset("not-a-token")).rejects.toThrow();
+		expect(sessions()).toHaveLength(3);
+		expect(wss.in).not.toHaveBeenCalled();
 	});
 
 	it("are revoked when a newer link is requested", async () => {

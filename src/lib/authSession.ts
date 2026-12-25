@@ -32,6 +32,7 @@ export async function getServerAuthSession(ctx: {
 		JSON.stringify({
 			user: session.user,
 			expires: session.session.expiresAt,
+			sessionId: session.session.id,
 			twoFactorSetupRequired: await isTwoFactorSetupRequired(session.user.id),
 		}),
 	);

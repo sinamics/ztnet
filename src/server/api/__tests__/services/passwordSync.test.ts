@@ -49,6 +49,7 @@ const mockedUpsert = upsertCredentialAccount as jest.MockedFunction<
 
 const session: PartialDeep<Session> = {
 	expires: new Date().toISOString(),
+	sessionId: "session_1",
 	user: {
 		id: "user_1",
 		name: "Test User",
@@ -70,6 +71,7 @@ function makePrismaMock(user: Record<string, unknown>): PrismaClient {
 		enableRegistration: true,
 		userRegistrationNotification: false,
 	}) as never;
+	prismaMock.session.deleteMany = jest.fn().mockResolvedValue({ count: 0 }) as never;
 	prismaMock.invitation.findUnique = jest.fn() as never;
 	prismaMock.invitation.update = jest.fn() as never;
 	prismaMock.invitation.delete = jest.fn() as never;
@@ -113,6 +115,10 @@ describe("auth router password mutations sync Account.password", () => {
 		expect(typeof hashArg).toBe("string");
 		// Confirm the synced hash actually validates the new password.
 		expect(bcrypt.compareSync("NewPass123!", hashArg as string)).toBe(true);
+		// the other sessions end, the current one goes on
+		expect(prisma.session.deleteMany).toHaveBeenCalledWith({
+			where: { userId: "user_1", id: { not: "session_1" } },
+		});
 	});
 
 	test("auth.changePasswordFromJwt writes the new hash to Account.password", async () => {
