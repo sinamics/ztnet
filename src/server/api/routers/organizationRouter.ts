@@ -412,6 +412,16 @@ export const organizationRouter = createTRPCRouter({
 				minimumRequiredRole: Role.READ_ONLY,
 			});
 
+			// Webhooks are managed by organization admins, so only they get the list
+			const canManageWebhooks = await checkUserOrganizationRole({
+				ctx,
+				organizationId: input.organizationId,
+				minimumRequiredRole: Role.ADMIN,
+			}).then(
+				() => true,
+				() => false,
+			);
+
 			// Define the interface for member counts
 
 			interface OrganizationWithCounts extends Organization {
@@ -434,7 +444,7 @@ export const organizationRouter = createTRPCRouter({
 					userRoles: true,
 					// every member can call this, so only what members may see of each other
 					users: { select: ORG_MEMBER_FIELDS },
-					webhooks: true,
+					webhooks: canManageWebhooks,
 					invitations: true,
 					networks: {
 						include: {
@@ -454,6 +464,7 @@ export const organizationRouter = createTRPCRouter({
 			// Initialize organization with member counts
 			const organization: OrganizationWithCounts = {
 				...rawOrganization,
+				webhooks: rawOrganization.webhooks ?? [],
 				memberCounts: {
 					authorized: 0,
 					total: 0,

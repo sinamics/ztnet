@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "@jest/globals";
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient, Role } from "@prisma/client";
 import { type PartialDeep } from "type-fest";
 import type { Session } from "~/lib/authTypes";
 import * as ztController from "~/utils/ztApi";
@@ -237,4 +237,37 @@ describe("organization getOrgById member counts", () => {
 			where: { id_nwid: { id: "m1", nwid: "nw1" } },
 		});
 	});
+});
+
+describe("organization getOrgById webhooks", () => {
+	const load = async (role: Role) => {
+		const webhook = { id: "hook", name: "hook", url: "https://example.com/hook" };
+		const prismaMock = createPrismaMock(null);
+		prismaMock.userOrganizationRole.findFirst = jest.fn().mockResolvedValue({ role });
+		prismaMock.organization.findUnique = jest.fn(({ include }) =>
+			Promise.resolve({
+				id: "org",
+				userRoles: [],
+				users: [],
+				invitations: [],
+				networks: [],
+				...(include.webhooks && { webhooks: [webhook] }),
+			}),
+		) as unknown as PrismaClient["organization"]["findUnique"];
+		const result = await createCaller(prismaMock).org.getOrgById({
+			organizationId: "org",
+		});
+		return result.webhooks.map(({ id }) => id);
+	};
+
+	it("lists the webhooks for an organization admin", async () => {
+		expect(await load(Role.ADMIN)).toEqual(["hook"]);
+	});
+
+	it.each([Role.READ_ONLY, Role.AUTHORIZE_ONLY, Role.USER, Role.MODERATOR])(
+		"gives %s an empty list",
+		async (role) => {
+			expect(await load(role)).toEqual([]);
+		},
+	);
 });
