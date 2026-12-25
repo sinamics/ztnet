@@ -5,6 +5,7 @@ import type { MemberEntity } from "~/types/local/member";
 
 interface Props {
 	ctx: CellContext<MemberEntity, unknown>;
+	disabled?: boolean;
 	onSubmit: (value: string, memberId: string) => void;
 	onEditingChange?: (editing: boolean) => void;
 }
@@ -14,7 +15,12 @@ interface Props {
  * auto-resizing textarea (max 500 chars, with counter). Enter commits, Shift+Enter
  * adds a newline, Escape cancels. Commits on blur, deduped via isSubmittingRef.
  */
-export const EditableDescriptionCell = ({ ctx, onSubmit, onEditingChange }: Props) => {
+export const EditableDescriptionCell = ({
+	ctx,
+	disabled,
+	onSubmit,
+	onEditingChange,
+}: Props) => {
 	const {
 		getValue,
 		row: { index, original },
@@ -122,6 +128,10 @@ export const EditableDescriptionCell = ({ ctx, onSubmit, onEditingChange }: Prop
 				</div>
 			</div>
 		);
+	}
+
+	if (disabled) {
+		return <span className="block text-left text-sm">{textValue}</span>;
 	}
 
 	const handleCellClick = () => {

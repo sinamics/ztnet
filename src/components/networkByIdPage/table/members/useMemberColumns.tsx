@@ -116,6 +116,7 @@ export const useMemberColumns = ({
 				cell: ({ getValue, row: { original }, table }) => (
 					<AuthorizedCell
 						checked={getValue()}
+						disabled={table.options.meta?.canAuthorizeMembers === false}
 						deAuthorizeWarning={!!table.options.meta?.deAuthorizeWarning}
 						onAuthorize={(authorized) => doAuthorize(original.id, authorized)}
 					/>
@@ -131,6 +132,7 @@ export const useMemberColumns = ({
 						ctx={ctx}
 						central={central}
 						showNotationMarker={!!ctx.table.options.meta?.showNotationMarker}
+						disabled={ctx.table.options.meta?.canAuthorizeMembers === false}
 						onEditingChange={onEditingChange}
 						onSubmit={(value, memberId) => update(memberId, { name: value })}
 					/>
@@ -145,6 +147,7 @@ export const useMemberColumns = ({
 				cell: (ctx) => (
 					<EditableDescriptionCell
 						ctx={ctx}
+						disabled={ctx.table.options.meta?.canManageNetwork === false}
 						onEditingChange={onEditingChange}
 						onSubmit={(value, memberId) => update(memberId, { description: value })}
 					/>
@@ -170,6 +173,7 @@ export const useMemberColumns = ({
 						original={original}
 						nwid={nwid}
 						network={table.options.meta?.network}
+						disabled={table.options.meta?.canManageNetwork === false}
 						onDeleteIp={handleDeleteIp}
 					/>
 				),
@@ -201,9 +205,10 @@ export const useMemberColumns = ({
 				id: "action",
 				...COLUMN_SIZING.action,
 				enableSorting: false,
-				cell: ({ row: { original } }) => (
+				cell: ({ row: { original }, table }) => (
 					<ActionsCell
 						original={original}
+						stashDisabled={table.options.meta?.canManageNetwork === false}
 						central={central}
 						organizationId={organizationId}
 						onStash={onStash}

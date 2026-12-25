@@ -64,9 +64,10 @@ export const DeletedNetworkMembersTable = ({
 		},
 	);
 	const canRemove = !!networkById?.canRemovePermanentlyDeleted;
+	const canManage = networkById?.canManageNetwork ?? true;
 
 	const columnHelper = createColumnHelper<DeletedMember>();
-	// biome-ignore lint/correctness/useExhaustiveDependencies: columns only change with canRemove
+	// biome-ignore lint/correctness/useExhaustiveDependencies: columns only change with the permissions
 	const columns = useMemo<ColumnDef<DeletedMember>[]>(
 		() => [
 			columnHelper.accessor("authorized", {
@@ -116,6 +117,7 @@ export const DeletedNetworkMembersTable = ({
 										updateParams: { deleted: false },
 									})
 								}
+								disabled={!canManage}
 								className="btn btn-primary btn-xs"
 							>
 								Re-Activate
@@ -150,6 +152,7 @@ export const DeletedNetworkMembersTable = ({
 										updateParams: { deleted: false },
 									})
 								}
+								disabled={!canManage}
 								className="btn btn-primary btn-xs"
 							>
 								Re-Activate
@@ -173,6 +176,7 @@ export const DeletedNetworkMembersTable = ({
 										},
 									})
 								}
+								disabled={!canManage}
 								className="bg-red-800 btn btn-xs hover:bg-red-500"
 							>
 								Force Delete
@@ -181,7 +185,7 @@ export const DeletedNetworkMembersTable = ({
 					),
 			}),
 		],
-		[canRemove],
+		[canRemove, canManage],
 	);
 
 	const [data, setData] = useState<DeletedMember[]>([]);
@@ -232,6 +236,7 @@ export const DeletedNetworkMembersTable = ({
 								},
 							})
 						}
+						disabled={!canManage}
 						className="btn btn-error btn-sm"
 					>
 						{t("deletedNetworkMembersTable.buttons.deleteAll", { count: data.length })}

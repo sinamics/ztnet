@@ -2,15 +2,20 @@ import { TRPCError } from "@trpc/server";
 
 enum Role {
 	READ_ONLY = 0,
-	USER = 1,
-	MODERATOR = 2,
-	ADMIN = 3,
+	AUTHORIZE_ONLY = 1,
+	USER = 2,
+	MODERATOR = 3,
+	ADMIN = 4,
 }
 
 export const UserRolesList = [
 	{
 		value: "READ_ONLY",
 		label: "READ_ONLY",
+	},
+	{
+		value: "AUTHORIZE_ONLY",
+		label: "AUTHORIZE_ONLY",
 	},
 	{
 		value: "USER",

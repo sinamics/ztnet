@@ -52,6 +52,7 @@ const OrgUserRole = ({ user, organizationId }: Iuser) => {
 			>
 				<option>ADMIN</option>
 				<option>USER</option>
+				<option>AUTHORIZE_ONLY</option>
 				<option>READ_ONLY</option>
 			</select>
 		</div>

@@ -16,6 +16,7 @@ import { DeletedNetworkMembersTable } from "~/components/networkByIdPage/table/m
 import { useModalStore } from "~/utils/store";
 import { NetworkFlowRules } from "~/components/networkByIdPage/networkFlowRules";
 import { NetworkDns } from "~/components/networkByIdPage/networkDns";
+import { NetworkManageFieldset } from "~/components/networkByIdPage/networkConfigFieldset";
 import { NetworkMulticast } from "~/components/networkByIdPage/networkMulticast";
 import cn from "classnames";
 import NetworkHelpText from "~/components/networkByIdPage/networkHelp";
@@ -177,7 +178,9 @@ const OrganizationNetworkById = ({ orgIds }: IProps) => {
 					</div>
 					{/* Right section with NetworkPrivatePublic */}
 					<div>
-						<NetworkPrivatePublic organizationId={organizationId} />
+						<NetworkManageFieldset>
+							<NetworkPrivatePublic organizationId={organizationId} />
+						</NetworkManageFieldset>
 					</div>
 				</div>
 			</div>
@@ -357,10 +360,12 @@ const OrganizationNetworkById = ({ orgIds }: IProps) => {
 			</div>
 			<div className="w-5/5 mx-auto grid grid-cols-1 space-y-3  py-4 text-sm md:text-base xl:flex xl:space-y-0">
 				{/* Ipv4 assignment  */}
-				<div className="flex w-full flex-wrap space-x-0 space-y-5 xl:space-x-5 xl:space-y-0">
-					<InviteMemberByMail organizationId={organizationId} />
-					<AddMemberById organizationId={organizationId} />
-				</div>
+				<NetworkManageFieldset>
+					<div className="flex w-full flex-wrap space-x-0 space-y-5 xl:space-x-5 xl:space-y-0">
+						<InviteMemberByMail organizationId={organizationId} />
+						<AddMemberById organizationId={organizationId} />
+					</div>
+				</NetworkManageFieldset>
 			</div>
 			<div className="w-5/5 mx-auto w-full  py-4 text-sm md:text-base">
 				<div className="mb-4 md:mb-0">
@@ -456,6 +461,7 @@ const OrganizationNetworkById = ({ orgIds }: IProps) => {
 								},
 							})
 						}
+						disabled={networkById?.canManageNetwork === false}
 						className="btn btn-error btn-outline btn-wide"
 					>
 						{t("commonButtons.deleteNetwork")}

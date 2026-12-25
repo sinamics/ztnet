@@ -11,7 +11,7 @@ import { prisma } from "~/server/db";
 import { SecuredOrganizationApiRoute } from "~/utils/apiRouteAuth";
 import { handleApiErrors } from "~/utils/errors";
 import rateLimit, { RATE_LIMIT_CONFIG } from "~/utils/rateLimit";
-import { checkUserOrganizationRole } from "~/utils/role";
+import { checkMemberUpdateAccess } from "~/utils/networkAccess";
 import * as ztController from "~/utils/ztApi";
 import {
 	assertOrgMemberCap,
@@ -64,8 +64,9 @@ export default async function apiNetworkUpdateMembersHandler(
  * @param res - The NextApiResponse object.
  * @returns A JSON response indicating the success or failure of the update operation.
  */
+// AUTHORIZE_ONLY may authorize and rename; checkMemberUpdateAccess refuses it any other field.
 export const POST_orgUpdateNetworkMember = SecuredOrganizationApiRoute(
-	{ requiredRole: Role.USER, requireNetworkId: true },
+	{ requiredRole: Role.AUTHORIZE_ONLY, requireNetworkId: true },
 	async (_req, res, context) => {
 		try {
 			const validatedContext = HandlerContextSchema.parse(context);
@@ -134,12 +135,8 @@ export const POST_orgUpdateNetworkMember = SecuredOrganizationApiRoute(
 				wss: null,
 			};
 
-			// Check if the user is an organization admin
-			await checkUserOrganizationRole({
-				ctx,
-				organizationId: orgId,
-				minimumRequiredRole: Role.USER,
-			});
+			// Check if the user has permission to change these fields of the member
+			await checkMemberUpdateAccess(ctx, networkId, memberId, validatedBody);
 			// Verify the network exists and belongs to this organization
 			const network = await prisma.network.findUnique({
 				where: { nwid: networkId, organizationId: orgId },

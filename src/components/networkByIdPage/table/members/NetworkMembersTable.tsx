@@ -30,6 +30,9 @@ declare module "@tanstack/react-table" {
 		network?: NetworkEntity;
 		deAuthorizeWarning?: boolean;
 		showNotationMarker?: boolean;
+		// What the user's organization role allows; undefined while loading.
+		canManageNetwork?: boolean;
+		canAuthorizeMembers?: boolean;
 	}
 }
 
@@ -190,6 +193,8 @@ export const NetworkMembersTable = ({ nwid, central = false, organizationId }: I
 			network: networkById?.network as NetworkEntity | undefined,
 			deAuthorizeWarning: !!me?.options?.deAuthorizeWarning,
 			showNotationMarker: !!me?.options?.showNotationMarkerInTableRow,
+			canManageNetwork: networkById?.canManageNetwork,
+			canAuthorizeMembers: networkById?.canAuthorizeMembers,
 		},
 	});
 

@@ -12,7 +12,7 @@ import {
 type stateType = {
 	userId: string;
 	name: string;
-	role: "ADMIN" | "USER" | "READ_ONLY";
+	role: "ADMIN" | "USER" | "AUTHORIZE_ONLY" | "READ_ONLY";
 };
 
 const InviteByUsers = () => {
@@ -91,6 +91,7 @@ const InviteByUsers = () => {
 					>
 						<option>ADMIN</option>
 						<option>USER</option>
+						<option>AUTHORIZE_ONLY</option>
 						<option>READ_ONLY</option>
 					</select>
 				</div>

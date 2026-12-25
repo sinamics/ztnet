@@ -960,7 +960,7 @@ export const organizationRouter = createTRPCRouter({
 				organizationId: z.string(),
 				userId: z.string(),
 				userName: z.string(),
-				organizationRole: z.enum(["READ_ONLY", "USER", "ADMIN"]),
+				organizationRole: z.enum(["READ_ONLY", "AUTHORIZE_ONLY", "USER", "ADMIN"]),
 			}),
 		)
 		.mutation(async ({ ctx, input }) => {

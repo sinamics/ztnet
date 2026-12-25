@@ -73,7 +73,7 @@ const InviteByMail = ({ organizationId }: Iprops) => {
 						return inviteUserByMail({
 							...(params as {
 								organizationId: string;
-								role: "READ_ONLY" | "USER" | "MODERATOR" | "ADMIN";
+								role: "READ_ONLY" | "AUTHORIZE_ONLY" | "USER" | "MODERATOR" | "ADMIN";
 								email: string;
 							}),
 							email: (params.email as string)?.trim(),
