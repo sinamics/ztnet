@@ -752,6 +752,21 @@
 						"resetConfirm": "The user can sign in with only their password after this. Confirm who is asking first.",
 						"resetSuccess": "Two factor authentication has been reset"
 					},
+					"networks": {
+						"title": "Networks",
+						"description": "Transfer this user's personal networks to another user. Members, names, notes and routes stay as they are. The new owner can read the notes.",
+						"selectAll": "Select all",
+						"members": "{count, plural, one {# member} other {# members}}",
+						"newOwner": "New owner",
+						"selectNewOwner": "Select new owner",
+						"transfer": "Transfer networks",
+						"warning": "<strong>Warning:</strong> {user} and their API tokens lose access to the selected networks right away. Only an admin can move them back.",
+						"success": "Networks transferred successfully",
+						"deleteTitle": "{count, plural, one {This user owns # network. What should happen to it?} other {This user owns # networks. What should happen to them?}}",
+						"deleteTransfer": "Transfer to another user",
+						"deletePermanently": "Delete permanently",
+						"deleteWarning": "Deleted networks are removed from the controller and their members are disconnected. This cannot be undone."
+					},
 					"userActionsLabel": "User Actions",
 					"typeUserName": "Type the name of the user.",
 					"buttons": {

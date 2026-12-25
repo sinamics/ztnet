@@ -752,6 +752,21 @@
 						"resetConfirm": "In seguito l'utente potrà accedere con la sola password. Verificare prima l'identità di chi lo richiede.",
 						"resetSuccess": "L'autenticazione a due fattori è stata reimpostata"
 					},
+					"networks": {
+						"title": "Reti",
+						"description": "Trasferisce le reti personali di questo utente a un altro utente. Membri, nomi, note e route restano invariati. Il nuovo proprietario può leggere le note.",
+						"selectAll": "Seleziona tutto",
+						"members": "{count, plural, one {# membro} other {# membri}}",
+						"newOwner": "Nuovo proprietario",
+						"selectNewOwner": "Seleziona il nuovo proprietario",
+						"transfer": "Trasferisci reti",
+						"warning": "<strong>Attenzione:</strong> {user} e i relativi token API perdono subito l’accesso alle reti selezionate. Solo un amministratore può restituirle.",
+						"success": "Reti trasferite",
+						"deleteTitle": "{count, plural, one {Questo utente possiede # rete. Cosa farne?} other {Questo utente possiede # reti. Cosa farne?}}",
+						"deleteTransfer": "Trasferisci a un altro utente",
+						"deletePermanently": "Elimina definitivamente",
+						"deleteWarning": "Le reti eliminate vengono rimosse dal controller e i relativi membri disconnessi. L’azione non può essere annullata."
+					},
 					"userActionsLabel": "Azioni utente",
 					"typeUserName": "Digitare il nome dell'utente.",
 					"buttons": {

@@ -752,6 +752,21 @@
 						"resetConfirm": "L'utilisateur pourra ensuite se connecter avec son seul mot de passe. Vérifiez d'abord l'identité du demandeur.",
 						"resetSuccess": "L'authentification à deux facteurs a été réinitialisée"
 					},
+					"networks": {
+						"title": "Réseaux",
+						"description": "Transfère les réseaux personnels de cet utilisateur à un autre utilisateur. Les membres, noms, notes et routes restent inchangés. Le nouveau propriétaire peut lire les notes.",
+						"selectAll": "Tout sélectionner",
+						"members": "{count, plural, one {# membre} other {# membres}}",
+						"newOwner": "Nouveau propriétaire",
+						"selectNewOwner": "Sélectionner le nouveau propriétaire",
+						"transfer": "Transférer les réseaux",
+						"warning": "<strong>Avertissement :</strong> {user} et ses jetons d’API perdent immédiatement l’accès aux réseaux sélectionnés. Seul un administrateur peut les restituer.",
+						"success": "Réseaux transférés avec succès",
+						"deleteTitle": "{count, plural, one {Cet utilisateur possède # réseau. Que faut-il en faire ?} other {Cet utilisateur possède # réseaux. Que faut-il en faire ?}}",
+						"deleteTransfer": "Transférer à un autre utilisateur",
+						"deletePermanently": "Supprimer définitivement",
+						"deleteWarning": "Les réseaux supprimés sont retirés du contrôleur et leurs membres sont déconnectés. Cette action est irréversible."
+					},
 					"userActionsLabel": "Actions de l'utilisateur",
 					"typeUserName": "Tapez le nom de l'utilisateur.",
 					"buttons": {

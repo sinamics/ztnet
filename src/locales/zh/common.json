@@ -752,6 +752,21 @@
 						"resetConfirm": "重置后，该用户只需密码即可登录。请先确认请求者的身份。",
 						"resetSuccess": "双因素认证已重置"
 					},
+					"networks": {
+						"title": "网络",
+						"description": "将此用户的个人网络转移给其他用户。成员、名称、备注和路由保持不变。新所有者可以查看备注。",
+						"selectAll": "全选",
+						"members": "{count} 个成员",
+						"newOwner": "新所有者",
+						"selectNewOwner": "选择新所有者",
+						"transfer": "转移网络",
+						"warning": "<strong>警告：</strong>{user} 及其 API 令牌将立即失去对所选网络的访问权限。只有管理员可以将其移回。",
+						"success": "网络转移成功",
+						"deleteTitle": "此用户拥有 {count} 个网络。要如何处理？",
+						"deleteTransfer": "转移给其他用户",
+						"deletePermanently": "永久删除",
+						"deleteWarning": "已删除的网络将从控制器中移除，其成员将断开连接。此操作无法撤销。"
+					},
 					"userActionsLabel": "用户操作",
 					"typeUserName": "输入用户的名称。",
 					"buttons": {

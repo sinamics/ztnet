@@ -752,6 +752,21 @@
 						"resetConfirm": "Después, el usuario podrá iniciar sesión solo con su contraseña. Confirme primero quién lo solicita.",
 						"resetSuccess": "Se ha restablecido la autenticación de dos factores"
 					},
+					"networks": {
+						"title": "Redes",
+						"description": "Transfiere las redes personales de este usuario a otro usuario. Los miembros, nombres, notas y rutas no cambian. El nuevo propietario puede leer las notas.",
+						"selectAll": "Seleccionar todo",
+						"members": "{count, plural, one {# miembro} other {# miembros}}",
+						"newOwner": "Nuevo propietario",
+						"selectNewOwner": "Seleccionar nuevo propietario",
+						"transfer": "Transferir redes",
+						"warning": "<strong>Advertencia:</strong> {user} y sus tokens de API pierden de inmediato el acceso a las redes seleccionadas. Solo un administrador puede devolverlas.",
+						"success": "Redes transferidas correctamente",
+						"deleteTitle": "{count, plural, one {Este usuario tiene # red. ¿Qué debe hacerse con ella?} other {Este usuario tiene # redes. ¿Qué debe hacerse con ellas?}}",
+						"deleteTransfer": "Transferir a otro usuario",
+						"deletePermanently": "Eliminar permanentemente",
+						"deleteWarning": "Las redes eliminadas se quitan del controlador y sus miembros se desconectan. Esta acción no se puede deshacer."
+					},
 					"userActionsLabel": "Acciones del usuario",
 					"typeUserName": "Escribe el nombre del usuario.",
 					"buttons": {
