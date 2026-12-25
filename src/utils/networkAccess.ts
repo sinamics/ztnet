@@ -17,6 +17,17 @@ type NetworkAccessContext = {
 	};
 };
 
+type NetworkMemberContext = {
+	prisma: {
+		network_members: {
+			findUnique: (args: {
+				where: { id_nwid: { id: string; nwid: string } };
+				select: { deleted: boolean; permanentlyDeleted: boolean };
+			}) => Promise<{ deleted: boolean; permanentlyDeleted: boolean } | null>;
+		};
+	};
+};
+
 type OrganizationSettingsContext = {
 	prisma: {
 		organizationSettings: {
@@ -122,4 +133,44 @@ export const checkNetworkConfigAccess = async (
 		: Role.USER;
 
 	return checkNetworkAccess(ctx, nwid, minimumRequiredRole);
+};
+
+/** Member fields the AUTHORIZE_ONLY role may change. Everything else needs USER. */
+const AUTHORIZE_ONLY_MEMBER_FIELDS = ["authorized", "name"];
+
+/**
+ * Same as checkNetworkAccess, for a change to one network member. AUTHORIZE_ONLY is
+ * enough when only the name or the authorization changes, and only for a device that is
+ * in the member list: that role cannot pre-authorize a device that never joined, nor
+ * bring back one that was stashed or deleted.
+ */
+export const checkMemberUpdateAccess = async (
+	ctx: NetworkAccessContext & NetworkMemberContext,
+	nwid: string,
+	memberId: string,
+	updateParams: Record<string, unknown>,
+): Promise<string | null> => {
+	const fields = Object.keys(updateParams).filter(
+		(field) => updateParams[field] !== undefined,
+	);
+	const isAuthorizeOrRename =
+		fields.length > 0 &&
+		fields.every((field) => AUTHORIZE_ONLY_MEMBER_FIELDS.includes(field));
+
+	if (!isAuthorizeOrRename || (await hasNetworkRole(ctx, nwid, Role.USER))) {
+		return checkNetworkAccess(ctx, nwid, Role.USER);
+	}
+
+	const organizationId = await checkNetworkAccess(ctx, nwid, Role.AUTHORIZE_ONLY);
+	const member = await ctx.prisma.network_members.findUnique({
+		where: { id_nwid: { id: memberId, nwid } },
+		select: { deleted: true, permanentlyDeleted: true },
+	});
+	if (!member || member.deleted || member.permanentlyDeleted) {
+		return throwError(
+			"Your role can only authorize or rename devices that are in the member list of this network.",
+			"FORBIDDEN",
+		);
+	}
+	return organizationId;
 };

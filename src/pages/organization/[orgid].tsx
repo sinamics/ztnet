@@ -101,6 +101,8 @@ const OrganizationById = ({ user, orgIds }) => {
 		);
 	}
 
+	const canCreateNetwork =
+		meOrgRole?.role !== "READ_ONLY" && meOrgRole?.role !== "AUTHORIZE_ONLY";
 	const networkLimit = orgData.maxNetworks ?? null;
 	const networkCount = orgData.networks?.length ?? 0;
 	const networkLimitReached = networkLimit !== null && networkCount >= networkLimit;
@@ -256,7 +258,7 @@ const OrganizationById = ({ user, orgIds }) => {
 							</h2>
 							<button
 								className="btn btn-primary btn-sm btn-outline font-semibold px-4 rounded-lg flex items-center"
-								disabled={networkLimitReached}
+								disabled={networkLimitReached || !canCreateNetwork}
 								title={networkLimitReached ? t("quotas.networkLimitReached") : undefined}
 								onClick={() =>
 									createNetwork(

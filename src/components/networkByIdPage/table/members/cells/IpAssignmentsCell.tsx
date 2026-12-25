@@ -9,6 +9,7 @@ interface Props {
 	original: MemberEntity;
 	nwid: string;
 	network: NetworkEntity | undefined;
+	disabled?: boolean;
 	onDeleteIp: (ipAssignments: string[], ip: string, memberId: string) => void;
 }
 
@@ -18,7 +19,13 @@ interface Props {
  * subnet match — with latency, a delete control, and AA/EB flag badges. All IP
  * values truncate within the cell so long IPv6 addresses never overflow.
  */
-export const IpAssignmentsCell = ({ original, nwid, network, onDeleteIp }: Props) => {
+export const IpAssignmentsCell = ({
+	original,
+	nwid,
+	network,
+	disabled,
+	onDeleteIp,
+}: Props) => {
 	const t = useTranslations();
 	const { noAutoAssignIps, activeBridge } = original || {};
 	const hasRfc4193 = network?.v6AssignMode?.rfc4193;
@@ -57,7 +64,7 @@ export const IpAssignmentsCell = ({ original, nwid, network, onDeleteIp }: Props
 							<div className="text-xs whitespace-nowrap">
 								{original?.peers?.latency > 0 && ` (${original?.peers.latency}ms)`}
 							</div>
-							{original?.ipAssignments.length > 0 && (
+							{original?.ipAssignments.length > 0 && !disabled && (
 								<div title="delete ip assignment">
 									<svg
 										xmlns="http://www.w3.org/2000/svg"

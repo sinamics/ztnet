@@ -19,7 +19,7 @@ const CreateUserModal = () => {
 		userGroupId: undefined as number | undefined,
 		requestChangePassword: false,
 		organizationId: undefined as string | undefined,
-		organizationRole: "USER" as "READ_ONLY" | "USER" | "ADMIN",
+		organizationRole: "USER" as "READ_ONLY" | "AUTHORIZE_ONLY" | "USER" | "ADMIN",
 	});
 
 	const [createdUser, setCreatedUser] = useState<{
@@ -146,7 +146,7 @@ Organization Role: ${createdUser.organizationRole}`;
 			userGroupId: undefined as number | undefined,
 			requestChangePassword: false,
 			organizationId: undefined as string | undefined,
-			organizationRole: "USER" as "READ_ONLY" | "USER" | "ADMIN",
+			organizationRole: "USER" as "READ_ONLY" | "AUTHORIZE_ONLY" | "USER" | "ADMIN",
 		});
 		closeModal();
 	};
@@ -503,6 +503,7 @@ Organization Role: ${createdUser.organizationRole}`;
 												...formData,
 												organizationRole: e.target.value as
 													| "READ_ONLY"
+													| "AUTHORIZE_ONLY"
 													| "USER"
 													| "ADMIN",
 											})
@@ -510,6 +511,7 @@ Organization Role: ${createdUser.organizationRole}`;
 										className="select select-bordered select-sm w-full"
 									>
 										<option value="READ_ONLY">READ_ONLY</option>
+										<option value="AUTHORIZE_ONLY">AUTHORIZE_ONLY</option>
 										<option value="USER">USER</option>
 										<option value="ADMIN">ADMIN</option>
 									</select>

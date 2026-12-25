@@ -9,6 +9,7 @@ interface Props {
 	ctx: CellContext<MemberEntity, unknown>;
 	central: boolean;
 	showNotationMarker: boolean;
+	disabled?: boolean;
 	onSubmit: (value: string, memberId: string) => void;
 	onEditingChange?: (editing: boolean) => void;
 }
@@ -22,6 +23,7 @@ export const EditableNameCell = ({
 	ctx,
 	central,
 	showNotationMarker,
+	disabled,
 	onSubmit,
 	onEditingChange,
 }: Props) => {
@@ -104,6 +106,7 @@ export const EditableNameCell = ({
 							ref={inputRef}
 							placeholder={t("networkById.networkMembersTable.tableRow.updateName")}
 							name="memberName"
+							disabled={disabled}
 							onChange={(e) => setValue(e.target.value)}
 							onFocus={() => {
 								setIsUserEditing(true);

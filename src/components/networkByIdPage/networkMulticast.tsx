@@ -6,6 +6,7 @@ import {
 	useTrpcApiErrorHandler,
 	useTrpcApiSuccessHandler,
 } from "~/hooks/useTrpcApiHandler";
+import { NetworkManageFieldset } from "~/components/networkByIdPage/networkConfigFieldset";
 
 interface IProp {
 	central?: boolean;
@@ -96,7 +97,7 @@ export const NetworkMulticast = ({ central = false, organizationId }: IProp) => 
 			<input type="checkbox" />
 			<div className="collapse-title">{t("networkMulticast.Multicast")}</div>
 			<div className="collapse-content" style={{ width: "100%" }}>
-				<div>
+				<NetworkManageFieldset central={central}>
 					<form className="flex justify-between">
 						<div className="form-control ">
 							<label className="label" htmlFor="multicastLimit">
@@ -164,7 +165,7 @@ export const NetworkMulticast = ({ central = false, organizationId }: IProp) => 
 						</div>
 						<button type="submit" onClick={submitHandler} className="hidden" />
 					</form>
-				</div>
+				</NetworkManageFieldset>
 			</div>
 		</div>
 	);

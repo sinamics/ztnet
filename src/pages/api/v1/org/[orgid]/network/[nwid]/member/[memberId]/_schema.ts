@@ -41,3 +41,7 @@ export const HandlerContextSchema = z.object({
 		}),
 	}),
 });
+
+// Schema for the context passed to the GET and DELETE handlers. They take no body, and
+// Next.js passes an empty string when the request has no JSON Content-Type.
+export const NoBodyHandlerContextSchema = HandlerContextSchema.omit({ body: true });

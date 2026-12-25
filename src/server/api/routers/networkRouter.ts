@@ -9,7 +9,11 @@ import { sendMailWithTemplate } from "~/utils/mail";
 import type { TagsByName, NetworkEntity, RoutesEntity } from "~/types/local/network";
 import type { MemberEntity, CapabilitiesByName } from "~/types/local/member";
 import type { CentralNetwork } from "~/types/central/network";
-import { checkNetworkAccess, checkNetworkConfigAccess } from "~/utils/networkAccess";
+import {
+	checkNetworkAccess,
+	checkNetworkConfigAccess,
+	hasNetworkRole,
+} from "~/utils/networkAccess";
 import { type network, type network_members, Role } from "@prisma/client";
 import {
 	HookType,
@@ -160,6 +164,8 @@ export const networkRouter = createTRPCRouter({
 					zombieMembers: [] as SerializedMemberRow[],
 					permanentlyDeletedMembers: [] as SerializedMemberRow[],
 					canChangeNetworkConfig: true,
+					canManageNetwork: true,
+					canAuthorizeMembers: true,
 					canRemovePermanentlyDeleted: false,
 				};
 			}
@@ -333,6 +339,11 @@ export const networkRouter = createTRPCRouter({
 					() => true,
 					() => false,
 				);
+				// Lets the UI disable what the READ_ONLY and AUTHORIZE_ONLY roles cannot do
+				const canManageNetwork = await hasNetworkRole(ctx, input.nwid, Role.USER);
+				const canAuthorizeMembers =
+					canManageNetwork ||
+					(await hasNetworkRole(ctx, input.nwid, Role.AUTHORIZE_ONLY));
 				// Lets the UI show the Remove action in the permanently deleted list
 				const canRemovePermanentlyDeleted = await checkNetworkAccess(
 					ctx,
@@ -363,6 +374,8 @@ export const networkRouter = createTRPCRouter({
 						serializeMemberRow(row),
 					),
 					canChangeNetworkConfig,
+					canManageNetwork,
+					canAuthorizeMembers,
 					canRemovePermanentlyDeleted,
 				};
 			} catch (error) {

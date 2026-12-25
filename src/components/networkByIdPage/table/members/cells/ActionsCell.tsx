@@ -11,6 +11,7 @@ interface Props {
 	original: MemberEntity;
 	central: boolean;
 	organizationId?: string;
+	stashDisabled?: boolean;
 	onStash: (memberId: string) => void;
 	onDelete: (memberId: string) => void;
 }
@@ -24,6 +25,7 @@ export const ActionsCell = ({
 	original,
 	central,
 	organizationId,
+	stashDisabled,
 	onStash,
 	onDelete,
 }: Props) => {
@@ -80,6 +82,7 @@ export const ActionsCell = ({
 			) : (
 				<button
 					onClick={() => onStash(original.id)}
+					disabled={stashDisabled}
 					className={cn("btn btn-outline btn-xs rounded-sm", {
 						"btn-warning": !central,
 						"btn-error": central,

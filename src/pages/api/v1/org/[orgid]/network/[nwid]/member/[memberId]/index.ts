@@ -11,13 +11,17 @@ import { prisma } from "~/server/db";
 import { SecuredOrganizationApiRoute } from "~/utils/apiRouteAuth";
 import { handleApiErrors } from "~/utils/errors";
 import rateLimit, { RATE_LIMIT_CONFIG } from "~/utils/rateLimit";
-import { checkUserOrganizationRole } from "~/utils/role";
+import { checkMemberUpdateAccess } from "~/utils/networkAccess";
 import * as ztController from "~/utils/ztApi";
 import {
 	assertOrgMemberCap,
 	enforceQuota,
 } from "~/server/api/services/organizationQuotaService";
-import { HandlerContextSchema, PostBodySchema } from "./_schema";
+import {
+	HandlerContextSchema,
+	NoBodyHandlerContextSchema,
+	PostBodySchema,
+} from "./_schema";
 
 // Rate limit using environment configuration
 const limiter = rateLimit({
@@ -64,8 +68,9 @@ export default async function apiNetworkUpdateMembersHandler(
  * @param res - The NextApiResponse object.
  * @returns A JSON response indicating the success or failure of the update operation.
  */
+// AUTHORIZE_ONLY may authorize and rename; checkMemberUpdateAccess refuses it any other field.
 export const POST_orgUpdateNetworkMember = SecuredOrganizationApiRoute(
-	{ requiredRole: Role.USER, requireNetworkId: true },
+	{ requiredRole: Role.AUTHORIZE_ONLY, requireNetworkId: true },
 	async (_req, res, context) => {
 		try {
 			const validatedContext = HandlerContextSchema.parse(context);
@@ -134,12 +139,8 @@ export const POST_orgUpdateNetworkMember = SecuredOrganizationApiRoute(
 				wss: null,
 			};
 
-			// Check if the user is an organization admin
-			await checkUserOrganizationRole({
-				ctx,
-				organizationId: orgId,
-				minimumRequiredRole: Role.USER,
-			});
+			// Check if the user has permission to change these fields of the member
+			await checkMemberUpdateAccess(ctx, networkId, memberId, validatedBody);
 			// Verify the network exists and belongs to this organization
 			const network = await prisma.network.findUnique({
 				where: { nwid: networkId, organizationId: orgId },
@@ -306,7 +307,7 @@ export const DELETE_orgStashNetworkMember = SecuredOrganizationApiRoute(
 	{ requiredRole: Role.USER, requireNetworkId: true },
 	async (_req, res, context) => {
 		try {
-			const validatedContext = HandlerContextSchema.parse(context);
+			const validatedContext = NoBodyHandlerContextSchema.parse(context);
 			const { networkId, orgId, memberId, ctx } = validatedContext;
 
 			// @ts-expect-error
@@ -338,7 +339,7 @@ export const GET_orgNetworkMemberById = SecuredOrganizationApiRoute(
 	{ requiredRole: Role.READ_ONLY, requireNetworkId: true },
 	async (_req, res, context) => {
 		try {
-			const validatedContext = HandlerContextSchema.parse(context);
+			const validatedContext = NoBodyHandlerContextSchema.parse(context);
 			const { networkId, memberId, ctx } = validatedContext;
 
 			// PERFORMANCE: Fetch only the single member we need, not all members

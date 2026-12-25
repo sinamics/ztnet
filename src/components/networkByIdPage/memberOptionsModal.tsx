@@ -15,6 +15,7 @@ import {
 } from "~/hooks/useTrpcApiHandler";
 import { RoutesEntity } from "~/types/local/network";
 import TimeAgo from "react-timeago";
+import { NetworkManageFieldset } from "~/components/networkByIdPage/networkConfigFieldset";
 import { NetworkMemberStatusLog } from "~/components/memberStatusLog/networkMemberStatusLog";
 
 interface ModalContentProps {
@@ -260,7 +261,10 @@ export const MemberOptionsModal: React.FC<ModalContentProps> = ({
 				</div>
 
 				{/* Two Column Layout */}
-				<div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+				<NetworkManageFieldset
+					central={central}
+					className="grid grid-cols-1 lg:grid-cols-2 gap-4"
+				>
 					{/* Left Column */}
 					<div className="space-y-4">
 						{/* IP Assignment Section */}
@@ -510,7 +514,7 @@ export const MemberOptionsModal: React.FC<ModalContentProps> = ({
 							</div>
 						)}
 					</div>
-				</div>
+				</NetworkManageFieldset>
 
 				{/* Status log of this member, full width below the two columns.
 				    Local controller only, and only when the instance admin has

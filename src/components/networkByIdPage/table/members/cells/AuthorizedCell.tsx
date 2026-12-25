@@ -2,6 +2,7 @@ import { useModalStore } from "~/utils/store";
 
 interface Props {
 	checked: boolean;
+	disabled?: boolean;
 	deAuthorizeWarning: boolean;
 	onAuthorize: (authorized: boolean) => void;
 }
@@ -10,7 +11,12 @@ interface Props {
  * Authorization checkbox. Owns the de-authorize confirmation flow (so the column
  * factory can stay stable); `onAuthorize` performs the actual mutation.
  */
-export const AuthorizedCell = ({ checked, deAuthorizeWarning, onAuthorize }: Props) => {
+export const AuthorizedCell = ({
+	checked,
+	disabled,
+	deAuthorizeWarning,
+	onAuthorize,
+}: Props) => {
 	const callModal = useModalStore((state) => state.callModal);
 
 	const handleChange = (authorized: boolean) => {
@@ -31,6 +37,7 @@ export const AuthorizedCell = ({ checked, deAuthorizeWarning, onAuthorize }: Pro
 				<input
 					type="checkbox"
 					checked={checked}
+					disabled={disabled}
 					onChange={(event) => handleChange(event.target.checked)}
 					className="checkbox-success checkbox checkbox-xs sm:checkbox-sm"
 				/>
