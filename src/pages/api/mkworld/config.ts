@@ -13,6 +13,7 @@ import { ZT_FOLDER } from "~/utils/ztApi";
 import { WorldConfig } from "~/types/worldConfig";
 import { auth } from "~/lib/auth";
 import { fromNodeHeaders } from "better-auth/node";
+import { isTwoFactorSetupRequired } from "~/server/api/services/twoFactorPolicyService";
 
 export const config = {
 	api: {
@@ -31,6 +32,10 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
 	// admin.getPlanet / admin.resetWorld procedures.
 	if (session.user?.role !== "ADMIN") {
 		res.status(403).json({ message: "Forbidden" });
+		return;
+	}
+	if (await isTwoFactorSetupRequired(session.user.id)) {
+		res.status(403).json({ message: "Two factor authentication setup is required" });
 		return;
 	}
 

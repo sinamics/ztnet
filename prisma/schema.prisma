@@ -27,6 +27,9 @@ model GlobalOptions {
   enableRegistration    Boolean @default(true)
   firstUserRegistration Boolean @default(true) // not in use, will be removed at a later stage
 
+  // Users with a password must set up two factor authentication to use ZTNET
+  requireTwoFactor Boolean @default(false)
+
   // Networks
   enablePersonalNetworks Boolean @default(true)
 

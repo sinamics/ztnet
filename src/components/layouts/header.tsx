@@ -3,6 +3,7 @@ import { useSidebarStore } from "~/utils/store";
 import Link from "next/link";
 import { forwardRef } from "react";
 import { api } from "~/utils/api";
+import { useTwoFactorEnforcement } from "~/hooks/useTwoFactorEnforcement";
 
 const Themes = [
 	"light",
@@ -21,6 +22,7 @@ const Themes = [
 const Header = forwardRef<HTMLDivElement, React.HTMLProps<HTMLDivElement>>(
 	(props, ref) => {
 		const { data: me } = api.auth.me.useQuery();
+		useTwoFactorEnforcement();
 		const { theme, setTheme } = useTheme();
 		const { toggle, open } = useSidebarStore();
 

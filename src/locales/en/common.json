@@ -78,6 +78,7 @@
 			"lastseen": "Last Seen",
 			"group": "Group",
 			"account": "Account",
+			"twoFactor": "2FA",
 			"ipAssignments": {
 				"header": "Managed IP / Latency",
 				"notAssigned": "Not Assigned"
@@ -214,6 +215,10 @@
 			"updatingTitle": "Updating Password",
 			"updatingDescription": "Please wait while we update your password and refresh your session.",
 			"note": "You cannot access other parts of the application until your password is changed."
+		},
+		"twoFactorRequired": {
+			"title": "Set up two factor authentication",
+			"description": "Your administrator requires two factor authentication. Set it up to continue."
 		}
 	},
 	"networks": {
@@ -549,7 +554,9 @@
 				"title": "Application",
 				"description": "Customize the application's appearance and behavior to better align with your brand",
 				"enablePersonalNetworks": "Enable personal networks",
-				"enablePersonalNetworksDescription": "Allow users to create networks outside an organization. Existing personal networks keep working when this is off."
+				"enablePersonalNetworksDescription": "Allow users to create networks outside an organization. Existing personal networks keep working when this is off.",
+				"requireTwoFactor": "Require two factor authentication",
+				"requireTwoFactorDescription": "Users without 2FA, admins included, must set it up before they can use ZTNET. Users who only sign in with OAuth are not affected."
 			},
 			"publicPages": {
 				"sectionTitle": "Public Pages",
@@ -723,6 +730,14 @@
 						"userAccountLabel": "Account Status",
 						"userExpireLabel": "Account Expiration"
 					},
+					"twoFactor": {
+						"title": "Two factor authentication",
+						"enabled": "Enabled",
+						"notEnabled": "Not enabled",
+						"resetButton": "Reset 2FA",
+						"resetConfirm": "The user can sign in with only their password after this. Confirm who is asking first.",
+						"resetSuccess": "Two factor authentication has been reset"
+					},
 					"userActionsLabel": "User Actions",
 					"typeUserName": "Type the name of the user.",
 					"buttons": {
@@ -785,6 +800,11 @@
 					"accountStatus": {
 						"active": "Active",
 						"disabled": "Disabled"
+					},
+					"twoFactorStatus": {
+						"enabled": "Enabled",
+						"notEnabled": "Not enabled",
+						"oauthOnly": "OAuth only"
 					},
 					"headers": {
 						"created": "Created",

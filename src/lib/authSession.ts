@@ -3,6 +3,7 @@ import { fromNodeHeaders } from "better-auth/node";
 import type { IncomingMessage } from "http";
 import type { GetServerSidePropsContext } from "next";
 import type { Session } from "./authTypes";
+import { isTwoFactorSetupRequired } from "~/server/api/services/twoFactorPolicyService";
 
 /**
  * Get the server-side session. Drop-in replacement for next-auth's getServerAuthSession.
@@ -26,6 +27,7 @@ export async function getServerAuthSession(ctx: {
 		JSON.stringify({
 			user: session.user,
 			expires: session.session.expiresAt,
+			twoFactorSetupRequired: await isTwoFactorSetupRequired(session.user.id),
 		}),
 	);
 }
