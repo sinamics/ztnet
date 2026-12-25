@@ -78,6 +78,7 @@
 			"lastseen": "Zuletzt gesehen",
 			"group": "Gruppe",
 			"account": "Konto",
+			"twoFactor": "2FA",
 			"ipAssignments": {
 				"header": "Zugewiesene IP / Verzögerung",
 				"notAssigned": "Nicht zugewiesen"
@@ -214,6 +215,10 @@
 			"updatingTitle": "Passwort aktualisieren",
 			"updatingDescription": "Bitte warten Sie, während wir Ihr Passwort aktualisieren und Ihre Sitzung erneuern.",
 			"note": "Sie können erst dann auf Bereiche dieser Anwendung zugreifen, sobald Sie Ihr Passwort geändert haben."
+		},
+		"twoFactorRequired": {
+			"title": "Zwei-Faktor-Authentifizierung einrichten",
+			"description": "Ihr Administrator verlangt die Zwei-Faktor-Authentifizierung. Richten Sie sie ein, um fortzufahren."
 		}
 	},
 	"networks": {
@@ -563,7 +568,9 @@
 				"title": "Applikation",
 				"description": "Passen Sie das Erscheinungsbild und Verhalten der Anwendung an, um sie besser an Ihre Bedürfnisse anzupassen",
 				"enablePersonalNetworks": "Persönliche Netzwerke aktivieren",
-				"enablePersonalNetworksDescription": "Benutzern erlauben, Netzwerke außerhalb einer Organisation zu erstellen. Bestehende persönliche Netzwerke funktionieren weiter, wenn dies deaktiviert ist."
+				"enablePersonalNetworksDescription": "Benutzern erlauben, Netzwerke außerhalb einer Organisation zu erstellen. Bestehende persönliche Netzwerke funktionieren weiter, wenn dies deaktiviert ist.",
+				"requireTwoFactor": "Zwei-Faktor-Authentifizierung verlangen",
+				"requireTwoFactorDescription": "Benutzer ohne 2FA, auch Administratoren, müssen sie einrichten, bevor sie ZTNET nutzen können. Benutzer, die sich nur über OAuth anmelden, sind nicht betroffen."
 			},
 			"publicPages": {
 				"sectionTitle": "Öffentliche Seiten",
@@ -737,6 +744,14 @@
 						"userAccountLabel": "Status",
 						"userExpireLabel": "Ablauf"
 					},
+					"twoFactor": {
+						"title": "Zwei-Faktor-Authentifizierung",
+						"enabled": "Aktiviert",
+						"notEnabled": "Nicht aktiviert",
+						"resetButton": "2FA zurücksetzen",
+						"resetConfirm": "Der Benutzer kann sich danach nur mit seinem Passwort anmelden. Prüfen Sie zuerst, wer die Anfrage stellt.",
+						"resetSuccess": "Die Zwei-Faktor-Authentifizierung wurde zurückgesetzt"
+					},
 					"userActionsLabel": "Benutzeraktionen",
 					"typeUserName": "Geben Sie den Namen des Benutzers ein.",
 					"buttons": {
@@ -799,6 +814,11 @@
 					"accountStatus": {
 						"active": "Activ",
 						"disabled": "Inaktiv"
+					},
+					"twoFactorStatus": {
+						"enabled": "Aktiviert",
+						"notEnabled": "Nicht aktiviert",
+						"oauthOnly": "Nur OAuth"
 					},
 					"headers": {
 						"created": "Erstellt",

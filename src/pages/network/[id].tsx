@@ -1,5 +1,5 @@
 import { useRouter } from "next/router";
-import { useState, type ReactElement } from "react";
+import { useRef, useState, type ReactElement } from "react";
 import { LayoutAuthenticated } from "~/components/layouts/layout";
 import { NetworkRoutes } from "~/components/networkByIdPage/networkRoutes/networkRoutes";
 import { NetworkMembersTable } from "~/components/networkByIdPage/table/members/NetworkMembersTable";
@@ -22,6 +22,7 @@ import NetworkHelpText from "~/components/networkByIdPage/networkHelp";
 import { InviteMemberByMail } from "~/components/networkByIdPage/inviteMemberbyMail";
 import { useTranslations } from "next-intl";
 import NetworkName from "~/components/networkByIdPage/networkName";
+import NetworkNameBar from "~/components/networkByIdPage/networkNameBar";
 import NetworkDescription from "~/components/networkByIdPage/networkDescription";
 import { NetworkNotesButton } from "~/components/notes/networkNotes";
 import Head from "next/head";
@@ -48,6 +49,7 @@ interface IProps {
 
 const NetworkById = ({ orgIds }: IProps) => {
 	const t = useTranslations();
+	const networkNameRef = useRef<HTMLDivElement>(null);
 
 	const [state, setState] = useState({
 		viewZombieTable: false,
@@ -129,11 +131,19 @@ const NetworkById = ({ orgIds }: IProps) => {
 	}
 
 	return (
-		<div className="animate-fadeIn">
+		<div className="isolate animate-fadeIn">
 			<HeadSection title={pageTitle} />
+			<NetworkNameBar
+				name={network?.name}
+				nwid={network?.nwid}
+				headingRef={networkNameRef}
+			/>
 			<div className="mx-auto py-10 px-4 text-sm sm:px-10 md:text-base">
 				<div className="grid grid-cols-1 xl:grid-cols-[1fr,auto,1fr] gap-10">
 					<div className="flex flex-col space-y-3 sm:space-y-0">
+						<div ref={networkNameRef}>
+							<NetworkName />
+						</div>
 						<div className="flex flex-col justify-between sm:flex-row">
 							<span className="font-semibold">{t("networkById.networkId")}</span>
 							<span className="relative flex items-center gap-2">
@@ -158,7 +168,6 @@ const NetworkById = ({ orgIds }: IProps) => {
 								</CopyToClipboard>
 							</span>
 						</div>
-						<NetworkName />
 						<div className="flex flex-col justify-between py-1 sm:flex-row">
 							<span className="font-medium">{t("notes.label")}</span>
 							<NetworkNotesButton nwid={network?.nwid} name={network?.name} />

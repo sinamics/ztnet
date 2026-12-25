@@ -61,7 +61,12 @@ const ShowSteps = ({ step }: { step: number }) => {
 	);
 };
 
-const TOTPSetup: React.FC = () => {
+interface TOTPSetupProps {
+	/** Called once the user has seen the recovery codes and closes the last step. */
+	onCompleted?: () => void;
+}
+
+const TOTPSetup: React.FC<TOTPSetupProps> = ({ onCompleted }) => {
 	const closeModal = useModalStore((state) => state.closeModal);
 	const t = useTranslations();
 	const [state, setState] = useState({
@@ -142,6 +147,7 @@ const TOTPSetup: React.FC = () => {
 	const completed = () => {
 		refetchMe();
 		closeModal();
+		onCompleted?.();
 	};
 	return (
 		<div className="space-y-10">

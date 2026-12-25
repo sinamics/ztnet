@@ -1,6 +1,7 @@
 import { NextApiRequest, NextApiResponse } from "next";
 import handler from "~/pages/api/mkworld/config";
 import { auth } from "~/lib/auth";
+import { isTwoFactorSetupRequired } from "~/server/api/services/twoFactorPolicyService";
 
 jest.mock("~/lib/auth", () => ({
 	auth: { api: { getSession: jest.fn() } },
@@ -8,6 +9,10 @@ jest.mock("~/lib/auth", () => ({
 
 jest.mock("~/server/db", () => ({
 	prisma: {},
+}));
+
+jest.mock("~/server/api/services/twoFactorPolicyService", () => ({
+	isTwoFactorSetupRequired: jest.fn().mockResolvedValue(false),
 }));
 
 jest.mock("~/utils/ztApi", () => ({
@@ -52,6 +57,20 @@ describe("/api/mkworld/config authorization", () => {
 		expect(res.status).toHaveBeenCalledWith(403);
 		expect(res.setHeader).not.toHaveBeenCalled();
 	});
+
+	it.each(["GET", "POST"])(
+		"rejects %s from an admin who still has to set up 2FA",
+		async (method) => {
+			getSession.mockResolvedValue({ user: { id: "admin-1", role: "ADMIN" } });
+			(isTwoFactorSetupRequired as jest.Mock).mockResolvedValueOnce(true);
+			const res = createRes();
+
+			await handler(createReq(method), res);
+
+			expect(res.status).toHaveBeenCalledWith(403);
+			expect(res.setHeader).not.toHaveBeenCalled();
+		},
+	);
 
 	it("lets an admin through to the handler", async () => {
 		getSession.mockResolvedValue({ user: { id: "admin-1", role: "ADMIN" } });

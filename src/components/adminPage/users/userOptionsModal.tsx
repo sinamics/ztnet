@@ -7,6 +7,7 @@ import UserGroup from "./userGroup";
 import { useModalStore } from "~/utils/store";
 import { useTranslations } from "next-intl";
 import UserIsActive from "./userIsActive";
+import UserTwoFactor from "./userTwoFactor";
 import {
 	useTrpcApiErrorHandler,
 	useTrpcApiSuccessHandler,
@@ -90,6 +91,9 @@ const UserOptionsModal = ({ userId }: Iprops) => {
 					</div>
 					<div className="col-span-4">
 						<UserIsActive user={user} />
+					</div>
+					<div className="col-span-4">
+						<UserTwoFactor user={user} />
 					</div>
 					<div className="col-span-4 ">
 						<header className="text-sm">

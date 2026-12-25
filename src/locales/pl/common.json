@@ -78,6 +78,7 @@
 			"lastseen": "Widziano",
 			"group": "Grupa",
 			"account": "Konto",
+			"twoFactor": "2FA",
 			"ipAssignments": {
 				"header": "Zarządzane IP / Opóźnienie",
 				"notAssigned": "Nie przypisano"
@@ -214,6 +215,10 @@
 			"updatingTitle": "Aktualizowanie hasła",
 			"updatingDescription": "Proszę czekać, aktualizujemy Twoje hasło i odświeżamy sesję.",
 			"note": "Nie możesz uzyskać dostępu do innych części aplikacji, dopóki nie zmienisz hasła."
+		},
+		"twoFactorRequired": {
+			"title": "Skonfiguruj uwierzytelnianie dwuskładnikowe",
+			"description": "Administrator wymaga uwierzytelniania dwuskładnikowego. Skonfiguruj je, aby kontynuować."
 		}
 	},
 	"networks": {
@@ -563,7 +568,9 @@
 				"title": "Aplikacja",
 				"description": "Dostosuj wygląd i zachowanie aplikacji, aby lepiej pasowała do Twojej marki",
 				"enablePersonalNetworks": "Włącz sieci osobiste",
-				"enablePersonalNetworksDescription": "Pozwól użytkownikom tworzyć sieci poza organizacją. Istniejące sieci osobiste nadal działają, gdy ta opcja jest wyłączona."
+				"enablePersonalNetworksDescription": "Pozwól użytkownikom tworzyć sieci poza organizacją. Istniejące sieci osobiste nadal działają, gdy ta opcja jest wyłączona.",
+				"requireTwoFactor": "Wymagaj uwierzytelniania dwuskładnikowego",
+				"requireTwoFactorDescription": "Użytkownicy bez 2FA, w tym administratorzy, muszą je skonfigurować, zanim będą mogli korzystać z ZTNET. Nie dotyczy to użytkowników logujących się wyłącznie przez OAuth."
 			},
 			"publicPages": {
 				"sectionTitle": "Strony startowe",
@@ -737,6 +744,14 @@
 						"userAccountLabel": "Status konta",
 						"userExpireLabel": "Wygaśnięcie konta"
 					},
+					"twoFactor": {
+						"title": "Uwierzytelnianie dwuskładnikowe",
+						"enabled": "Włączone",
+						"notEnabled": "Niewłączone",
+						"resetButton": "Zresetuj 2FA",
+						"resetConfirm": "Po tej operacji użytkownik będzie mógł zalogować się samym hasłem. Najpierw potwierdź, kto o to prosi.",
+						"resetSuccess": "Uwierzytelnianie dwuskładnikowe zostało zresetowane"
+					},
 					"userActionsLabel": "Akcje użytkownika",
 					"typeUserName": "Wpisz nazwę użytkownika.",
 					"buttons": {
@@ -799,6 +814,11 @@
 					"accountStatus": {
 						"active": "Aktywny",
 						"disabled": "Wyłączony"
+					},
+					"twoFactorStatus": {
+						"enabled": "Włączone",
+						"notEnabled": "Niewłączone",
+						"oauthOnly": "Tylko OAuth"
 					},
 					"headers": {
 						"created": "Utworzony",

@@ -21,6 +21,7 @@ import { getServerAuthSession } from "~/lib/authSession";
 import { prisma } from "~/server/db";
 import { networkMembersChannel } from "~/utils/socketChannels";
 import { withoutUserSecrets } from "~/server/api/userFields";
+import { ErrorCode, getErrorMessage } from "~/utils/errorCode";
 
 type CreateContextOptions = {
 	session: Session | null;
@@ -208,6 +209,20 @@ const enforceUserIsAdmin = t.middleware(async ({ ctx, next }) => {
 	return next();
 });
 /**
+ * Blocks a session whose user still has to set up two factor authentication.
+ * The redirect to the setup page is only convenience, this is the access check.
+ */
+const enforceTwoFactorSetup = t.middleware(({ ctx, next }) => {
+	if (ctx.session?.twoFactorSetupRequired) {
+		throw new TRPCError({
+			code: "FORBIDDEN",
+			message: getErrorMessage(ErrorCode.TwoFactorSetupRequired),
+		});
+	}
+	return next();
+});
+
+/**
  * After any successful mutation carrying a network id, push a live "changed"
  * event to that network's Socket.IO room so every open tab refetches at once —
  * without this, other tabs only catch up via the (browser-throttled, ~1/min in
@@ -243,7 +258,14 @@ const emitNetworkChangeOnMutation = t.middleware(
  */
 export const protectedProcedure = baseProcedure
 	.use(enforceUserIsAuthed)
+	.use(enforceTwoFactorSetup)
 	.use(emitNetworkChangeOnMutation);
+
+/**
+ * Like protectedProcedure, but also open to a user who still has to set up a
+ * required second factor. Only for what the setup page itself needs.
+ */
+export const twoFactorSetupProcedure = baseProcedure.use(enforceUserIsAuthed);
 
 /**
  * Admin Role Protected (authenticated and ADMIN role) procedure
@@ -251,4 +273,6 @@ export const protectedProcedure = baseProcedure
  * If you want a query or mutation to ONLY be accessible to users with the ADMIN role, use this.
  * It verifies the session is valid and guarantees `ctx.session.user` is not null and has the ADMIN role.
  */
-export const adminRoleProtectedRoute = baseProcedure.use(enforceUserIsAdmin);
+export const adminRoleProtectedRoute = baseProcedure
+	.use(enforceUserIsAdmin)
+	.use(enforceTwoFactorSetup);

@@ -78,6 +78,7 @@
 			"lastseen": "Visto",
 			"group": "Grupo",
 			"account": "Cuenta",
+			"twoFactor": "2FA",
 			"ipAssignments": {
 				"header": "IP Administrada / Latencia",
 				"notAssigned": "No Asignado"
@@ -214,6 +215,10 @@
 			"updatingTitle": "Actualizando Contraseña",
 			"updatingDescription": "Por favor espera mientras actualizamos tu contraseña y refrescamos tu sesión.",
 			"note": "No puedes acceder a otras partes de la aplicación hasta que cambies tu contraseña."
+		},
+		"twoFactorRequired": {
+			"title": "Configurar la autenticación de dos factores",
+			"description": "Su administrador exige la autenticación de dos factores. Configúrela para continuar."
 		}
 	},
 	"networks": {
@@ -563,7 +568,9 @@
 				"title": "Aplicación",
 				"description": "Personaliza la apariencia y el comportamiento de la aplicación para alinearla mejor con tu marca",
 				"enablePersonalNetworks": "Habilitar redes personales",
-				"enablePersonalNetworksDescription": "Permitir a los usuarios crear redes fuera de una organización. Las redes personales existentes siguen funcionando cuando esto está desactivado."
+				"enablePersonalNetworksDescription": "Permitir a los usuarios crear redes fuera de una organización. Las redes personales existentes siguen funcionando cuando esto está desactivado.",
+				"requireTwoFactor": "Exigir autenticación de dos factores",
+				"requireTwoFactorDescription": "Los usuarios sin 2FA, incluidos los administradores, deben configurarla antes de poder usar ZTNET. No afecta a los usuarios que solo inician sesión con OAuth."
 			},
 			"publicPages": {
 				"sectionTitle": "Páginas Públicas",
@@ -737,6 +744,14 @@
 						"userAccountLabel": "Estado de la Cuenta",
 						"userExpireLabel": "Expiración de la Cuenta"
 					},
+					"twoFactor": {
+						"title": "Autenticación de dos factores",
+						"enabled": "Habilitada",
+						"notEnabled": "No habilitada",
+						"resetButton": "Restablecer 2FA",
+						"resetConfirm": "Después, el usuario podrá iniciar sesión solo con su contraseña. Confirme primero quién lo solicita.",
+						"resetSuccess": "Se ha restablecido la autenticación de dos factores"
+					},
 					"userActionsLabel": "Acciones del usuario",
 					"typeUserName": "Escribe el nombre del usuario.",
 					"buttons": {
@@ -799,6 +814,11 @@
 					"accountStatus": {
 						"active": "Activo",
 						"disabled": "Deshabilitado"
+					},
+					"twoFactorStatus": {
+						"enabled": "Habilitada",
+						"notEnabled": "No habilitada",
+						"oauthOnly": "Solo OAuth"
 					},
 					"headers": {
 						"created": "Creado",

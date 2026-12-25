@@ -78,6 +78,7 @@
 			"lastseen": "看到",
 			"group": "群組",
 			"account": "帳戶",
+			"twoFactor": "2FA",
 			"ipAssignments": {
 				"header": "管理的IP / 延遲",
 				"notAssigned": "未分配"
@@ -214,6 +215,10 @@
 			"updatingTitle": "正在更新密碼",
 			"updatingDescription": "請稍候，我們正在更新您的密碼並刷新您的會話。",
 			"note": "在更改密碼之前，您無法訪問應用程式的其他部分。"
+		},
+		"twoFactorRequired": {
+			"title": "設定雙因素驗證",
+			"description": "管理員要求使用雙因素驗證。請完成設定以繼續。"
 		}
 	},
 	"networks": {
@@ -563,7 +568,9 @@
 				"title": "應用程式",
 				"description": "自訂應用程式的外觀和行為，以更好地符合您的品牌",
 				"enablePersonalNetworks": "啟用個人網路",
-				"enablePersonalNetworksDescription": "允許使用者在組織之外建立網路。關閉後，現有的個人網路仍可繼續使用。"
+				"enablePersonalNetworksDescription": "允許使用者在組織之外建立網路。關閉後，現有的個人網路仍可繼續使用。",
+				"requireTwoFactor": "要求雙因素驗證",
+				"requireTwoFactorDescription": "未啟用 2FA 的使用者（包括管理員）必須先完成設定才能使用 ZTNET。僅透過 OAuth 登入的使用者不受影響。"
 			},
 			"publicPages": {
 				"sectionTitle": "公開頁面",
@@ -737,6 +744,14 @@
 						"userAccountLabel": "帳戶狀態",
 						"userExpireLabel": "帳戶到期"
 					},
+					"twoFactor": {
+						"title": "雙因素驗證",
+						"enabled": "已啟用",
+						"notEnabled": "未啟用",
+						"resetButton": "重設 2FA",
+						"resetConfirm": "重設後，該使用者只需密碼即可登入。請先確認請求者的身分。",
+						"resetSuccess": "雙因素驗證已重設"
+					},
 					"userActionsLabel": "使用者操作",
 					"typeUserName": "輸入使用者的名稱。",
 					"buttons": {
@@ -799,6 +814,11 @@
 					"accountStatus": {
 						"active": "活躍",
 						"disabled": "已停用"
+					},
+					"twoFactorStatus": {
+						"enabled": "已啟用",
+						"notEnabled": "未啟用",
+						"oauthOnly": "僅 OAuth"
 					},
 					"headers": {
 						"created": "建立時間",

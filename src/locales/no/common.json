@@ -78,6 +78,7 @@
 			"lastseen": "Sett",
 			"group": "Gruppe",
 			"account": "Konto",
+			"twoFactor": "2FA",
 			"ipAssignments": {
 				"header": "Administrert IP / Latens",
 				"notAssigned": "Ikke Tildelt"
@@ -214,6 +215,10 @@
 			"updatingTitle": "Oppdaterer passord",
 			"updatingDescription": "Vennligst vent mens vi oppdaterer passordet ditt og oppdaterer økten din.",
 			"note": "Du kan ikke få tilgang til andre deler av applikasjonen før passordet ditt er endret."
+		},
+		"twoFactorRequired": {
+			"title": "Sett opp tofaktorautentisering",
+			"description": "Administratoren krever tofaktorautentisering. Sett det opp for å fortsette."
 		}
 	},
 	"networks": {
@@ -563,7 +568,9 @@
 				"title": "Applikasjon",
 				"description": "Tilpass applikasjonens utseende og oppførsel for å bedre tilpasse den til merkevaren din",
 				"enablePersonalNetworks": "Aktiver personlige nettverk",
-				"enablePersonalNetworksDescription": "La brukere opprette nettverk utenfor en organisasjon. Eksisterende personlige nettverk fortsetter å fungere når dette er av."
+				"enablePersonalNetworksDescription": "La brukere opprette nettverk utenfor en organisasjon. Eksisterende personlige nettverk fortsetter å fungere når dette er av.",
+				"requireTwoFactor": "Krev tofaktorautentisering",
+				"requireTwoFactorDescription": "Brukere uten 2FA, også administratorer, må sette det opp før de kan bruke ZTNET. Brukere som bare logger inn med OAuth påvirkes ikke."
 			},
 			"publicPages": {
 				"sectionTitle": "Offentlige Sider",
@@ -737,6 +744,14 @@
 						"userAccountLabel": "Kontostatus",
 						"userExpireLabel": "Konto Utløp"
 					},
+					"twoFactor": {
+						"title": "Tofaktorautentisering",
+						"enabled": "Aktivert",
+						"notEnabled": "Ikke aktivert",
+						"resetButton": "Tilbakestill 2FA",
+						"resetConfirm": "Brukeren kan logge inn med bare passordet etter dette. Bekreft først hvem som spør.",
+						"resetSuccess": "Tofaktorautentisering er tilbakestilt"
+					},
 					"userActionsLabel": "Brukerhandlinger",
 					"typeUserName": "Skriv inn brukerens navn.",
 					"buttons": {
@@ -799,6 +814,11 @@
 					"accountStatus": {
 						"active": "Aktiv",
 						"disabled": "Deaktivert"
+					},
+					"twoFactorStatus": {
+						"enabled": "Aktivert",
+						"notEnabled": "Ikke aktivert",
+						"oauthOnly": "Kun OAuth"
 					},
 					"headers": {
 						"created": "Opprettet",
