@@ -6,6 +6,7 @@ import { fromNodeHeaders } from "better-auth/node";
 import { decrypt } from "~/utils/encryption";
 import { authenticator } from "otplib";
 import { ErrorCode } from "~/utils/errorCode";
+import { isAccountActive } from "~/utils/accountStatus";
 
 jest.mock("~/server/db", () => ({
 	prisma: {
@@ -19,6 +20,8 @@ jest.mock("~/server/db", () => ({
 jest.mock("~/lib/auth", () => ({
 	auth: { api: { getSession: jest.fn() } },
 }));
+
+jest.mock("~/utils/accountStatus", () => ({ isAccountActive: jest.fn() }));
 
 jest.mock("better-auth/node", () => ({
 	fromNodeHeaders: jest.fn(() => new Headers()),
@@ -45,6 +48,7 @@ describe("Enable 2FA Endpoint", () => {
 	let statusCode: number;
 
 	beforeEach(() => {
+		(isAccountActive as jest.Mock).mockResolvedValue(true);
 		jsonResponse = null;
 		statusCode = null;
 		mockRequest = {
@@ -77,6 +81,16 @@ describe("Enable 2FA Endpoint", () => {
 		await handler(mockRequest as NextApiRequest, mockResponse as NextApiResponse);
 		expect(mockResponse.status).toHaveBeenCalledWith(401);
 		expect(mockResponse.json).toHaveBeenCalledWith({ message: "Not authenticated" });
+	});
+
+	it("should check the account status", async () => {
+		(auth.api.getSession as unknown as jest.Mock).mockResolvedValueOnce({
+			user: { id: "user", email: "test@example.com" },
+		});
+		(isAccountActive as jest.Mock).mockResolvedValue(false);
+		await handler(mockRequest as NextApiRequest, mockResponse as NextApiResponse);
+		expect(mockResponse.status).toHaveBeenCalledWith(401);
+		expect(prisma.user.update).not.toHaveBeenCalled();
 	});
 
 	it("should return 500 if session user email is missing", async () => {

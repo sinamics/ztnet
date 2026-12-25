@@ -6,6 +6,7 @@ import { fromNodeHeaders } from "better-auth/node";
 import { generateInstanceSecret } from "~/utils/encryption";
 import { compare } from "bcryptjs";
 import { ErrorCode } from "~/utils/errorCode";
+import { isAccountActive } from "~/utils/accountStatus";
 
 jest.mock("~/server/db", () => ({
 	prisma: {
@@ -19,6 +20,8 @@ jest.mock("~/server/db", () => ({
 jest.mock("~/lib/auth", () => ({
 	auth: { api: { getSession: jest.fn() } },
 }));
+
+jest.mock("~/utils/accountStatus", () => ({ isAccountActive: jest.fn() }));
 
 jest.mock("better-auth/node", () => ({
 	fromNodeHeaders: jest.fn(() => new Headers()),
@@ -41,6 +44,7 @@ describe("2FA Enable Endpoint", () => {
 	// let statusCode: number;
 
 	beforeEach(() => {
+		(isAccountActive as jest.Mock).mockResolvedValue(true);
 		jsonResponse = null;
 		// statusCode = null;
 		mockRequest = {
@@ -75,6 +79,16 @@ describe("2FA Enable Endpoint", () => {
 		expect(mockResponse.json).toHaveBeenCalledWith({
 			error: ErrorCode.InternalServerError,
 		});
+	});
+
+	it("should check the account status", async () => {
+		(auth.api.getSession as unknown as jest.Mock).mockResolvedValueOnce({
+			user: { id: "user", email: "test@example.com" },
+		});
+		(isAccountActive as jest.Mock).mockResolvedValue(false);
+		await handler(mockRequest as NextApiRequest, mockResponse as NextApiResponse);
+		expect(mockResponse.status).toHaveBeenCalledWith(401);
+		expect(prisma.user.update).not.toHaveBeenCalled();
 	});
 
 	it("should return 500 if session user email is missing", async () => {

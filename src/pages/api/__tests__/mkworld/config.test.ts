@@ -1,6 +1,7 @@
 import { NextApiRequest, NextApiResponse } from "next";
 import handler from "~/pages/api/mkworld/config";
 import { auth } from "~/lib/auth";
+import { prisma } from "~/server/db";
 import { isTwoFactorSetupRequired } from "~/server/api/services/twoFactorPolicyService";
 
 jest.mock("~/lib/auth", () => ({
@@ -8,7 +9,9 @@ jest.mock("~/lib/auth", () => ({
 }));
 
 jest.mock("~/server/db", () => ({
-	prisma: {},
+	prisma: {
+		user: { findUnique: jest.fn() },
+	},
 }));
 
 jest.mock("~/server/api/services/twoFactorPolicyService", () => ({
@@ -38,6 +41,22 @@ const createReq = (method: string) =>
 
 describe("/api/mkworld/config authorization", () => {
 	const getSession = auth.api.getSession as unknown as jest.Mock;
+	const findUser = prisma.user.findUnique as unknown as jest.Mock;
+
+	beforeEach(() => {
+		findUser.mockResolvedValue({ isActive: true, role: "USER" });
+	});
+
+	it.each(["GET", "POST"])("checks the account status for %s", async (method) => {
+		getSession.mockResolvedValue({ user: { id: "admin-1", role: "ADMIN" } });
+		findUser.mockResolvedValue({ isActive: false, role: "ADMIN" });
+		const res = createRes();
+
+		await handler(createReq(method), res);
+
+		expect(res.status).toHaveBeenCalledWith(401);
+		expect(res.setHeader).not.toHaveBeenCalled();
+	});
 
 	it.each(["GET", "POST"])("rejects %s without a session", async (method) => {
 		getSession.mockResolvedValue(null);

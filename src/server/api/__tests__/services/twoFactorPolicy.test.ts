@@ -18,7 +18,12 @@ jest.mock("~/utils/ztApi", () => ({
 jest.mock("~/server/db", () => ({
 	prisma: {
 		globalOptions: { findFirst: jest.fn(), update: jest.fn() },
-		user: { findFirst: jest.fn(), findMany: jest.fn(), update: jest.fn() },
+		user: {
+			findFirst: jest.fn(),
+			findMany: jest.fn(),
+			findUnique: jest.fn(),
+			update: jest.fn(),
+		},
 	},
 }));
 
@@ -141,6 +146,10 @@ describe("a session that still has to set up 2FA", () => {
 			.mockResolvedValue({ user: { id: "caller" }, session: {} } as never);
 		findOptions.mockResolvedValue({ requireTwoFactor: true });
 		findUser.mockResolvedValue({ id: "caller" });
+		(prisma.user.findUnique as jest.Mock).mockResolvedValue({
+			isActive: true,
+			role: "USER",
+		});
 		const context = { req: { headers: {} } } as unknown as GetServerSidePropsContext;
 		const loadPage = jest.fn().mockResolvedValue({ props: {} });
 

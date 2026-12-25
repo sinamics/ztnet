@@ -11,6 +11,7 @@ import {
 	TOTP_MFA_TOKEN_SECRET,
 } from "~/utils/encryption";
 import { parseUA, DEVICE_SALT_COOKIE_NAME } from "~/utils/devices";
+import { isAccountUsable } from "~/utils/accountStatus";
 import { normalizeEmail } from "~/utils/email";
 import { sendMailWithTemplate } from "~/utils/mail";
 import { MailTemplateKey } from "~/utils/enums";
@@ -333,23 +334,7 @@ export async function onSessionCreated(
 	}
 
 	// Active/expiry enforcement (covers credential AND OAuth sign-ins).
-	if (!user.isActive) {
-		throw new APIError("FORBIDDEN", {
-			code: "account-expired",
-			message: "account-expired",
-		});
-	}
-	if (user.expiresAt && new Date(user.expiresAt) < new Date()) {
-		throw new APIError("FORBIDDEN", {
-			code: "account-expired",
-			message: "account-expired",
-		});
-	}
-	if (
-		user.role !== "ADMIN" &&
-		user.userGroup?.expiresAt &&
-		new Date(user.userGroup.expiresAt) < new Date()
-	) {
+	if (!isAccountUsable(user)) {
 		throw new APIError("FORBIDDEN", {
 			code: "account-expired",
 			message: "account-expired",

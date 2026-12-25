@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import { prisma } from "~/server/db";
 import { AuthorizationType } from "~/types/apiTypes";
+import { isAccountUsable } from "~/utils/accountStatus";
 
 const ZTNET_SECRET = process.env.NEXTAUTH_SECRET;
 
@@ -144,6 +145,9 @@ export async function decryptAndVerifyToken({
 		select: {
 			id: true,
 			role: true,
+			isActive: true,
+			expiresAt: true,
+			userGroup: { select: { expiresAt: true } },
 			apiTokens: {
 				where: {
 					token: apiKey,
@@ -158,6 +162,10 @@ export async function decryptAndVerifyToken({
 
 	if (user.apiTokens.length === 0) {
 		throw new Error("Invalid or expired token");
+	}
+
+	if (!isAccountUsable(user)) {
+		throw new Error("Unauthorized");
 	}
 
 	if (user.role !== "ADMIN" && requireAdmin) {

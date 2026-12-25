@@ -2,6 +2,8 @@ import { createTRPCRouter, adminRoleProtectedRoute } from "~/server/api/trpc";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import * as ztController from "~/utils/ztApi";
+import { isAccountUsable } from "~/utils/accountStatus";
+import { userRoom } from "~/utils/socketChannels";
 import { mailTemplateMap, sendMailWithTemplate } from "~/utils/mail";
 import { type GlobalOptions, type Prisma, Role } from "@prisma/client";
 import { throwError } from "~/server/helpers/errorHandler";
@@ -146,7 +148,7 @@ export const adminRouter = createTRPCRouter({
 				throwError("You can't change the status of admin users");
 			}
 
-			return await ctx.prisma.user.update({
+			const updated = await ctx.prisma.user.update({
 				where: {
 					id: input.id,
 				},
@@ -155,6 +157,10 @@ export const adminRouter = createTRPCRouter({
 				},
 				omit: USER_SECRET_FIELDS,
 			});
+			if (!isAccountUsable(updated)) {
+				ctx.wss?.in(userRoom(input.id)).disconnectSockets(true);
+			}
+			return updated;
 		}),
 	// For users who lost their authenticator. They can sign in with only their
 	// password afterwards, and set it up again if the instance requires it.

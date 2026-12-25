@@ -562,12 +562,12 @@ export const networkRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Check if the user has permission to access this network
-			await checkNetworkAccess(ctx, input.nwid, Role.USER);
+			const organizationId = await checkNetworkAccess(ctx, input.nwid, Role.USER);
 
 			// Read the name for the notification now, the row is gone after the deletion
-			const networkToDelete = input.organizationId
+			const networkToDelete = organizationId
 				? await ctx.prisma.network.findFirst({
-						where: { nwid: input.nwid, organizationId: input.organizationId },
+						where: { nwid: input.nwid, organizationId },
 						select: { name: true },
 					})
 				: null;
@@ -576,17 +576,17 @@ export const networkRouter = createTRPCRouter({
 				await removeNetworkFromController(ctx, input.nwid, input.central);
 
 				// If the network is not central, delete it from the organization
-				if (!input.central && input.organizationId) {
+				if (!input.central && organizationId) {
 					await ctx.prisma.network.deleteMany({
 						where: {
-							organizationId: input.organizationId,
+							organizationId,
 							nwid: input.nwid,
 						},
 					});
 				}
 
 				// If no organizationId is provided, delete network owned by the user
-				if (!input.organizationId) {
+				if (!organizationId) {
 					await ctx.prisma.network.deleteMany({
 						where: {
 							authorId: ctx.session.user.id,
@@ -599,7 +599,7 @@ export const networkRouter = createTRPCRouter({
 					data: {
 						action: `Deleted network ${input.nwid}`,
 						performedById: ctx.session.user.id,
-						organizationId: input.organizationId || null,
+						organizationId,
 					},
 				});
 			} catch (error) {
@@ -613,7 +613,7 @@ export const networkRouter = createTRPCRouter({
 				// Send webhook
 				await sendWebhook<NetworkDeleted>({
 					hookType: HookType.NETWORK_DELETED,
-					organizationId: input?.organizationId,
+					organizationId: organizationId ?? undefined,
 					userId: ctx.session.user.id,
 					userEmail: ctx.session.user.email,
 					networkId: input.nwid,
@@ -624,13 +624,13 @@ export const networkRouter = createTRPCRouter({
 			}
 
 			// Send notification to organization admins if this is an organization network
-			if (input.organizationId) {
+			if (organizationId) {
 				try {
 					const { sendOrganizationAdminNotification } = await import(
 						"~/utils/organizationNotifications"
 					);
 					await sendOrganizationAdminNotification({
-						organizationId: input.organizationId,
+						organizationId,
 						eventType: "NETWORK_DELETED",
 						eventData: {
 							actorEmail: ctx.session.user.email,
@@ -662,7 +662,7 @@ export const networkRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// IP assignment needs the organization's network configuration role
-			await checkNetworkConfigAccess(ctx, input.nwid);
+			const organizationId = await checkNetworkConfigAccess(ctx, input.nwid);
 
 			// Log the action
 			await ctx.prisma.activityLog.create({
@@ -671,7 +671,7 @@ export const networkRouter = createTRPCRouter({
 						input.v6AssignMode,
 					)}`,
 					performedById: ctx.session.user.id,
-					organizationId: input.organizationId || null, // Use null if organizationId is not provided
+					organizationId,
 				},
 			});
 
@@ -692,7 +692,7 @@ export const networkRouter = createTRPCRouter({
 				// Send webhook
 				await sendWebhook<NetworkConfigChanged>({
 					hookType: HookType.NETWORK_CONFIG_CHANGED,
-					organizationId: input?.organizationId,
+					organizationId: organizationId ?? undefined,
 					userId: ctx.session.user.id,
 					userEmail: ctx.session.user.email,
 					networkId: input.nwid,
@@ -726,14 +726,14 @@ export const networkRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// IP assignment needs the organization's network configuration role
-			await checkNetworkConfigAccess(ctx, input.nwid);
+			const organizationId = await checkNetworkConfigAccess(ctx, input.nwid);
 
 			// Log the action
 			await ctx.prisma.activityLog.create({
 				data: {
 					action: `Changed network ${input.nwid} IPv4 auto-assign to ${input.updateParams.v4AssignMode.zt}`,
 					performedById: ctx.session.user.id,
-					organizationId: input?.organizationId || null, // Use null if organizationId is not provided
+					organizationId,
 				},
 			});
 
@@ -748,7 +748,7 @@ export const networkRouter = createTRPCRouter({
 				// Send webhook
 				await sendWebhook<NetworkConfigChanged>({
 					hookType: HookType.NETWORK_CONFIG_CHANGED,
-					organizationId: input?.organizationId,
+					organizationId: organizationId ?? undefined,
 					userId: ctx.session.user.id,
 					userEmail: ctx.session.user.email,
 					networkId: input.nwid,
@@ -783,7 +783,7 @@ export const networkRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Routes need the organization's network configuration role; other roles can view them
-			await checkNetworkConfigAccess(ctx, input.nwid);
+			const organizationId = await checkNetworkConfigAccess(ctx, input.nwid);
 
 			// Log the action
 			await ctx.prisma.activityLog.create({
@@ -792,7 +792,7 @@ export const networkRouter = createTRPCRouter({
 						input.updateParams.routes,
 					)}`,
 					performedById: ctx.session.user.id,
-					organizationId: input?.organizationId || null, // Use null if organizationId is not provided
+					organizationId,
 				},
 			});
 
@@ -841,7 +841,7 @@ export const networkRouter = createTRPCRouter({
 				// Send webhook
 				await sendWebhook<NetworkConfigChanged>({
 					hookType: HookType.NETWORK_CONFIG_CHANGED,
-					organizationId: input?.organizationId,
+					organizationId: organizationId ?? undefined,
 					userId: ctx.session.user.id,
 					userEmail: ctx.session.user.email,
 					networkId: input.nwid,
@@ -872,7 +872,7 @@ export const networkRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Replaces the network routes, so it needs the same role as managedRoutes
-			await checkNetworkConfigAccess(ctx, input.nwid);
+			const organizationId = await checkNetworkConfigAccess(ctx, input.nwid);
 
 			await ctx.prisma.activityLog.create({
 				data: {
@@ -880,7 +880,7 @@ export const networkRouter = createTRPCRouter({
 						input.updateParams.routes,
 					)})}`,
 					performedById: ctx.session.user.id,
-					organizationId: input?.organizationId || null, // Use null if organizationId is not provided
+					organizationId,
 				},
 			});
 
@@ -899,7 +899,7 @@ export const networkRouter = createTRPCRouter({
 				// Send webhook
 				await sendWebhook<NetworkConfigChanged>({
 					hookType: HookType.NETWORK_CONFIG_CHANGED,
-					organizationId: input?.organizationId,
+					organizationId: organizationId ?? undefined,
 					userId: ctx.session.user.id,
 					userEmail: ctx.session.user.email,
 					networkId: input.nwid,
@@ -935,7 +935,7 @@ export const networkRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Adds routes for the pools, so it needs the same role as managedRoutes
-			await checkNetworkConfigAccess(ctx, input.nwid);
+			const organizationId = await checkNetworkConfigAccess(ctx, input.nwid);
 
 			// Log the action
 			await ctx.prisma.activityLog.create({
@@ -944,7 +944,7 @@ export const networkRouter = createTRPCRouter({
 						input.updateParams.ipAssignmentPools,
 					)}`,
 					performedById: ctx.session.user.id,
-					organizationId: input?.organizationId || null, // Use null if organizationId is not provided
+					organizationId,
 				},
 			});
 
@@ -1013,7 +1013,7 @@ export const networkRouter = createTRPCRouter({
 				// Send webhook
 				await sendWebhook<NetworkConfigChanged>({
 					hookType: HookType.NETWORK_CONFIG_CHANGED,
-					organizationId: input?.organizationId,
+					organizationId: organizationId ?? undefined,
 					userId: ctx.session.user.id,
 					userEmail: ctx.session.user.email,
 					networkId: input.nwid,
@@ -1044,7 +1044,7 @@ export const networkRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Check if the user has permission to access this network
-			await checkNetworkAccess(ctx, input.nwid, Role.USER);
+			const organizationId = await checkNetworkAccess(ctx, input.nwid, Role.USER);
 
 			// A public network authorizes every node that joins, so it cannot be
 			// combined with an organization cap on authorized members.
@@ -1057,7 +1057,7 @@ export const networkRouter = createTRPCRouter({
 				data: {
 					action: `Changed network ${input.nwid} privacy to ${input.updateParams.private}`,
 					performedById: ctx.session.user.id,
-					organizationId: input?.organizationId || null, // Use null if organizationId is not provided
+					organizationId,
 				},
 			});
 
@@ -1082,7 +1082,7 @@ export const networkRouter = createTRPCRouter({
 				// Send webhook
 				await sendWebhook<NetworkConfigChanged>({
 					hookType: HookType.NETWORK_CONFIG_CHANGED,
-					organizationId: input?.organizationId,
+					organizationId: organizationId ?? undefined,
 					userId: ctx.session.user.id,
 					userEmail: ctx.session.user.email,
 					networkId: input.nwid,
@@ -1108,14 +1108,14 @@ export const networkRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Check if the user has permission to access this network
-			await checkNetworkAccess(ctx, input.nwid, Role.USER);
+			const organizationId = await checkNetworkAccess(ctx, input.nwid, Role.USER);
 
 			// Log the action
 			await ctx.prisma.activityLog.create({
 				data: {
 					action: `Changed network ${input.nwid} name to ${input.updateParams.name}`,
 					performedById: ctx.session.user.id,
-					organizationId: input?.organizationId || null, // Use null if organizationId is not provided
+					organizationId,
 				},
 			});
 
@@ -1147,7 +1147,7 @@ export const networkRouter = createTRPCRouter({
 				// Send webhook
 				await sendWebhook<NetworkConfigChanged>({
 					hookType: HookType.NETWORK_CONFIG_CHANGED,
-					organizationId: input?.organizationId,
+					organizationId: organizationId ?? undefined,
 					userId: ctx.session.user.id,
 					userEmail: ctx.session.user.email,
 					networkId: input.nwid,
@@ -1173,14 +1173,14 @@ export const networkRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Check if the user has permission to access this network
-			await checkNetworkAccess(ctx, input.nwid, Role.USER);
+			const organizationId = await checkNetworkAccess(ctx, input.nwid, Role.USER);
 
 			// Log the action
 			await ctx.prisma.activityLog.create({
 				data: {
 					action: `Changed network ${input.nwid} description to ${input.updateParams.description}`,
 					performedById: ctx.session.user.id,
-					organizationId: input?.organizationId || null, // Use null if organizationId is not provided
+					organizationId,
 				},
 			});
 
@@ -1211,7 +1211,7 @@ export const networkRouter = createTRPCRouter({
 				// Send webhook
 				await sendWebhook<NetworkConfigChanged>({
 					hookType: HookType.NETWORK_CONFIG_CHANGED,
-					organizationId: input?.organizationId,
+					organizationId: organizationId ?? undefined,
 					userId: ctx.session.user.id,
 					userEmail: ctx.session.user.email,
 					networkId: input.nwid,
@@ -1254,7 +1254,7 @@ export const networkRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// DNS needs the organization's network configuration role; other roles can view it
-			await checkNetworkConfigAccess(ctx, input.nwid);
+			const organizationId = await checkNetworkConfigAccess(ctx, input.nwid);
 
 			// Log the action
 			await ctx.prisma.activityLog.create({
@@ -1263,7 +1263,7 @@ export const networkRouter = createTRPCRouter({
 						input.updateParams,
 					)})}`,
 					performedById: ctx.session.user.id,
-					organizationId: input?.organizationId || null, // Use null if organizationId is not provided
+					organizationId,
 				},
 			});
 
@@ -1285,7 +1285,7 @@ export const networkRouter = createTRPCRouter({
 				// Send webhook
 				await sendWebhook<NetworkConfigChanged>({
 					hookType: HookType.NETWORK_CONFIG_CHANGED,
-					organizationId: input?.organizationId,
+					organizationId: organizationId ?? undefined,
 					userId: ctx.session.user.id,
 					userEmail: ctx.session.user.email,
 					networkId: input.nwid,
@@ -1317,7 +1317,7 @@ export const networkRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Check if the user has permission to access this network
-			await checkNetworkAccess(ctx, input.nwid, Role.USER);
+			const organizationId = await checkNetworkAccess(ctx, input.nwid, Role.USER);
 
 			// Log the action
 			await ctx.prisma.activityLog.create({
@@ -1326,7 +1326,7 @@ export const networkRouter = createTRPCRouter({
 						input.updateParams,
 					)}`,
 					performedById: ctx.session.user.id,
-					organizationId: input?.organizationId || null, // Use null if organizationId is not provided
+					organizationId,
 				},
 			});
 
@@ -1353,7 +1353,7 @@ export const networkRouter = createTRPCRouter({
 				// Send webhook
 				await sendWebhook<NetworkConfigChanged>({
 					hookType: HookType.NETWORK_CONFIG_CHANGED,
-					organizationId: input?.organizationId,
+					organizationId: organizationId ?? undefined,
 					userId: ctx.session.user.id,
 					userEmail: ctx.session.user.email,
 					networkId: input.nwid,
@@ -1379,7 +1379,7 @@ export const networkRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Check if the user has permission to access this network
-			await checkNetworkAccess(ctx, input.nwid, Role.USER);
+			const organizationId = await checkNetworkAccess(ctx, input.nwid, Role.USER);
 
 			// Log the action
 			await ctx.prisma.activityLog.create({
@@ -1388,7 +1388,7 @@ export const networkRouter = createTRPCRouter({
 						input.updateParams,
 					)}`,
 					performedById: ctx.session.user.id,
-					organizationId: input?.organizationId || null, // Use null if organizationId is not provided
+					organizationId,
 				},
 			});
 
@@ -1415,7 +1415,7 @@ export const networkRouter = createTRPCRouter({
 				// Send webhook
 				await sendWebhook<NetworkConfigChanged>({
 					hookType: HookType.NETWORK_CONFIG_CHANGED,
-					organizationId: input?.organizationId,
+					organizationId: organizationId ?? undefined,
 					userId: ctx.session.user.id,
 					userEmail: ctx.session.user.email,
 					networkId: input.nwid,
@@ -1449,14 +1449,14 @@ export const networkRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Flow rules need the organization's network configuration role
-			await checkNetworkConfigAccess(ctx, input.nwid);
+			const organizationId = await checkNetworkConfigAccess(ctx, input.nwid);
 
 			// Log the action
 			await ctx.prisma.activityLog.create({
 				data: {
 					action: `Updated flow route for network ${input.nwid}`,
 					performedById: ctx.session.user.id,
-					organizationId: input?.organizationId || null, // Use null if organizationId is not provided
+					organizationId,
 				},
 			});
 
@@ -1532,7 +1532,7 @@ export const networkRouter = createTRPCRouter({
 				// Send webhook
 				await sendWebhook<NetworkConfigChanged>({
 					hookType: HookType.NETWORK_CONFIG_CHANGED,
-					organizationId: input?.organizationId,
+					organizationId: organizationId ?? undefined,
 					userId: ctx.session.user.id,
 					userEmail: ctx.session.user.email,
 					networkId: input.nwid,
@@ -1636,14 +1636,14 @@ accept;`;
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Check if the user has permission to access this network
-			await checkNetworkAccess(ctx, input.nwid, Role.USER);
+			const organizationId = await checkNetworkAccess(ctx, input.nwid, Role.USER);
 
 			// Log the action
 			await ctx.prisma.activityLog.create({
 				data: {
 					action: `Invited user ${input.email} to network ${input.nwid}`,
 					performedById: ctx.session.user.id,
-					organizationId: input?.organizationId || null, // Use null if organizationId is not provided
+					organizationId,
 				},
 			});
 
@@ -1677,7 +1677,7 @@ accept;`;
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Check if the user has permission to access this network
-			await checkNetworkAccess(ctx, input.nwid, Role.USER);
+			const organizationId = await checkNetworkAccess(ctx, input.nwid, Role.USER);
 
 			// nodeid is a global key, so the member must belong to this network.
 			const member = await ctx.prisma.network_members.findFirst({
@@ -1693,7 +1693,7 @@ accept;`;
 				data: {
 					action: `Added annotation ${input.name} to network ${input.nwid}`,
 					performedById: ctx.session.user.id,
-					organizationId: input?.organizationId || null, // Use null if organizationId is not provided
+					organizationId,
 				},
 			});
 

@@ -441,7 +441,7 @@ describe("Member router access control", () => {
 		await expect(
 			caller.networkMember.getMemberById({
 				nwid: "test-nwid",
-				id: "member-id",
+				id: "0123456789",
 				central: false,
 			}),
 		).rejects.toThrow("You do not have access to this network!");
@@ -519,14 +519,14 @@ describe("Member router access control", () => {
 	it("should allow owner to access getMemberById", async () => {
 		mockPersonalNetwork("owner-user-id");
 		prisma.network_members.findFirst = jest.fn().mockResolvedValue({
-			id: "member-id",
+			id: "0123456789",
 			nwid: "test-nwid",
 		});
 
 		const caller = createCaller(ownerSession);
 		const result = await caller.networkMember.getMemberById({
 			nwid: "test-nwid",
-			id: "member-id",
+			id: "0123456789",
 			central: false,
 		});
 		expect(result).toBeDefined();
