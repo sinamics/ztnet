@@ -572,6 +572,9 @@ model OrganizationSettings {
   // Minimum role to change routes, DNS, IP assignment and flow rules
   networkConfigRole Role @default(USER)
 
+  // Set by the owner: any instance admin may delete the organization
+  allowAdminDelete Boolean @default(false)
+
   // Admin notification settings
   nodeAddedNotification              Boolean? @default(false)
   nodeDeletedNotification            Boolean? @default(false)

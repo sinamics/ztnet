@@ -988,6 +988,8 @@
 			},
 			"listOrganization": {
 				"organizationName": "Name der Organisation:",
+				"owner": "Eigentümer:",
+				"ownerDeleted": "Gelöschter Benutzer",
 				"description": "Beschreibung:",
 				"numberOfMembers": "Anzahl der Mitglieder:",
 				"pendingInvitations": "Ausstehende Einladungen:",
@@ -1378,6 +1380,10 @@
 						}
 					}
 				}
+			},
+			"allowAdminDelete": {
+				"title": "Anderen Instanzadministratoren erlauben, diese Organisation zu löschen",
+				"description": "Wenn dies aktiviert ist, kann jeder Administrator dieser ZTNET-Instanz diese Organisation mit allen ihren Netzwerken dauerhaft löschen, auch ohne Mitglied zu sein. Das kann nicht rückgängig gemacht werden. Nur Sie als Eigentümer können diese Einstellung ändern."
 			},
 			"network": {
 				"globalNodeNaming": {
