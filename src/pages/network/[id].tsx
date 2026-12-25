@@ -23,6 +23,7 @@ import { InviteMemberByMail } from "~/components/networkByIdPage/inviteMemberbyM
 import { useTranslations } from "next-intl";
 import NetworkName from "~/components/networkByIdPage/networkName";
 import NetworkDescription from "~/components/networkByIdPage/networkDescription";
+import { NetworkNotesButton } from "~/components/notes/networkNotes";
 import Head from "next/head";
 import { getServerSideProps } from "~/server/getServerSideProps";
 import useOrganizationWebsocket from "~/hooks/useOrganizationWebsocket";
@@ -158,6 +159,10 @@ const NetworkById = ({ orgIds }: IProps) => {
 							</span>
 						</div>
 						<NetworkName />
+						<div className="flex flex-col justify-between py-1 sm:flex-row">
+							<span className="font-medium">{t("notes.label")}</span>
+							<NetworkNotesButton nwid={network?.nwid} name={network?.name} />
+						</div>
 						<NetworkDescription />
 					</div>
 					<div className="cursor-pointer">

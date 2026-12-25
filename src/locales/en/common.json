@@ -543,6 +543,20 @@
 			"pageOnly": "Page {page}"
 		}
 	},
+	"notes": {
+		"label": "Notes:",
+		"networkTitle": "Notes for network",
+		"networkPlaceholder": "Add notes about this network (purpose, routes, sites that depend on it...)",
+		"networkNoAccess": "You don't have access to network notes.",
+		"organizationTitle": "Notes for organization",
+		"organizationPlaceholder": "Add notes about this organization (support contact, maintenance window, agreements...)",
+		"organizationNoAccess": "You don't have access to organization notes.",
+		"userTitle": "Notes for user",
+		"userPlaceholder": "Add notes about this user (responsibilities, reason for access...). Only administrators can see them.",
+		"userOwnAccount": "You can't see the notes about your own account.",
+		"transferWarning": "This network has notes. Members of the organization with the USER role or higher will be able to read them.",
+		"transferClear": "Clear the network notes when moving"
+	},
 	"admin": {
 		"settings": {
 			"application": {

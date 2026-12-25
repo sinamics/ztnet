@@ -543,6 +543,20 @@
 			"pageOnly": "Side {page}"
 		}
 	},
+	"notes": {
+		"label": "Notater:",
+		"networkTitle": "Notater for nettverk",
+		"networkPlaceholder": "Legg til notater om dette nettverket (formål, ruter, steder som er avhengige av det ...)",
+		"networkNoAccess": "Du har ikke tilgang til nettverksnotater.",
+		"organizationTitle": "Notater for organisasjon",
+		"organizationPlaceholder": "Legg til notater om denne organisasjonen (supportkontakt, vedlikeholdsvindu, avtaler ...)",
+		"organizationNoAccess": "Du har ikke tilgang til organisasjonens notater.",
+		"userTitle": "Notater for bruker",
+		"userPlaceholder": "Legg til notater om denne brukeren (ansvarsområder, grunn til tilgang ...). Bare administratorer kan se dem.",
+		"userOwnAccount": "Du kan ikke se notatene om din egen konto.",
+		"transferWarning": "Dette nettverket har notater. Medlemmer av organisasjonen med rollen USER eller høyere vil kunne lese dem.",
+		"transferClear": "Slett nettverksnotatene ved flytting"
+	},
 	"admin": {
 		"settings": {
 			"application": {

@@ -3,6 +3,7 @@ import { useEffect, type ReactElement, useState } from "react";
 import { LayoutOrganizationAuthenticated } from "~/components/layouts/layout";
 import { api } from "~/utils/api";
 import { OrganizationNetworkTable } from "~/components/organization/networkTable";
+import { OrganizationNotesButton } from "~/components/notes/organizationNotes";
 import { stringToColor } from "~/utils/randomColor";
 import { useModalStore } from "~/utils/store";
 import TimeAgo from "react-timeago";
@@ -21,6 +22,7 @@ import {
 const OrganizationById = ({ user, orgIds }) => {
 	const b = useTranslations("commonButtons");
 	const t = useTranslations("organization");
+	const n = useTranslations("notes");
 	const [maxHeight, setMaxHeight] = useState("auto");
 	const { query, push } = useRouter();
 	const organizationId = query.orgid as string;
@@ -208,6 +210,13 @@ const OrganizationById = ({ user, orgIds }) => {
 									{t("informationSection.pendingInvitations")}
 								</span>
 								<span>{orgData?.invitations.length}</span>
+							</li>
+							<li className="flex justify-between">
+								<span className="font-medium">{n("label")}</span>
+								<OrganizationNotesButton
+									organizationId={organizationId}
+									name={orgData?.orgName}
+								/>
 							</li>
 							{networkLimit !== null ? (
 								<li className="flex justify-between">

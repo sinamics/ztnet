@@ -543,6 +543,20 @@
 			"pageOnly": "第 {page} 頁"
 		}
 	},
+	"notes": {
+		"label": "備註:",
+		"networkTitle": "網路備註",
+		"networkPlaceholder": "新增關於此網路的備註(用途、路由、依賴它的站點等)",
+		"networkNoAccess": "您無權存取網路備註。",
+		"organizationTitle": "組織備註",
+		"organizationPlaceholder": "新增關於此組織的備註(支援聯絡人、維護時段、協議等)",
+		"organizationNoAccess": "您無權存取組織備註。",
+		"userTitle": "使用者備註",
+		"userPlaceholder": "新增關於此使用者的備註(職責、授權原因等)。僅管理員可見。",
+		"userOwnAccount": "您無法檢視關於您自己帳戶的備註。",
+		"transferWarning": "此網路有備註。組織中具有 USER 或更高角色的成員將能夠閱讀這些備註。",
+		"transferClear": "移動時清除網路備註"
+	},
 	"admin": {
 		"settings": {
 			"application": {

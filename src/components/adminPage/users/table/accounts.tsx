@@ -17,6 +17,7 @@ import { useSkipper } from "../../../../hooks/useSkipper";
 import { DebouncedInput } from "../../../elements/debouncedInput";
 import { User } from "@prisma/client";
 import UserOptionsModal from "../userOptionsModal";
+import { UserNotesButton } from "~/components/notes/userNotes";
 import CreateUserModal from "../createUserModal";
 import { getLocalStorageItem, setLocalStorageItem } from "~/utils/localstorage";
 import TableFooter from "~/components/shared/tableFooter";
@@ -177,7 +178,7 @@ export const Accounts = () => {
 				id: "action",
 				cell: ({ row: { original } }) => {
 					return (
-						<div className="space-x-2">
+						<div className="flex flex-nowrap items-center justify-center gap-2 pr-4">
 							<button
 								onClick={() =>
 									callModal({
@@ -197,6 +198,7 @@ export const Accounts = () => {
 							>
 								{t("users.users.table.optionsButton")}
 							</button>
+							<UserNotesButton userId={original.id} name={original.name} />
 						</div>
 					);
 				},
