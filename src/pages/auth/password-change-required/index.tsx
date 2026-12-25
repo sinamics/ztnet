@@ -41,21 +41,23 @@ const PasswordChangeRequired = () => {
 		},
 	});
 
-	// Prevent navigation away from this page if password change is still required
+	// Prevent navigation away from this page if password change is still required.
+	// `me` still says so right after the change, so it is not enough on its own.
+	const mustChange = me?.requestChangePassword && !isChanging;
 	const handleBeforeUnload = useCallback(
 		(e: BeforeUnloadEvent) => {
-			if (me?.requestChangePassword) {
+			if (mustChange) {
 				e.preventDefault();
 				e.returnValue = "";
 			}
 		},
-		[me?.requestChangePassword],
+		[mustChange],
 	);
 
 	// Block navigation attempts
 	useEffect(() => {
 		const handleRouteChange = (url: string) => {
-			if (me?.requestChangePassword && url !== router.asPath) {
+			if (mustChange && url !== router.asPath) {
 				router.events.emit("routeChangeError");
 				throw "Route change aborted. Password change required.";
 			}
@@ -68,7 +70,7 @@ const PasswordChangeRequired = () => {
 			window.removeEventListener("beforeunload", handleBeforeUnload);
 			router.events.off("routeChangeStart", handleRouteChange);
 		};
-	}, [me?.requestChangePassword, router, handleBeforeUnload]);
+	}, [mustChange, router, handleBeforeUnload]);
 
 	if (isChanging) {
 		return (

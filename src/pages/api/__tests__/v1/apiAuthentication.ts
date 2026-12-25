@@ -1,5 +1,3 @@
-import { TRPCError } from "@trpc/server";
-import { getHTTPStatusCodeFromError } from "@trpc/server/http";
 import { NextApiRequest, NextApiResponse } from "next";
 import { prisma } from "~/server/db";
 import { encrypt, generateInstanceSecret, API_TOKEN_SECRET } from "~/utils/encryption";
@@ -51,14 +49,10 @@ export function createGenericApiTests(
 
 			await handler(mockRequest as NextApiRequest, mockResponse as NextApiResponse);
 
-			const error = new TRPCError({
-				code: "INTERNAL_SERVER_ERROR",
-				message: "Invalid Authorization Type",
+			expect(mockResponse.status).toHaveBeenCalledWith(401);
+			expect(mockResponse.json).toHaveBeenCalledWith({
+				error: "Invalid Authorization Type",
 			});
-
-			const httpCode = getHTTPStatusCodeFromError(error);
-			expect(mockResponse.status).toHaveBeenCalledWith(httpCode);
-			expect(mockResponse.json).toHaveBeenCalledWith({ message: error.message });
 		});
 
 		test("should respond with bad request for missing orgid", async () => {
