@@ -1,5 +1,5 @@
 import { uniqueNamesGenerator } from "unique-names-generator";
-import { CustomLimitError, throwError } from "~/server/helpers/errorHandler";
+import { APIError, CustomLimitError, throwError } from "~/server/helpers/errorHandler";
 import { type Config, adjectives, animals } from "unique-names-generator";
 import { IPv4gen } from "~/utils/IPv4gen";
 import * as ztController from "~/utils/ztApi";
@@ -128,14 +128,32 @@ export const networkProvisioningFactory = async ({ ctx, input }) => {
 };
 
 /**
+ * True when the local controller answers and does not have the network. The list
+ * is asked instead of trusting a 404, which a wrong controller URL also gives.
+ */
+const isGoneFromController = async (ctx: UserContext, nwid: string) => {
+	const networks = (await ztController.get_controller_networks(ctx)) as string[];
+	return Array.isArray(networks) && !networks.includes(nwid);
+};
+
+/**
  * Deletes a network from the controller. Its members are deauthorized first.
+ * A network that is already gone from the local controller counts as deleted,
+ * so an earlier deletion that stopped halfway can be completed.
  */
 export const removeNetworkFromController = async (
 	ctx: UserContext,
 	nwid: string,
 	central = false,
 ) => {
-	const members = await ztController.network_members(ctx, nwid, central);
+	let members: Awaited<ReturnType<typeof ztController.network_members>>;
+	try {
+		members = await ztController.network_members(ctx, nwid, central);
+	} catch (error) {
+		const notFound = error instanceof APIError && error.status === 404;
+		if (!central && notFound && (await isGoneFromController(ctx, nwid))) return;
+		throw error;
+	}
 	for (const memberId in members) {
 		await ztController.member_update({
 			ctx,
