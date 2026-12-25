@@ -261,6 +261,8 @@ export const networkMemberRouter = createTRPCRouter({
 							organizationId: input.organizationId,
 							eventType: "NODE_ADDED",
 							eventData: {
+								actorEmail: ctx.session.user.email,
+								actorName: ctx.session.user.name,
 								networkId: input.nwid,
 								networkName: network?.name || input.nwid,
 								nodeId: input.id,
@@ -389,6 +391,8 @@ export const networkMemberRouter = createTRPCRouter({
 						organizationId: input.organizationId,
 						eventType: "NODE_ADDED",
 						eventData: {
+							actorEmail: ctx.session.user.email,
+							actorName: ctx.session.user.name,
 							networkId: input.nwid,
 							networkName: network?.name || input.nwid,
 							nodeId: input.id,
@@ -1049,6 +1053,8 @@ export const networkMemberRouter = createTRPCRouter({
 							organizationId: input.organizationId,
 							eventType: "NODE_PERMANENTLY_DELETED",
 							eventData: {
+								actorEmail: ctx.session.user.email,
+								actorName: ctx.session.user.name,
 								networkId: input.nwid,
 								networkName: network?.name || input.nwid,
 								nodeId: input.id,
@@ -1091,6 +1097,8 @@ export const networkMemberRouter = createTRPCRouter({
 						organizationId: input.organizationId,
 						eventType: "NODE_PERMANENTLY_DELETED",
 						eventData: {
+							actorEmail: ctx.session.user.email,
+							actorName: ctx.session.user.name,
 							networkId: input.nwid,
 							networkName: network?.name || input.nwid,
 							nodeId: input.id,
