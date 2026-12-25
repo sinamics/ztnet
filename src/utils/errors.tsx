@@ -42,6 +42,16 @@ export const handleErrors = (error: any) => {
 	}
 };
 
+/** What decryptAndVerifyToken throws when it refuses an API key. */
+const REFUSED_KEY_MESSAGES = [
+	"API key missing",
+	"Invalid token",
+	"Invalid Authorization Type",
+	"Token expired",
+	"Unauthorized",
+	"Invalid or expired token",
+];
+
 export const handleApiErrors = (cause, res: NextApiResponse) => {
 	// check if cause is an zod error
 	if (cause instanceof ZodError) {
@@ -58,9 +68,8 @@ export const handleApiErrors = (cause, res: NextApiResponse) => {
 		}
 	}
 
-	// Check if the error is an instance of Error and has a message indicating an invalid token
-	if (cause instanceof Error && cause.message === "Invalid token") {
-		return res.status(401).json({ error: "Invalid token" });
+	if (cause instanceof Error && REFUSED_KEY_MESSAGES.includes(cause.message)) {
+		return res.status(401).json({ error: cause.message });
 	}
 
 	if (cause instanceof Error) {
