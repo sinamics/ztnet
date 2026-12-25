@@ -135,9 +135,9 @@ const NetworkName = ({ central = false, organizationId }: IProp) => {
 
 	const { network } = networkById || {};
 	return (
-		<div className="flex flex-col justify-between sm:flex-row">
-			<span className="font-medium">{t("networkName")}</span>
-			<span className="flex items-center gap-2">
+		<div className="flex flex-col justify-between sm:flex-row sm:items-baseline sm:gap-4">
+			<span className="shrink-0 font-medium">{t("networkName")}</span>
+			<span className="flex min-w-0 items-center gap-2">
 				{state.editNetworkName ? (
 					<form onSubmit={changeNameHandler}>
 						<Input
@@ -152,7 +152,9 @@ const NetworkName = ({ central = false, organizationId }: IProp) => {
 						/>
 					</form>
 				) : (
-					network?.name
+					<span className="min-w-0 break-words text-2xl font-bold sm:text-right">
+						{network?.name}
+					</span>
 				)}
 				<EditIcon
 					data-testid="changeNetworkName"
