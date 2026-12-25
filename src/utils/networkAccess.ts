@@ -39,12 +39,15 @@ type OrganizationSettingsContext = {
  *
  * The organizationId is always looked up from the database, NOT from client input,
  * which prevents attackers from bypassing the check by omitting organizationId.
+ *
+ * Returns the organization the network belongs to, or null for a personal network.
+ * Use this value for logs, webhooks, notifications and queries.
  */
 export const checkNetworkAccess = async (
 	ctx: NetworkAccessContext,
 	nwid: string,
 	minimumRequiredRole: Role,
-) => {
+): Promise<string | null> => {
 	const network = await ctx.prisma.network.findUnique({
 		where: { nwid },
 		select: { authorId: true, organizationId: true },
@@ -61,13 +64,15 @@ export const checkNetworkAccess = async (
 			organizationId: network.organizationId,
 			minimumRequiredRole,
 		});
-		return;
+		return network.organizationId;
 	}
 
 	// Personal network: only the author (owner) can access
 	if (network.authorId !== ctx.session.user.id) {
 		return throwError("You do not have access to this network!");
 	}
+
+	return null;
 };
 
 /** Same check as checkNetworkAccess, answered with a boolean instead of an error. */
@@ -106,7 +111,7 @@ export const getNetworkConfigRole = async (
 export const checkNetworkConfigAccess = async (
 	ctx: NetworkAccessContext & OrganizationSettingsContext,
 	nwid: string,
-) => {
+): Promise<string | null> => {
 	const network = await ctx.prisma.network.findUnique({
 		where: { nwid },
 		select: { authorId: true, organizationId: true },

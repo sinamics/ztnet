@@ -1,14 +1,17 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import { Server } from "socket.io";
 import { Role } from "@prisma/client";
-import { auth } from "~/lib/auth";
-import { fromNodeHeaders } from "better-auth/node";
+import { getActiveSession } from "~/lib/authSession";
 import { isTwoFactorSetupRequired } from "~/server/api/services/twoFactorPolicyService";
 import { prisma } from "~/server/db";
 import { checkNetworkAccess } from "~/utils/networkAccess";
 import { syncManager, networkRoom } from "~/server/sync/syncManager";
+import { isAccountActive } from "~/utils/accountStatus";
 import { userRoom } from "~/utils/socketChannels";
 import type { UserContext } from "~/types/ctx";
+
+// How often the account status is refreshed for a connected socket.
+const ACCOUNT_CHECK_INTERVAL_MS = 60 * 1000;
 
 interface SocketIoExtension {
 	socket: {
@@ -20,7 +23,7 @@ interface SocketIoExtension {
 
 export type NextApiResponseWithSocketIo = NextApiResponse & SocketIoExtension;
 const SocketHandler = async (req: NextApiRequest, res: NextApiResponseWithSocketIo) => {
-	const session = await auth.api.getSession({ headers: fromNodeHeaders(req.headers) });
+	const session = await getActiveSession(req.headers);
 	if (!session) {
 		res.status(401).json({ message: "Authorization Error" });
 		return;
@@ -45,9 +48,7 @@ const SocketHandler = async (req: NextApiRequest, res: NextApiResponseWithSocket
 		// then enforce per-network access again at subscribe time (defense in depth).
 		io.use(async (socket, next) => {
 			try {
-				const s = await auth.api.getSession({
-					headers: fromNodeHeaders(socket.handshake.headers),
-				});
+				const s = await getActiveSession(socket.handshake.headers);
 				if (!s) return next(new Error("unauthorized"));
 				if (await isTwoFactorSetupRequired(s.user.id)) {
 					return next(new Error("unauthorized"));
@@ -73,6 +74,15 @@ const SocketHandler = async (req: NextApiRequest, res: NextApiResponseWithSocket
 			// emitted to this room.
 			if (userId) socket.join(userRoom(userId));
 
+			// There is no event for every status change, so refresh it on a timer.
+			const accountCheck = setInterval(async () => {
+				try {
+					if (!userId || !(await isAccountActive(userId))) socket.disconnect(true);
+				} catch {
+					// database unavailable, checked again at the next interval
+				}
+			}, ACCOUNT_CHECK_INTERVAL_MS);
+
 			socket.on("subscribe:network", async ({ nwid }: { nwid?: string }) => {
 				if (!nwid || subscribed.has(nwid) || !userId) return;
 				try {
@@ -92,6 +102,7 @@ const SocketHandler = async (req: NextApiRequest, res: NextApiResponseWithSocket
 			});
 
 			socket.on("disconnect", () => {
+				clearInterval(accountCheck);
 				for (const nwid of subscribed) syncManager.release(nwid);
 				subscribed.clear();
 			});

@@ -53,7 +53,7 @@ describe("Update Network Members", () => {
 			authorId: 1,
 		});
 
-		const mockRegister = jest.fn().mockResolvedValue({ id: "memberId" });
+		const mockRegister = jest.fn().mockResolvedValue({ id: "a1b2c3d4e5" });
 		appRouter.createCaller = jest
 			.fn()
 			.mockReturnValue({ networkMember: { getMemberById: mockRegister } });
@@ -77,7 +77,7 @@ describe("Update Network Members", () => {
 		const req = {
 			method: "POST",
 			headers: { "x-ztnet-auth": "validApiKey" },
-			query: { id: "networkId", memberId: "memberId" },
+			query: { id: "networkId", memberId: "a1b2c3d4e5" },
 			body: { name: "New Name", authorized: true },
 		} as unknown as NextApiRequest;
 
@@ -103,11 +103,11 @@ describe("Update Network Members", () => {
 			nwid: "test_nw_id",
 			nwname: "credent_second",
 			authorId: "userId",
-			networkMembers: [{ id: "memberId" }],
+			networkMembers: [{ id: "a1b2c3d4e5" }],
 		});
 
 		prisma.network_members.findUnique = jest.fn().mockResolvedValue({
-			id: "memberId",
+			id: "a1b2c3d4e5",
 			authorized: false,
 		});
 
@@ -121,7 +121,7 @@ describe("Update Network Members", () => {
 		const req = {
 			method: "POST",
 			headers: { "x-ztnet-auth": "validApiKey" },
-			query: { id: "networkId", memberId: "memberId" },
+			query: { id: "networkId", memberId: "a1b2c3d4e5" },
 			body: { name: "New Name", authorized: true },
 		} as unknown as NextApiRequest;
 
@@ -158,11 +158,11 @@ describe("Update Network Members", () => {
 			nwid: "test_nw_id",
 			nwname: "credent_second",
 			authorId: "userId",
-			networkMembers: [{ id: "memberId" }],
+			networkMembers: [{ id: "a1b2c3d4e5" }],
 		});
 
 		prisma.network_members.findUnique = jest.fn().mockResolvedValue({
-			id: "memberId",
+			id: "a1b2c3d4e5",
 			name: "New Name",
 		});
 
@@ -171,7 +171,7 @@ describe("Update Network Members", () => {
 		const req = {
 			method: "POST",
 			headers: { "x-ztnet-auth": "validApiKey" },
-			query: { id: "networkId", memberId: "memberId" },
+			query: { id: "networkId", memberId: "a1b2c3d4e5" },
 			body: { name: "New Name" },
 		} as unknown as NextApiRequest;
 
@@ -205,17 +205,17 @@ describe("Update Network Members", () => {
 			nwid: "test_nw_id",
 			nwname: "credent_second",
 			authorId: "userId",
-			networkMembers: [{ id: "memberId" }],
+			networkMembers: [{ id: "a1b2c3d4e5" }],
 		});
 		prisma.network_members.findUnique = jest.fn().mockResolvedValue({
-			id: "memberId",
+			id: "a1b2c3d4e5",
 			authorized: true,
 			controllerConfig: { objtype: "member" },
 		});
 		prisma.network_members.updateMany = jest.fn().mockResolvedValue({ count: 1 });
 
 		(ztController.member_details as jest.Mock).mockResolvedValue({
-			id: "memberId",
+			id: "a1b2c3d4e5",
 			objtype: "member",
 			vMajor: 1,
 			vMinor: 14,
@@ -226,7 +226,7 @@ describe("Update Network Members", () => {
 		const req = {
 			method: "POST",
 			headers: { "x-ztnet-auth": "validApiKey" },
-			query: { id: "networkId", memberId: "memberId" },
+			query: { id: "networkId", memberId: "a1b2c3d4e5" },
 			body: { authorized: true },
 		} as unknown as NextApiRequest;
 		const res = createMockRes();
@@ -238,7 +238,7 @@ describe("Update Network Members", () => {
 		// the DB-first member list reflects this update immediately.
 		expect(prisma.network_members.updateMany).toHaveBeenCalledWith(
 			expect.objectContaining({
-				where: { nwid: "networkId", id: "memberId" },
+				where: { nwid: "networkId", id: "a1b2c3d4e5" },
 				data: expect.objectContaining({
 					vMajor: 1,
 					vMinor: 14,
@@ -259,13 +259,13 @@ describe("Update Network Members", () => {
 			nwid: "test_nw_id",
 			nwname: "credent_second",
 			authorId: "userId",
-			networkMembers: [{ id: "memberId", deleted: true }],
+			networkMembers: [{ id: "a1b2c3d4e5", deleted: true }],
 		});
 
 		const req = {
 			method: "POST",
 			headers: { "x-ztnet-auth": "validApiKey" },
-			query: { id: "networkId", memberId: "memberId" },
+			query: { id: "networkId", memberId: "a1b2c3d4e5" },
 			body: { authorized: true },
 		} as unknown as NextApiRequest;
 
@@ -283,11 +283,11 @@ describe("Update Network Members", () => {
 			nwid: "test_nw_id",
 			nwname: "credent_second",
 			authorId: "userId",
-			networkMembers: [{ id: "memberId", deleted: true }],
+			networkMembers: [{ id: "a1b2c3d4e5", deleted: true }],
 		});
 
 		prisma.network_members.findUnique = jest.fn().mockResolvedValue({
-			id: "memberId",
+			id: "a1b2c3d4e5",
 			authorized: true,
 			deleted: false,
 		});
@@ -297,7 +297,7 @@ describe("Update Network Members", () => {
 		const req = {
 			method: "POST",
 			headers: { "x-ztnet-auth": "validApiKey" },
-			query: { id: "networkId", memberId: "memberId" },
+			query: { id: "networkId", memberId: "a1b2c3d4e5" },
 			body: { authorized: true, deleted: false },
 		} as unknown as NextApiRequest;
 
@@ -328,13 +328,13 @@ describe("Update Network Members", () => {
 			nwid: "test_nw_id",
 			nwname: "credent_second",
 			authorId: "userId",
-			networkMembers: [{ id: "memberId" }],
+			networkMembers: [{ id: "a1b2c3d4e5" }],
 		});
 
 		const req = {
 			method: "POST",
 			headers: { "x-ztnet-auth": "validApiKey" },
-			query: { id: "networkId", memberId: "memberId" },
+			query: { id: "networkId", memberId: "a1b2c3d4e5" },
 			body: { deleted: true },
 		} as unknown as NextApiRequest;
 
@@ -351,12 +351,12 @@ describe("Update Network Members", () => {
 			nwid: "test_nw_id",
 			nwname: "credent_second",
 			authorId: 1,
-			networkMembers: [{ id: "memberId" }],
+			networkMembers: [{ id: "a1b2c3d4e5" }],
 		});
 		const req = {
 			method: "POST",
 			headers: { "x-ztnet-auth": "validApiKey" },
-			query: { id: "networkId", memberId: "memberId" },
+			query: { id: "networkId", memberId: "a1b2c3d4e5" },
 			body: { invalidField: "Invalid" },
 		} as unknown as NextApiRequest;
 
@@ -378,7 +378,7 @@ describe("Update Network Members", () => {
 		const req = {
 			method: "POST",
 			headers: { "x-ztnet-auth": "invalidApiKey" },
-			query: { id: "networkId", memberId: "memberId" },
+			query: { id: "networkId", memberId: "a1b2c3d4e5" },
 			body: { name: "New Name", authorized: true },
 		} as unknown as NextApiRequest;
 

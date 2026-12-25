@@ -39,7 +39,7 @@ const setup = () => {
 	type Input = inferProcedureInput<AppRouter["networkMember"]["UpdateDatabaseOnly"]>;
 	const input: Input = {
 		nwid: "1234id",
-		id: "12234",
+		id: "1223412234",
 		updateParams: {
 			deleted: false,
 		},

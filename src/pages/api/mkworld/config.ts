@@ -11,8 +11,7 @@ import { execSync } from "child_process";
 import { updateLocalConf } from "~/utils/planet";
 import { ZT_FOLDER } from "~/utils/ztApi";
 import { WorldConfig } from "~/types/worldConfig";
-import { auth } from "~/lib/auth";
-import { fromNodeHeaders } from "better-auth/node";
+import { getActiveSession } from "~/lib/authSession";
 import { isTwoFactorSetupRequired } from "~/server/api/services/twoFactorPolicyService";
 
 export const config = {
@@ -22,7 +21,7 @@ export const config = {
 };
 
 export default async (req: NextApiRequest, res: NextApiResponse) => {
-	const session = await auth.api.getSession({ headers: fromNodeHeaders(req.headers) });
+	const session = await getActiveSession(req.headers);
 	if (!session) {
 		res.status(401).json({ message: "Authorization Error" });
 		return;

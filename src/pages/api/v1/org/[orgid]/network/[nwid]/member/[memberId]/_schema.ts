@@ -1,5 +1,10 @@
 import { z } from "zod";
 import type { PrismaClient } from "@prisma/client";
+import { ZT_MEMBER_ID_INVALID_MESSAGE, ZT_MEMBER_ID_PATTERN } from "~/utils/zerotierId";
+
+const memberIdSchema = z
+	.string()
+	.regex(ZT_MEMBER_ID_PATTERN, ZT_MEMBER_ID_INVALID_MESSAGE);
 
 // Schema for POST request body
 export const PostBodySchema = z
@@ -24,7 +29,7 @@ export const PostBodySchema = z
 export const HandlerContextSchema = z.object({
 	networkId: z.string(),
 	orgId: z.string(),
-	memberId: z.string(),
+	memberId: memberIdSchema,
 	userId: z.string(),
 	body: z.record(z.string(), z.custom<PrismaClient>()).optional().default({}),
 	ctx: z.object({

@@ -4,8 +4,7 @@ import qrcode from "qrcode";
 import { prisma } from "~/server/db";
 import { compare } from "bcryptjs";
 import { ErrorCode } from "~/utils/errorCode";
-import { auth } from "~/lib/auth";
-import { fromNodeHeaders } from "better-auth/node";
+import { getActiveSession } from "~/lib/authSession";
 import {
 	encrypt,
 	generateInstanceSecret,
@@ -27,7 +26,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 		return res.status(405).json({ message: "Method not allowed" });
 	}
 
-	const session = await auth.api.getSession({ headers: fromNodeHeaders(req.headers) });
+	const session = await getActiveSession(req.headers);
 	if (!session) {
 		return res.status(401).json({ error: ErrorCode.InternalServerError });
 	}

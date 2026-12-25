@@ -13,6 +13,7 @@ jest.mock("~/server/db", () => ({
 			findUnique: jest.fn().mockResolvedValue({
 				id: "userId",
 				role: "ADMIN",
+				isActive: true,
 				apiTokens: [
 					{
 						token: "testToken",

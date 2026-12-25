@@ -6,7 +6,6 @@ import nodemailer, {
 import { throwError } from "~/server/helpers/errorHandler";
 import { SMTP_SECRET, decrypt, generateInstanceSecret } from "./encryption";
 import { prisma } from "~/server/db";
-import ejs from "ejs";
 import { GlobalOptions, UserOptions } from "@prisma/client";
 import { MailTemplateKey } from "./enums";
 import { getSmtpTrustedCertificates } from "./smtpCa";
@@ -240,6 +239,75 @@ async function getTemplate(
 	}
 }
 
+// The same escaping as EJS.
+const HTML_ESCAPE_RULES: Record<string, string> = {
+	"&": "&amp;",
+	"<": "&lt;",
+	">": "&gt;",
+	'"': "&#34;",
+	"'": "&#39;",
+};
+
+function escapeTemplateValue(value: string): string {
+	return value.replace(/[&<>'"]/g, (char) => HTML_ESCAPE_RULES[char]);
+}
+
+// A bare variable name, optionally with dotted property access (e.g. `toEmail`
+// or `organization.name`).
+const TEMPLATE_TAG_NAME = /^[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*$/;
+
+function resolveTemplateValue(
+	templateData: Record<string, unknown>,
+	expression: string,
+): unknown {
+	let current: unknown = templateData;
+	for (const key of expression.split(".")) {
+		if (current === null || typeof current !== "object") return undefined;
+		if (!Object.prototype.hasOwnProperty.call(current, key)) return undefined;
+		current = (current as Record<string, unknown>)[key];
+	}
+	return current;
+}
+
+function stringifyTemplateValue(value: unknown): string {
+	return value === null || value === undefined ? "" : String(value);
+}
+
+/**
+ * Fill in `<%= tag %>` (HTML escaped) and `<%- tag %>` (raw) with the values from
+ * templateData. `<%%` gives a literal `<%`. Other tags are left out.
+ */
+export function renderTemplateString(
+	template: string,
+	templateData: Record<string, unknown>,
+): string {
+	return template.replace(/<%%|<%[=\-#]?[\s\S]*?%>/g, (match) => {
+		if (match === "<%%") return "<%";
+
+		// Strip the surrounding `<%` / `%>` and any whitespace-slurp markers.
+		let inner = match.slice(2, -2).replace(/[-_]$/, "");
+
+		let raw = false;
+		if (inner.startsWith("=")) {
+			inner = inner.slice(1);
+		} else if (inner.startsWith("-")) {
+			raw = true;
+			inner = inner.slice(1);
+		} else {
+			return "";
+		}
+
+		const expression = inner.trim();
+		if (!TEMPLATE_TAG_NAME.test(expression)) {
+			console.warn(`Ignoring unsupported mail template tag: ${match}`);
+			return "";
+		}
+
+		const value = stringifyTemplateValue(resolveTemplateValue(templateData, expression));
+		return raw ? value : escapeTemplateValue(value);
+	});
+}
+
 // Subject and body are rendered on their own. Rendering them as one JSON string
 // let a backslash or line break in a value (a user or node name) corrupt the JSON,
 // and the e-mail was never sent.
@@ -247,16 +315,10 @@ async function renderTemplate(
 	template: EmailTemplate,
 	templateData: Record<string, unknown>,
 ): Promise<EmailTemplate> {
-	try {
-		const [subject, body] = await Promise.all([
-			ejs.render(template.subject, templateData, { async: true }),
-			ejs.render(template.body, templateData, { async: true }),
-		]);
-		return { subject, body };
-	} catch (error) {
-		console.error(`Failed to render template: ${error.message}`);
-		throw new Error("Template rendering failed");
-	}
+	return {
+		subject: renderTemplateString(template.subject, templateData),
+		body: renderTemplateString(template.body, templateData),
+	};
 }
 
 interface SendMailResult {

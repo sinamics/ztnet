@@ -1,5 +1,10 @@
 import { z } from "zod";
 import type { PrismaClient } from "@prisma/client";
+import { ZT_MEMBER_ID_INVALID_MESSAGE, ZT_MEMBER_ID_PATTERN } from "~/utils/zerotierId";
+
+const memberIdSchema = z
+	.string()
+	.regex(ZT_MEMBER_ID_PATTERN, ZT_MEMBER_ID_INVALID_MESSAGE);
 
 // Schema for updateable fields metadata
 export const updateableFieldsMetaSchema = z
@@ -19,7 +24,7 @@ export const handlerContextSchema = z.object({
 	body: z.record(z.string(), z.unknown()),
 	userId: z.string(),
 	networkId: z.string(),
-	memberId: z.string(),
+	memberId: memberIdSchema,
 	ctx: z.object({
 		prisma: z.custom<PrismaClient>(),
 		session: z.object({
@@ -34,7 +39,7 @@ export const handlerContextSchema = z.object({
 export const deleteHandlerContextSchema = z.object({
 	userId: z.string(),
 	networkId: z.string(),
-	memberId: z.string(),
+	memberId: memberIdSchema,
 	ctx: z.object({
 		prisma: z.custom<PrismaClient>(),
 		session: z.object({

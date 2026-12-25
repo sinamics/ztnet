@@ -3,7 +3,14 @@ import { fromNodeHeaders } from "better-auth/node";
 import type { IncomingMessage } from "http";
 import type { GetServerSidePropsContext } from "next";
 import type { Session } from "./authTypes";
+import { isAccountActive } from "~/utils/accountStatus";
 import { isTwoFactorSetupRequired } from "~/server/api/services/twoFactorPolicyService";
+
+/** The Better Auth session, combined with the current account status. */
+export async function getActiveSession(headers: IncomingMessage["headers"]) {
+	const session = await auth.api.getSession({ headers: fromNodeHeaders(headers) });
+	return session && (await isAccountActive(session.user.id)) ? session : null;
+}
 
 /**
  * Get the server-side session. Drop-in replacement for next-auth's getServerAuthSession.
@@ -16,9 +23,7 @@ export async function getServerAuthSession(ctx: {
 	req: GetServerSidePropsContext["req"] | IncomingMessage;
 	res?: GetServerSidePropsContext["res"];
 }): Promise<Session | null> {
-	const session = await auth.api.getSession({
-		headers: fromNodeHeaders(ctx.req.headers),
-	});
+	const session = await getActiveSession(ctx.req.headers);
 
 	if (!session) return null;
 

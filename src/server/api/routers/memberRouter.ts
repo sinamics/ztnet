@@ -26,11 +26,12 @@ import {
 	assertOrgMemberRestoreFitsCap,
 	enforceQuota,
 } from "~/server/api/services/organizationQuotaService";
+import { ZT_MEMBER_ID_INVALID_MESSAGE, ZT_MEMBER_ID_PATTERN } from "~/utils/zerotierId";
 
-const isValidZeroTierNetworkId = (id: string) => {
-	const hexRegex = /^[0-9a-fA-F]{10}$/;
-	return hexRegex.test(id);
-};
+const memberIdSchema = (errorMessage: string) =>
+	z
+		.string({ error: errorMessage })
+		.regex(ZT_MEMBER_ID_PATTERN, ZT_MEMBER_ID_INVALID_MESSAGE);
 
 // Minimum roles for member notes: READ_ONLY users cannot see them, USER and up
 // can read and edit, like every other member action (a USER can already delete
@@ -57,7 +58,7 @@ export const networkMemberRouter = createTRPCRouter({
 		.input(
 			z.object({
 				central: z.boolean().default(false),
-				id: z.string({ error: "No member id provided!" }),
+				id: memberIdSchema("No member id provided!"),
 				nwid: z.string({ error: "No network id provided!" }),
 			}),
 		)
@@ -93,26 +94,21 @@ export const networkMemberRouter = createTRPCRouter({
 		.input(
 			z.object({
 				organizationId: z.string().optional(),
-				id: z
-					.string({ error: "No member id provided!" })
-					.refine(isValidZeroTierNetworkId, {
-						message:
-							"Invalid ZeroTier network id provided. It should be a 10-digit hexadecimal number.",
-					}),
+				id: memberIdSchema("No member id provided!"),
 				nwid: z.string({ error: "No network id provided!" }),
 				central: z.boolean().default(false),
 			}),
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Check if the user has permission to access this network
-			await checkNetworkAccess(ctx, input.nwid, Role.USER);
+			const organizationId = await checkNetworkAccess(ctx, input.nwid, Role.USER);
 
 			// Log the action
 			await ctx.prisma.activityLog.create({
 				data: {
 					action: `Created member ${input.id} in network ${input.nwid}`,
 					performedById: ctx.session.user.id,
-					organizationId: input.organizationId || null, // Use null if organizationId is not provided
+					organizationId,
 				},
 			});
 			if (input.central) {
@@ -157,7 +153,7 @@ export const networkMemberRouter = createTRPCRouter({
 
 				// Only look for existing names if global naming is enabled
 				if (shouldUseGlobalNaming) {
-					if (!input.organizationId) {
+					if (!organizationId) {
 						// Look for existing name in other networks
 						const existingMember = await ctx.prisma.network_members.findFirst({
 							where: {
@@ -183,7 +179,7 @@ export const networkMemberRouter = createTRPCRouter({
 					} else {
 						// Check organization settings for global naming
 						const organizationOptions = await ctx.prisma.organizationSettings.findUnique({
-							where: { organizationId: input.organizationId },
+							where: { organizationId },
 						});
 
 						if (organizationOptions?.renameNodeGlobally) {
@@ -193,7 +189,7 @@ export const networkMemberRouter = createTRPCRouter({
 									id: input.id,
 									deleted: false,
 									nwid_ref: {
-										organizationId: input.organizationId,
+										organizationId,
 									},
 									nwid: {
 										not: input.nwid, // Exclude current network
@@ -232,7 +228,7 @@ export const networkMemberRouter = createTRPCRouter({
 				});
 
 				// Send organization admin notification for manually adding existing member
-				if (input.organizationId) {
+				if (organizationId) {
 					try {
 						const { sendOrganizationAdminNotification } = await import(
 							"~/utils/organizationNotifications"
@@ -245,7 +241,7 @@ export const networkMemberRouter = createTRPCRouter({
 						});
 
 						await sendOrganizationAdminNotification({
-							organizationId: input.organizationId,
+							organizationId,
 							eventType: "NODE_ADDED",
 							eventData: {
 								actorEmail: ctx.session.user.email,
@@ -269,7 +265,7 @@ export const networkMemberRouter = createTRPCRouter({
 				// Send webhook
 				await sendWebhook<MemberJoined>({
 					hookType: HookType.NETWORK_JOIN,
-					organizationId: input?.organizationId,
+					organizationId: organizationId ?? undefined,
 					memberId: input.id,
 					networkId: input.nwid,
 				});
@@ -294,7 +290,7 @@ export const networkMemberRouter = createTRPCRouter({
 
 			// Only look for existing names if global naming is enabled
 			if (shouldUseGlobalNaming) {
-				if (!input.organizationId) {
+				if (!organizationId) {
 					// Look for existing name in other networks
 					const existingMember = await ctx.prisma.network_members.findFirst({
 						where: {
@@ -317,7 +313,7 @@ export const networkMemberRouter = createTRPCRouter({
 				} else {
 					// Check organization settings for global naming
 					const organizationOptions = await ctx.prisma.organizationSettings.findUnique({
-						where: { organizationId: input.organizationId },
+						where: { organizationId },
 					});
 
 					if (organizationOptions?.renameNodeGlobally) {
@@ -327,7 +323,7 @@ export const networkMemberRouter = createTRPCRouter({
 								id: input.id,
 								deleted: false,
 								nwid_ref: {
-									organizationId: input.organizationId,
+									organizationId,
 								},
 								name: {
 									not: null,
@@ -362,7 +358,7 @@ export const networkMemberRouter = createTRPCRouter({
 			});
 
 			// Send organization admin notification for manually adding new member
-			if (input.organizationId) {
+			if (organizationId) {
 				try {
 					const { sendOrganizationAdminNotification } = await import(
 						"~/utils/organizationNotifications"
@@ -375,7 +371,7 @@ export const networkMemberRouter = createTRPCRouter({
 					});
 
 					await sendOrganizationAdminNotification({
-						organizationId: input.organizationId,
+						organizationId,
 						eventType: "NODE_ADDED",
 						eventData: {
 							actorEmail: ctx.session.user.email,
@@ -397,7 +393,7 @@ export const networkMemberRouter = createTRPCRouter({
 		.input(
 			z.object({
 				nwid: z.string({ error: "No network id provided!" }),
-				memberId: z.string({ error: "No member id provided!" }),
+				memberId: memberIdSchema("No member id provided!"),
 				central: z.boolean().default(false),
 				organizationId: z.string().optional(),
 				updateParams: z.object({
@@ -415,9 +411,9 @@ export const networkMemberRouter = createTRPCRouter({
 			}),
 		)
 		.mutation(async ({ ctx, input }) => {
-			const { nwid, memberId, central, organizationId, updateParams } = input;
+			const { nwid, memberId, central, updateParams } = input;
 			// Check if the user has permission to access this network
-			await checkNetworkAccess(ctx, nwid, Role.USER);
+			const organizationId = await checkNetworkAccess(ctx, nwid, Role.USER);
 
 			// Organization member cap: refuse to authorize one more member once the
 			// network is full. Re-saving an already authorized member passes, and a
@@ -433,7 +429,7 @@ export const networkMemberRouter = createTRPCRouter({
 						updateParams,
 					)}`,
 					performedById: ctx.session.user.id,
-					organizationId: organizationId || null, // Use null if organizationId is not provided
+					organizationId,
 				},
 			});
 
@@ -506,7 +502,7 @@ export const networkMemberRouter = createTRPCRouter({
 								deleted: false,
 								nwid: { not: nwid }, // Exclude current network - it gets updated later
 								nwid_ref: {
-									organizationId: organizationId,
+									organizationId,
 								},
 							},
 							select: { nwid: true },
@@ -654,7 +650,7 @@ export const networkMemberRouter = createTRPCRouter({
 				// Send webhook
 				await sendWebhook<MemberConfigChanged>({
 					hookType: HookType.MEMBER_CONFIG_CHANGED,
-					organizationId: input?.organizationId,
+					organizationId: organizationId ?? undefined,
 					memberId: memberId,
 					userId: ctx.session.user.id,
 					userEmail: ctx.session.user.email,
@@ -716,7 +712,7 @@ export const networkMemberRouter = createTRPCRouter({
 		.input(
 			z.object({
 				nwid: z.string({ error: "No network id provided!" }),
-				memberId: z.string({ error: "No member id provided!" }),
+				memberId: memberIdSchema("No member id provided!"),
 				central: z.boolean().default(false),
 				organizationId: z.string().optional(),
 				updateParams: z.object({
@@ -728,14 +724,14 @@ export const networkMemberRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Check if the user has permission to access this network
-			await checkNetworkAccess(ctx, input.nwid, Role.USER);
+			const organizationId = await checkNetworkAccess(ctx, input.nwid, Role.USER);
 
 			// Log the action
 			await ctx.prisma.activityLog.create({
 				data: {
 					action: `Updated tags for member ${input.memberId} in network ${input.nwid}`,
 					performedById: ctx.session.user.id,
-					organizationId: input.organizationId || null, // Use null if organizationId is not provided
+					organizationId,
 				},
 			});
 			const tags = input.updateParams.tags;
@@ -768,7 +764,7 @@ export const networkMemberRouter = createTRPCRouter({
 				// Send webhook
 				await sendWebhook<MemberConfigChanged>({
 					hookType: HookType.MEMBER_CONFIG_CHANGED,
-					organizationId: input?.organizationId,
+					organizationId: organizationId ?? undefined,
 					memberId: input.memberId,
 					userId: ctx.session.user.id,
 					userEmail: ctx.session.user.email,
@@ -785,7 +781,7 @@ export const networkMemberRouter = createTRPCRouter({
 		.input(
 			z.object({
 				nwid: z.string(),
-				id: z.string(),
+				id: memberIdSchema("No member id provided!"),
 				central: z.boolean().default(false),
 				organizationId: z.string().optional(),
 				updateParams: z.object({
@@ -796,7 +792,7 @@ export const networkMemberRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Check if the user has permission to access this network
-			await checkNetworkAccess(ctx, input.nwid, Role.USER);
+			const organizationId = await checkNetworkAccess(ctx, input.nwid, Role.USER);
 
 			// Organization member cap. Restoring a row that is still flagged
 			// authorized makes it count again, and hiding an authorized row would
@@ -818,7 +814,7 @@ export const networkMemberRouter = createTRPCRouter({
 						input.updateParams,
 					)}`,
 					performedById: ctx.session.user.id,
-					organizationId: input.organizationId || null, // Use null if organizationId is not provided
+					organizationId,
 				},
 			});
 
@@ -858,7 +854,7 @@ export const networkMemberRouter = createTRPCRouter({
 				// Send webhook
 				await sendWebhook({
 					hookType: HookType.MEMBER_CONFIG_CHANGED,
-					organizationId: input?.organizationId,
+					organizationId: organizationId ?? undefined,
 					memberId: input.id,
 					userId: ctx.session.user.id,
 					userEmail: ctx.session.user.email,
@@ -876,19 +872,19 @@ export const networkMemberRouter = createTRPCRouter({
 			z.object({
 				organizationId: z.string().optional(),
 				nwid: z.string({ error: "network ID not provided!" }),
-				id: z.string({ error: "id not provided!" }),
+				id: memberIdSchema("id not provided!"),
 			}),
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Check if the user has permission to access this network
-			await checkNetworkAccess(ctx, input.nwid, Role.USER);
+			const organizationId = await checkNetworkAccess(ctx, input.nwid, Role.USER);
 
 			// Log the action
 			await ctx.prisma.activityLog.create({
 				data: {
 					action: `Stashed member ${input.id} in network ${input.nwid}`,
 					performedById: ctx.session.user.id,
-					organizationId: input.organizationId || null, // Use null if organizationId is not provided
+					organizationId,
 				},
 			});
 			const caller = networkMemberRouter.createCaller(ctx);
@@ -899,7 +895,6 @@ export const networkMemberRouter = createTRPCRouter({
 				response = await caller.Update({
 					memberId: input.id,
 					nwid: input.nwid,
-					organizationId: input.organizationId,
 					updateParams: {
 						authorized: false,
 						ipAssignments: [],
@@ -944,7 +939,7 @@ export const networkMemberRouter = createTRPCRouter({
 				// Send webhook
 				await sendWebhook<MemberConfigChanged>({
 					hookType: HookType.MEMBER_CONFIG_CHANGED,
-					organizationId: input?.organizationId,
+					organizationId: organizationId ?? undefined,
 					memberId: input.id,
 					userId: ctx.session.user.id,
 					userEmail: ctx.session.user.email,
@@ -964,19 +959,19 @@ export const networkMemberRouter = createTRPCRouter({
 				organizationId: z.string().optional(),
 				central: z.boolean().default(false),
 				nwid: z.string({ error: "network ID not provided!" }),
-				id: z.string({ error: "memberId not provided!" }),
+				id: memberIdSchema("memberId not provided!"),
 			}),
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Check if the user has permission to access this network
-			await checkNetworkAccess(ctx, input.nwid, Role.USER);
+			const organizationId = await checkNetworkAccess(ctx, input.nwid, Role.USER);
 
 			// Log the action
 			await ctx.prisma.activityLog.create({
 				data: {
 					action: `Deleted member ${input.id} in network ${input.nwid}`,
 					performedById: ctx.session.user.id,
-					organizationId: input.organizationId || null, // Use null if organizationId is not provided
+					organizationId,
 				},
 			});
 
@@ -1018,7 +1013,7 @@ export const networkMemberRouter = createTRPCRouter({
 				});
 
 				// Send organization admin notification for permanent deletion
-				if (input.organizationId) {
+				if (organizationId) {
 					try {
 						const { sendOrganizationAdminNotification } = await import(
 							"~/utils/organizationNotifications"
@@ -1037,7 +1032,7 @@ export const networkMemberRouter = createTRPCRouter({
 						]);
 
 						await sendOrganizationAdminNotification({
-							organizationId: input.organizationId,
+							organizationId,
 							eventType: "NODE_PERMANENTLY_DELETED",
 							eventData: {
 								actorEmail: ctx.session.user.email,
@@ -1068,7 +1063,7 @@ export const networkMemberRouter = createTRPCRouter({
 			});
 
 			// Send organization admin notification for permanent deletion
-			if (input.organizationId) {
+			if (organizationId) {
 				try {
 					const { sendOrganizationAdminNotification } = await import(
 						"~/utils/organizationNotifications"
@@ -1081,7 +1076,7 @@ export const networkMemberRouter = createTRPCRouter({
 					});
 
 					await sendOrganizationAdminNotification({
-						organizationId: input.organizationId,
+						organizationId,
 						eventType: "NODE_PERMANENTLY_DELETED",
 						eventData: {
 							actorEmail: ctx.session.user.email,
@@ -1102,7 +1097,7 @@ export const networkMemberRouter = createTRPCRouter({
 				// Send webhook
 				await sendWebhook<MemberDeleted>({
 					hookType: HookType.MEMBER_DELETED,
-					organizationId: input?.organizationId,
+					organizationId: organizationId ?? undefined,
 					deletedMemberId: input.id,
 					userId: ctx.session.user.id,
 					userEmail: ctx.session.user.email,
@@ -1117,7 +1112,7 @@ export const networkMemberRouter = createTRPCRouter({
 		.input(
 			z.object({
 				nwid: z.string({ error: "network ID not provided!" }),
-				id: z.string({ error: "memberId not provided!" }),
+				id: memberIdSchema("memberId not provided!"),
 			}),
 		)
 		.mutation(async ({ ctx, input }) => {
@@ -1197,7 +1192,9 @@ export const networkMemberRouter = createTRPCRouter({
 			return { memberIds: rows.map((row) => row.member.id), canView: true };
 		}),
 	getMemberNotes: protectedProcedure
-		.input(z.object({ nwid: z.string(), memberId: z.string() }))
+		.input(
+			z.object({ nwid: z.string(), memberId: memberIdSchema("No member id provided!") }),
+		)
 		.query(async ({ ctx, input }) => {
 			await checkNetworkAccess(ctx, input.nwid, MEMBER_NOTES_VIEW_ROLE);
 
@@ -1213,7 +1210,7 @@ export const networkMemberRouter = createTRPCRouter({
 		.input(
 			z.object({
 				nwid: z.string(),
-				memberId: z.string(),
+				memberId: memberIdSchema("No member id provided!"),
 				notes: z.string().max(NOTES_MAX_LENGTH),
 			}),
 		)
@@ -1293,14 +1290,14 @@ export const networkMemberRouter = createTRPCRouter({
 			if (!notation) {
 				throwError("Notation not found!", "NOT_FOUND");
 			}
-			await checkNetworkAccess(ctx, notation.nwid, Role.USER);
+			const organizationId = await checkNetworkAccess(ctx, notation.nwid, Role.USER);
 
 			// Log the action
 			await ctx.prisma.activityLog.create({
 				data: {
 					action: `Removed notation ${input.notationId} from member ${input.nodeid}`,
 					performedById: ctx.session.user.id,
-					organizationId: input.organizationId || null, // Use null if organizationId is not provided
+					organizationId,
 				},
 			});
 			await ctx.prisma.networkMemberNotation.delete({
@@ -1336,10 +1333,10 @@ export const networkMemberRouter = createTRPCRouter({
 			}),
 		)
 		.mutation(async ({ ctx, input }) => {
-			const { nwid, organizationId } = input;
+			const { nwid } = input;
 
 			// Check if the user has permission to access this network
-			await checkNetworkAccess(ctx, nwid, Role.USER);
+			const organizationId = await checkNetworkAccess(ctx, nwid, Role.USER);
 
 			// Find all members that are stashed (deleted=true)
 			const membersToDelete = await ctx.prisma.network_members.findMany({
@@ -1376,14 +1373,14 @@ export const networkMemberRouter = createTRPCRouter({
 				data: {
 					action: `Bulk deleted ${updatedMembers.count} stashed members from network ${nwid}`,
 					performedById: ctx.session.user.id,
-					organizationId: organizationId || null,
+					organizationId,
 				},
 			});
 
 			// Send webhook notification for bulk delete
 			try {
 				await sendWebhook<MemberDeleted>({
-					organizationId,
+					organizationId: organizationId ?? undefined,
 					hookType: HookType.MEMBER_DELETED,
 					deletedMemberId: "bulk",
 					userId: ctx.session.user.id,
