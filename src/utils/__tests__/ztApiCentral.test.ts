@@ -143,6 +143,7 @@ describe("ZeroTier Central requests", () => {
 				// with a proxy from the environment axios would drop the pinned agent
 				expect(config.proxy).toBe(false);
 				expect(config.httpsAgent).toBeInstanceOf(Agent);
+				expect(config.httpAgent).toBeUndefined();
 
 				// the agent answers with the address that was checked
 				const answer = jest.fn();
