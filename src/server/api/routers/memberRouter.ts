@@ -126,6 +126,17 @@ export const networkMemberRouter = createTRPCRouter({
 					},
 				});
 			}
+			// The controller has to know the member as well. A row that it does not
+			// know is removed the next time the network is synced. Empty params
+			// change nothing on a member that already exists there.
+			const addToController = () =>
+				ztController.member_update({
+					ctx,
+					nwid: input.nwid,
+					memberId: input.id,
+					updateParams: {},
+				});
+
 			// check if user exist in db, and if so set deleted:false and permanentlyDeleted:false
 			const member = await ctx.prisma.network_members.findUnique({
 				where: {
@@ -230,6 +241,7 @@ export const networkMemberRouter = createTRPCRouter({
 						name: memberName,
 					},
 				});
+				await addToController();
 
 				// Send organization admin notification for manually adding existing member
 				if (organizationId) {
@@ -360,6 +372,7 @@ export const networkMemberRouter = createTRPCRouter({
 					},
 				},
 			});
+			await addToController();
 
 			// Send organization admin notification for manually adding new member
 			if (organizationId) {
