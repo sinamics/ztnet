@@ -1,5 +1,5 @@
 import { useRouter } from "next/router";
-import { type ReactElement } from "react";
+import { useRef, type ReactElement } from "react";
 import { LayoutAuthenticated } from "~/components/layouts/layout";
 import { NetworkRoutes } from "~/components/networkByIdPage/networkRoutes/networkRoutes";
 import { NetworkMembersTable } from "~/components/networkByIdPage/table/members/NetworkMembersTable";
@@ -20,6 +20,7 @@ import { InviteMemberByMail } from "~/components/networkByIdPage/inviteMemberbyM
 import { useTranslations } from "next-intl";
 import NetworkDescription from "../../components/networkByIdPage/networkDescription";
 import NetworkName from "~/components/networkByIdPage/networkName";
+import NetworkNameBar from "~/components/networkByIdPage/networkNameBar";
 import Head from "next/head";
 import { NetworkDns } from "~/components/networkByIdPage/networkDns";
 import { getServerSideProps } from "~/server/getServerSideProps";
@@ -37,6 +38,7 @@ const HeadSection = ({ title }: { title: string }) => (
 
 const CentralNetworkById = ({ orgIds }) => {
 	const t = useTranslations();
+	const networkNameRef = useRef<HTMLDivElement>(null);
 	// const [state, setState] = useState({
 	//   viewZombieTable: false,
 	// });
@@ -88,11 +90,19 @@ const CentralNetworkById = ({ orgIds }) => {
 	}
 
 	return (
-		<div>
+		<div className="isolate">
 			<HeadSection title={pageTitle} />
+			<NetworkNameBar
+				name={network?.name}
+				nwid={network?.nwid}
+				headingRef={networkNameRef}
+			/>
 			<div className="mx-auto flex flex-row flex-wrap justify-between space-y-10 p-4 text-sm sm:p-10 md:text-base xl:space-y-0">
 				<div className="grid grid-cols-1 xl:grid-cols-[1fr,auto,1fr] gap-10">
 					<div className="flex flex-col space-y-3 sm:space-y-0">
+						<div ref={networkNameRef}>
+							<NetworkName central />
+						</div>
 						<div className="flex flex-col justify-between sm:flex-row">
 							<span className="font-semibold">{t("networkById.networkId")}</span>
 							<span className="relative flex items-center gap-2">
@@ -117,7 +127,6 @@ const CentralNetworkById = ({ orgIds }) => {
 								</CopyToClipboard>
 							</span>
 						</div>
-						<NetworkName central />
 						<NetworkDescription central />
 					</div>
 					<div className="cursor-pointer">

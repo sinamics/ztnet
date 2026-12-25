@@ -561,6 +561,14 @@ export const networkRouter = createTRPCRouter({
 			// Check if the user has permission to access this network
 			await checkNetworkAccess(ctx, input.nwid, Role.USER);
 
+			// Read the name for the notification now, the row is gone after the deletion
+			const networkToDelete = input.organizationId
+				? await ctx.prisma.network.findFirst({
+						where: { nwid: input.nwid, organizationId: input.organizationId },
+						select: { name: true },
+					})
+				: null;
+
 			try {
 				// De-authorize all members before deleting the network
 				const members = await ztController.network_members(
@@ -614,19 +622,6 @@ export const networkRouter = createTRPCRouter({
 				}
 				throw error;
 			}
-
-			// Get network name for notification before deletion
-			const networkToDelete = await ctx.prisma.network.findFirst({
-				where: {
-					nwid: input.nwid,
-					...(input.organizationId
-						? { organizationId: input.organizationId }
-						: { authorId: ctx.session.user.id }),
-				},
-				select: {
-					name: true,
-				},
-			});
 
 			try {
 				// Send webhook
