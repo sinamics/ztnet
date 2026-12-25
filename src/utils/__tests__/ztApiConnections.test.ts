@@ -23,12 +23,17 @@ let connections = 0;
 let requests = 0;
 let active = 0;
 let mostActive = 0;
+let answering = true;
 
 beforeAll(async () => {
 	server = http.createServer((_req, res) => {
 		requests++;
 		active++;
 		mostActive = Math.max(mostActive, active);
+		if (!answering) {
+			res.on("close", () => active--);
+			return;
+		}
 		setTimeout(() => {
 			active--;
 			res.setHeader("Content-Type", "application/json");
@@ -55,6 +60,7 @@ beforeEach(() => {
 	connections = 0;
 	requests = 0;
 	mostActive = 0;
+	answering = true;
 });
 
 describe("local controller connections", () => {
@@ -75,5 +81,54 @@ describe("local controller connections", () => {
 
 		expect(requests).toBe(30);
 		expect(mostActive).toBe(5);
+	});
+});
+
+describe("a local controller that does not answer", () => {
+	// the real limits are 10 and 30 seconds, run them 50 times faster
+	const SPEEDUP = 50;
+	const DEADLINE_MS = 30_000 / SPEEDUP;
+
+	beforeEach(() => {
+		const realSetTimeout = global.setTimeout;
+		jest
+			.spyOn(global, "setTimeout")
+			.mockImplementation(((fn: () => void, ms = 0) =>
+				realSetTimeout(fn, ms >= 10_000 ? ms / SPEEDUP : ms)) as typeof setTimeout);
+		const realAbortTimeout = AbortSignal.timeout.bind(AbortSignal);
+		jest
+			.spyOn(AbortSignal, "timeout")
+			.mockImplementation((ms) => realAbortTimeout(ms / SPEEDUP));
+	});
+
+	afterEach(() => jest.restoreAllMocks());
+
+	it.each([
+		["peers", () => ztApi.peers(ctx)],
+		["metrics", () => ztApi.get_controller_metrics({ ctx })],
+		["network", () => ztApi.get_network(ctx, NWID)],
+		["member", () => ztApi.member_details(ctx, NWID, "member")],
+	])("does not lose its connections to unanswered %s requests", async (_name, call) => {
+		answering = false;
+		const stuck = await Promise.allSettled(Array.from({ length: 5 }, call));
+		expect(stuck.every(({ status }) => status === "rejected")).toBe(true);
+
+		answering = true;
+		await expect(ztApi.get_network(ctx, NWID)).resolves.toEqual({});
+	});
+
+	it("does not collect waiting requests, and works again afterwards", async () => {
+		answering = false;
+		const start = Date.now();
+		const results = await Promise.allSettled(
+			Array.from({ length: 60 }, () => ztApi.get_network(ctx, NWID)),
+		);
+
+		expect(results.every(({ status }) => status === "rejected")).toBe(true);
+		// 60 requests, 5 at a time, would take four times the deadline
+		expect(Date.now() - start).toBeLessThan(DEADLINE_MS * 2);
+
+		answering = true;
+		await expect(ztApi.get_network(ctx, NWID)).resolves.toEqual({});
 	});
 });

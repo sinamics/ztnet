@@ -150,6 +150,16 @@ const controllerAgent = new HttpAgent({
 	maxSockets: CONTROLLER_MAX_CONNECTIONS,
 });
 
+/** How long a request may take once it has a connection. */
+const REQUEST_TIMEOUT_MS = 10_000;
+
+/**
+ * How long a request to the local controller may take in total, including the
+ * wait for a free connection. The timeout above does not run during that wait,
+ * so without this requests would pile up while the controller is unreachable.
+ */
+const CONTROLLER_DEADLINE_MS = 30_000;
+
 /**
  * Credentials together with the transport rules that go with them, passed to
  * axios as is. They are one object on purpose: a ZeroTier Central request
@@ -244,12 +254,21 @@ export const flattenNetworks = (networks: CentralNetwork[]): FlattenCentralNetwo
  *    Axios Helper functions
  *
  */
+
+/**
+ * The request with its time limits. Every request needs them: one that never
+ * ends keeps a controller connection that all other requests share. Call this
+ * once per request, the deadline starts here.
+ */
+const withTimeLimits = (request: ApiRequest, timeout = REQUEST_TIMEOUT_MS) => ({
+	...request,
+	timeout,
+	...(request.httpAgent ? { signal: AbortSignal.timeout(CONTROLLER_DEADLINE_MS) } : {}),
+});
+
 const getData = async <T>(addr: string, request: ApiRequest): Promise<T> => {
 	try {
-		const { data } = await axios.get<T>(addr, {
-			...request,
-			timeout: 10000, // 10 second timeout
-		});
+		const { data } = await axios.get<T>(addr, withTimeLimits(request));
 		return data;
 	} catch (error) {
 		if (axios.isAxiosError(error)) {
@@ -271,10 +290,7 @@ const postData = async <T, P = unknown>(
 	payload: P,
 ): Promise<T> => {
 	try {
-		const { data } = await axios.post<T>(addr, payload, {
-			...request,
-			timeout: 10000, // 10 second timeout
-		});
+		const { data } = await axios.post<T>(addr, payload, withTimeLimits(request));
 
 		return data;
 	} catch (error) {
@@ -443,10 +459,7 @@ export async function network_delete(
 		: `${localControllerUrl}/controller/network/${nwid}`;
 
 	try {
-		const response = await axios.delete(addr, {
-			...request,
-			timeout: 10000, // 10 second timeout
-		});
+		const response = await axios.delete(addr, withTimeLimits(request));
 
 		return { status: response.status, data: undefined };
 	} catch (error) {
@@ -697,10 +710,7 @@ export const member_delete = async ({
 		: `${localControllerUrl}/controller/network/${nwid}/member/${memberId}`;
 
 	try {
-		const response: AxiosResponse = await axios.delete(addr, {
-			...request,
-			timeout: 10000, // 10 second timeout
-		});
+		const response: AxiosResponse = await axios.delete(addr, withTimeLimits(request));
 		return response.status as MemberDeleteResponse;
 	} catch (error) {
 		const prefix = central ? "[CENTRAL] " : "";
@@ -773,10 +783,10 @@ export const peers = async (
 	const { request } = await getOptions(ctx, false);
 
 	try {
-		const response: AxiosResponse = await axios.get(addr, {
-			...request,
-			...(options.timeout ? { timeout: options.timeout } : {}),
-		});
+		const response: AxiosResponse = await axios.get(
+			addr,
+			withTimeLimits(request, options.timeout),
+		);
 		return response.data as ZTControllerGetPeer[];
 	} catch (error) {
 		const message = `${error} (peers)`;
@@ -811,7 +821,7 @@ export const get_controller_metrics = async ({ ctx }: Ictx) => {
 
 	try {
 		const response = await axios.get(addr, {
-			...request,
+			...withTimeLimits(request),
 			responseType: "text",
 		});
 		return response.data;
