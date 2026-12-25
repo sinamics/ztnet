@@ -15,6 +15,9 @@ export const usePasswordChangeEnforcement = () => {
 		// Skip for other auth pages
 		if (router.pathname.startsWith("/auth/")) return;
 
+		// The second factor comes first, nothing else works until it is set up
+		if (me.twoFactorSetupRequired) return;
+
 		// Check if user needs to change password
 		if (me.requestChangePassword) {
 			void router.replace("/auth/password-change-required");

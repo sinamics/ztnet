@@ -70,6 +70,20 @@ export const checkNetworkAccess = async (
 	}
 };
 
+/** Same check as checkNetworkAccess, answered with a boolean instead of an error. */
+export const hasNetworkRole = async (
+	ctx: Parameters<typeof checkNetworkAccess>[0],
+	nwid: string,
+	role: Role,
+) => {
+	try {
+		await checkNetworkAccess(ctx, nwid, role);
+		return true;
+	} catch {
+		return false;
+	}
+};
+
 /**
  * Minimum role an organization requires to change routes, DNS, IP assignment
  * and flow rules. Organizations that never saved the setting get USER.

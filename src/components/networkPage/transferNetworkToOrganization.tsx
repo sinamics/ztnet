@@ -22,7 +22,9 @@ export const TransferNetworkToOrganization = ({
 	const [action, setAction] = useState({
 		moveNetwork: false,
 		organizationId: null,
+		clearNotes: false,
 	});
+	const { data: networkNotes } = api.notes.getNetworkNotes.useQuery({ nwid: networkId });
 
 	const handleApiError = useTrpcApiErrorHandler();
 	const handleApiSuccess = useTrpcApiSuccessHandler();
@@ -90,6 +92,22 @@ export const TransferNetworkToOrganization = ({
 							br: () => <br />,
 						})}
 					</p>
+					{networkNotes?.notes ? (
+						<div className="space-y-2">
+							<p className="text-sm text-red-600">{t("notes.transferWarning")}</p>
+							<label className="flex cursor-pointer items-center gap-2 text-sm">
+								<input
+									type="checkbox"
+									className="checkbox checkbox-primary checkbox-sm"
+									checked={action.clearNotes}
+									onChange={(e) =>
+										setAction((prev) => ({ ...prev, clearNotes: e.target.checked }))
+									}
+								/>
+								{t("notes.transferClear")}
+							</label>
+						</div>
+					) : null}
 
 					<div className="flex gap-5">
 						<button
@@ -98,6 +116,7 @@ export const TransferNetworkToOrganization = ({
 								transferNetwork({
 									nwid: networkId,
 									organizationId: action.organizationId,
+									clearNotes: action.clearNotes,
 								});
 							}}
 							type="submit"

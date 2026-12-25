@@ -1628,6 +1628,9 @@ export const organizationRouter = createTRPCRouter({
 			z.object({
 				organizationId: z.string({ error: "Organization ID is required" }),
 				nwid: z.string({ error: "Network ID is required" }),
+				// The network note becomes readable to the organization, so the owner
+				// can have it removed as part of the move.
+				clearNotes: z.boolean().default(false),
 			}),
 		)
 		.mutation(async ({ ctx, input }) => {
@@ -1660,12 +1663,15 @@ export const organizationRouter = createTRPCRouter({
 						return controllerNetwork?.private !== false;
 					},
 				);
-				await withOrgNetworkQuota(ctx.prisma, input.organizationId, (tx) =>
-					tx.network.update({
+				await withOrgNetworkQuota(ctx.prisma, input.organizationId, async (tx) => {
+					await tx.network.update({
 						where: { nwid: input.nwid, authorId: ctx.session.user.id },
 						data: { organizationId: input.organizationId, authorId: null },
-					}),
-				);
+					});
+					if (input.clearNotes) {
+						await tx.networkNote.deleteMany({ where: { nwid: input.nwid } });
+					}
+				});
 			});
 
 			// Log the action

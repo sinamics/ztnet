@@ -27,6 +27,9 @@ model GlobalOptions {
   enableRegistration    Boolean @default(true)
   firstUserRegistration Boolean @default(true) // not in use, will be removed at a later stage
 
+  // Users with a password must set up two factor authentication to use ZTNET
+  requireTwoFactor Boolean @default(false)
+
   // Networks
   enablePersonalNetworks Boolean @default(true)
 
@@ -208,6 +211,7 @@ model network {
   networkMembers     network_members[]
   notations          Notation[]
   routes             Routes[]
+  note               NetworkNote?
 }
 
 model Routes {
@@ -257,6 +261,33 @@ model NetworkMemberNote {
   updatedAt   DateTime        @updatedAt
   updatedById String?
   member      network_members @relation(fields: [nodeid], references: [nodeid], onDelete: Cascade)
+}
+
+// Notes on networks, users and organizations have their own tables for the same
+// reason as member notes: rows of the parent tables are returned as a whole in
+// several places, and a column would leak the text there.
+model NetworkNote {
+  nwid        String   @id
+  notes       String   @db.Text
+  updatedAt   DateTime @updatedAt
+  updatedById String?
+  network     network  @relation(fields: [nwid], references: [nwid], onDelete: Cascade)
+}
+
+model UserNote {
+  userId      String   @id
+  notes       String   @db.Text
+  updatedAt   DateTime @updatedAt
+  updatedById String?
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model OrganizationNote {
+  organizationId String       @id
+  notes          String       @db.Text
+  updatedAt      DateTime     @updatedAt
+  updatedById    String?
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 }
 
 model Account {
@@ -387,6 +418,7 @@ model User {
   webhooks               Webhook[]
   invitations            Invitation[]           @relation("InvitationsSent")
   UserDevice             UserDevice[]
+  note                   UserNote?
 }
 
 model UserDevice {
@@ -475,6 +507,7 @@ model Organization {
   ActivityLog          ActivityLog[]
   webhooks             Webhook[]
   invitations          OrganizationInvitation[]
+  note                 OrganizationNote?
 }
 
 model Webhook {

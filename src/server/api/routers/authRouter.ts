@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import {
 	createTRPCRouter,
 	protectedProcedure,
+	twoFactorSetupProcedure,
 	publicProcedure,
 	//   protectedProcedure,
 } from "~/server/api/trpc";
@@ -378,7 +379,7 @@ export const authRouter = createTRPCRouter({
 				user: newUser,
 			};
 		}),
-	me: protectedProcedure.query(async ({ ctx }) => {
+	me: twoFactorSetupProcedure.query(async ({ ctx }) => {
 		// add type that extend the user type with urlFromEnv
 		const user = (await ctx.prisma.user.findFirst({
 			where: {
@@ -401,6 +402,7 @@ export const authRouter = createTRPCRouter({
 			}[];
 			UserDevice?: UserDevice[];
 			currentDeviceId?: string;
+			twoFactorSetupRequired?: boolean;
 		};
 		// OAuth users created before UserOptions was added to the Better Auth
 		// creation hook may not have an options row. Backfill it on first access.
@@ -422,6 +424,8 @@ export const authRouter = createTRPCRouter({
 			.split(";")
 			.find((c) => c.trim().startsWith(`${DEVICE_SALT_COOKIE_NAME}=`));
 		user.currentDeviceId = deviceCookie?.split("=")?.[1]?.trim() || undefined;
+
+		user.twoFactorSetupRequired = ctx.session.twoFactorSetupRequired;
 
 		return user;
 	}),

@@ -78,6 +78,7 @@
 			"lastseen": "看到",
 			"group": "群組",
 			"account": "帳戶",
+			"twoFactor": "2FA",
 			"ipAssignments": {
 				"header": "管理的IP / 延遲",
 				"notAssigned": "未分配"
@@ -214,6 +215,10 @@
 			"updatingTitle": "正在更新密碼",
 			"updatingDescription": "請稍候，我們正在更新您的密碼並刷新您的會話。",
 			"note": "在更改密碼之前，您無法訪問應用程式的其他部分。"
+		},
+		"twoFactorRequired": {
+			"title": "設定雙因素驗證",
+			"description": "管理員要求使用雙因素驗證。請完成設定以繼續。"
 		}
 	},
 	"networks": {
@@ -543,13 +548,29 @@
 			"pageOnly": "第 {page} 頁"
 		}
 	},
+	"notes": {
+		"label": "備註:",
+		"networkTitle": "網路備註",
+		"networkPlaceholder": "新增關於此網路的備註(用途、路由、依賴它的站點等)",
+		"networkNoAccess": "您無權存取網路備註。",
+		"organizationTitle": "組織備註",
+		"organizationPlaceholder": "新增關於此組織的備註(支援聯絡人、維護時段、協議等)",
+		"organizationNoAccess": "您無權存取組織備註。",
+		"userTitle": "使用者備註",
+		"userPlaceholder": "新增關於此使用者的備註(職責、授權原因等)。僅管理員可見。",
+		"userOwnAccount": "您無法檢視關於您自己帳戶的備註。",
+		"transferWarning": "此網路有備註。組織中具有 USER 或更高角色的成員將能夠閱讀這些備註。",
+		"transferClear": "移動時清除網路備註"
+	},
 	"admin": {
 		"settings": {
 			"application": {
 				"title": "應用程式",
 				"description": "自訂應用程式的外觀和行為，以更好地符合您的品牌",
 				"enablePersonalNetworks": "啟用個人網路",
-				"enablePersonalNetworksDescription": "允許使用者在組織之外建立網路。關閉後，現有的個人網路仍可繼續使用。"
+				"enablePersonalNetworksDescription": "允許使用者在組織之外建立網路。關閉後，現有的個人網路仍可繼續使用。",
+				"requireTwoFactor": "要求雙因素驗證",
+				"requireTwoFactorDescription": "未啟用 2FA 的使用者（包括管理員）必須先完成設定才能使用 ZTNET。僅透過 OAuth 登入的使用者不受影響。"
 			},
 			"publicPages": {
 				"sectionTitle": "公開頁面",
@@ -723,6 +744,14 @@
 						"userAccountLabel": "帳戶狀態",
 						"userExpireLabel": "帳戶到期"
 					},
+					"twoFactor": {
+						"title": "雙因素驗證",
+						"enabled": "已啟用",
+						"notEnabled": "未啟用",
+						"resetButton": "重設 2FA",
+						"resetConfirm": "重設後，該使用者只需密碼即可登入。請先確認請求者的身分。",
+						"resetSuccess": "雙因素驗證已重設"
+					},
 					"networks": {
 						"title": "網路",
 						"description": "將此使用者的個人網路轉移給其他使用者。成員、名稱、備註和路由保持不變。新擁有者可以查看備註。",
@@ -800,6 +829,11 @@
 					"accountStatus": {
 						"active": "活躍",
 						"disabled": "已停用"
+					},
+					"twoFactorStatus": {
+						"enabled": "已啟用",
+						"notEnabled": "未啟用",
+						"oauthOnly": "僅 OAuth"
 					},
 					"headers": {
 						"created": "建立時間",

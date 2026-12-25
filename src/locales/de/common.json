@@ -78,6 +78,7 @@
 			"lastseen": "Zuletzt gesehen",
 			"group": "Gruppe",
 			"account": "Konto",
+			"twoFactor": "2FA",
 			"ipAssignments": {
 				"header": "Zugewiesene IP / Verzögerung",
 				"notAssigned": "Nicht zugewiesen"
@@ -214,6 +215,10 @@
 			"updatingTitle": "Passwort aktualisieren",
 			"updatingDescription": "Bitte warten Sie, während wir Ihr Passwort aktualisieren und Ihre Sitzung erneuern.",
 			"note": "Sie können erst dann auf Bereiche dieser Anwendung zugreifen, sobald Sie Ihr Passwort geändert haben."
+		},
+		"twoFactorRequired": {
+			"title": "Zwei-Faktor-Authentifizierung einrichten",
+			"description": "Ihr Administrator verlangt die Zwei-Faktor-Authentifizierung. Richten Sie sie ein, um fortzufahren."
 		}
 	},
 	"networks": {
@@ -543,13 +548,29 @@
 			"pageOnly": "Seite {page}"
 		}
 	},
+	"notes": {
+		"label": "Notizen:",
+		"networkTitle": "Notizen zum Netzwerk",
+		"networkPlaceholder": "Notizen zu diesem Netzwerk hinzufügen (Zweck, Routen, abhängige Standorte ...)",
+		"networkNoAccess": "Sie haben keinen Zugriff auf die Netzwerknotizen.",
+		"organizationTitle": "Notizen zur Organisation",
+		"organizationPlaceholder": "Notizen zu dieser Organisation hinzufügen (Supportkontakt, Wartungsfenster, Vereinbarungen ...)",
+		"organizationNoAccess": "Sie haben keinen Zugriff auf die Notizen der Organisation.",
+		"userTitle": "Notizen zum Benutzer",
+		"userPlaceholder": "Notizen zu diesem Benutzer hinzufügen (Aufgaben, Grund für den Zugriff ...). Nur Administratoren können sie sehen.",
+		"userOwnAccount": "Sie können die Notizen zu Ihrem eigenen Konto nicht sehen.",
+		"transferWarning": "Dieses Netzwerk hat Notizen. Mitglieder der Organisation mit der Rolle USER oder höher können sie dann lesen.",
+		"transferClear": "Netzwerknotizen beim Verschieben löschen"
+	},
 	"admin": {
 		"settings": {
 			"application": {
 				"title": "Applikation",
 				"description": "Passen Sie das Erscheinungsbild und Verhalten der Anwendung an, um sie besser an Ihre Bedürfnisse anzupassen",
 				"enablePersonalNetworks": "Persönliche Netzwerke aktivieren",
-				"enablePersonalNetworksDescription": "Benutzern erlauben, Netzwerke außerhalb einer Organisation zu erstellen. Bestehende persönliche Netzwerke funktionieren weiter, wenn dies deaktiviert ist."
+				"enablePersonalNetworksDescription": "Benutzern erlauben, Netzwerke außerhalb einer Organisation zu erstellen. Bestehende persönliche Netzwerke funktionieren weiter, wenn dies deaktiviert ist.",
+				"requireTwoFactor": "Zwei-Faktor-Authentifizierung verlangen",
+				"requireTwoFactorDescription": "Benutzer ohne 2FA, auch Administratoren, müssen sie einrichten, bevor sie ZTNET nutzen können. Benutzer, die sich nur über OAuth anmelden, sind nicht betroffen."
 			},
 			"publicPages": {
 				"sectionTitle": "Öffentliche Seiten",
@@ -723,6 +744,14 @@
 						"userAccountLabel": "Status",
 						"userExpireLabel": "Ablauf"
 					},
+					"twoFactor": {
+						"title": "Zwei-Faktor-Authentifizierung",
+						"enabled": "Aktiviert",
+						"notEnabled": "Nicht aktiviert",
+						"resetButton": "2FA zurücksetzen",
+						"resetConfirm": "Der Benutzer kann sich danach nur mit seinem Passwort anmelden. Prüfen Sie zuerst, wer die Anfrage stellt.",
+						"resetSuccess": "Die Zwei-Faktor-Authentifizierung wurde zurückgesetzt"
+					},
 					"networks": {
 						"title": "Netzwerke",
 						"description": "Überträgt persönliche Netzwerke dieses Benutzers an einen anderen Benutzer. Mitglieder, Namen, Notizen und Routen bleiben unverändert. Der neue Besitzer kann die Notizen lesen.",
@@ -800,6 +829,11 @@
 					"accountStatus": {
 						"active": "Activ",
 						"disabled": "Inaktiv"
+					},
+					"twoFactorStatus": {
+						"enabled": "Aktiviert",
+						"notEnabled": "Nicht aktiviert",
+						"oauthOnly": "Nur OAuth"
 					},
 					"headers": {
 						"created": "Erstellt",

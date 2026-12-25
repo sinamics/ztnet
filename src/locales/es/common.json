@@ -78,6 +78,7 @@
 			"lastseen": "Visto",
 			"group": "Grupo",
 			"account": "Cuenta",
+			"twoFactor": "2FA",
 			"ipAssignments": {
 				"header": "IP Administrada / Latencia",
 				"notAssigned": "No Asignado"
@@ -214,6 +215,10 @@
 			"updatingTitle": "Actualizando Contraseña",
 			"updatingDescription": "Por favor espera mientras actualizamos tu contraseña y refrescamos tu sesión.",
 			"note": "No puedes acceder a otras partes de la aplicación hasta que cambies tu contraseña."
+		},
+		"twoFactorRequired": {
+			"title": "Configurar la autenticación de dos factores",
+			"description": "Su administrador exige la autenticación de dos factores. Configúrela para continuar."
 		}
 	},
 	"networks": {
@@ -543,13 +548,29 @@
 			"pageOnly": "Página {page}"
 		}
 	},
+	"notes": {
+		"label": "Notas:",
+		"networkTitle": "Notas de la red",
+		"networkPlaceholder": "Añada notas sobre esta red (finalidad, rutas, sedes que dependen de ella...)",
+		"networkNoAccess": "No tiene acceso a las notas de la red.",
+		"organizationTitle": "Notas de la organización",
+		"organizationPlaceholder": "Añada notas sobre esta organización (contacto de soporte, ventana de mantenimiento, acuerdos...)",
+		"organizationNoAccess": "No tiene acceso a las notas de la organización.",
+		"userTitle": "Notas del usuario",
+		"userPlaceholder": "Añada notas sobre este usuario (responsabilidades, motivo del acceso...). Solo los administradores pueden verlas.",
+		"userOwnAccount": "No puede ver las notas sobre su propia cuenta.",
+		"transferWarning": "Esta red tiene notas. Los miembros de la organización con el rol USER o superior podrán leerlas.",
+		"transferClear": "Borrar las notas de la red al moverla"
+	},
 	"admin": {
 		"settings": {
 			"application": {
 				"title": "Aplicación",
 				"description": "Personaliza la apariencia y el comportamiento de la aplicación para alinearla mejor con tu marca",
 				"enablePersonalNetworks": "Habilitar redes personales",
-				"enablePersonalNetworksDescription": "Permitir a los usuarios crear redes fuera de una organización. Las redes personales existentes siguen funcionando cuando esto está desactivado."
+				"enablePersonalNetworksDescription": "Permitir a los usuarios crear redes fuera de una organización. Las redes personales existentes siguen funcionando cuando esto está desactivado.",
+				"requireTwoFactor": "Exigir autenticación de dos factores",
+				"requireTwoFactorDescription": "Los usuarios sin 2FA, incluidos los administradores, deben configurarla antes de poder usar ZTNET. No afecta a los usuarios que solo inician sesión con OAuth."
 			},
 			"publicPages": {
 				"sectionTitle": "Páginas Públicas",
@@ -723,6 +744,14 @@
 						"userAccountLabel": "Estado de la Cuenta",
 						"userExpireLabel": "Expiración de la Cuenta"
 					},
+					"twoFactor": {
+						"title": "Autenticación de dos factores",
+						"enabled": "Habilitada",
+						"notEnabled": "No habilitada",
+						"resetButton": "Restablecer 2FA",
+						"resetConfirm": "Después, el usuario podrá iniciar sesión solo con su contraseña. Confirme primero quién lo solicita.",
+						"resetSuccess": "Se ha restablecido la autenticación de dos factores"
+					},
 					"networks": {
 						"title": "Redes",
 						"description": "Transfiere las redes personales de este usuario a otro usuario. Los miembros, nombres, notas y rutas no cambian. El nuevo propietario puede leer las notas.",
@@ -800,6 +829,11 @@
 					"accountStatus": {
 						"active": "Activo",
 						"disabled": "Deshabilitado"
+					},
+					"twoFactorStatus": {
+						"enabled": "Habilitada",
+						"notEnabled": "No habilitada",
+						"oauthOnly": "Solo OAuth"
 					},
 					"headers": {
 						"created": "Creado",

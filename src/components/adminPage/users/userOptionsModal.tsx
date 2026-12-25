@@ -7,6 +7,7 @@ import UserGroup from "./userGroup";
 import { useModalStore } from "~/utils/store";
 import { useTranslations } from "next-intl";
 import UserIsActive from "./userIsActive";
+import UserTwoFactor from "./userTwoFactor";
 import UserNetworks from "./userNetworks";
 import UserNetworksOnDelete, {
 	type NetworksOnDelete,
@@ -104,6 +105,9 @@ const UserOptionsModal = ({ userId }: Iprops) => {
 					</div>
 					<div className="col-span-4">
 						<UserIsActive user={user} />
+					</div>
+					<div className="col-span-4">
+						<UserTwoFactor user={user} />
 					</div>
 					{ownsNetworks ? (
 						<div className="col-span-4">

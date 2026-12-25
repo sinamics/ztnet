@@ -7,6 +7,7 @@ import { settingsRouter } from "./routers/settingsRouter";
 import { organizationRouter } from "./routers/organizationRouter";
 import { publicRouter } from "./routers/publicRouter";
 import { mfaAuthRouter } from "./routers/mfaAuthRouter";
+import { notesRouter } from "./routers/notesRouter";
 
 /**
  * This is the primary router for your server.
@@ -22,6 +23,7 @@ export const appRouter = createTRPCRouter({
 	settings: settingsRouter,
 	org: organizationRouter,
 	public: publicRouter,
+	notes: notesRouter,
 });
 
 // export type definition of API

@@ -1,5 +1,5 @@
 import { useRouter } from "next/router";
-import { useState, type ReactElement } from "react";
+import { useRef, useState, type ReactElement } from "react";
 import { LayoutOrganizationAuthenticated } from "~/components/layouts/layout";
 import { NetworkRoutes } from "~/components/networkByIdPage/networkRoutes/networkRoutes";
 import { NetworkMembersTable } from "~/components/networkByIdPage/table/members/NetworkMembersTable";
@@ -22,7 +22,9 @@ import NetworkHelpText from "~/components/networkByIdPage/networkHelp";
 import { InviteMemberByMail } from "~/components/networkByIdPage/inviteMemberbyMail";
 import { useTranslations } from "next-intl";
 import NetworkName from "~/components/networkByIdPage/networkName";
+import NetworkNameBar from "~/components/networkByIdPage/networkNameBar";
 import NetworkDescription from "~/components/networkByIdPage/networkDescription";
+import { NetworkNotesButton } from "~/components/notes/networkNotes";
 import { getServerSideProps } from "~/server/getServerSideProps";
 import useOrganizationWebsocket from "~/hooks/useOrganizationWebsocket";
 import NetworkLoadingSkeleton from "~/components/shared/networkLoadingSkeleton";
@@ -39,6 +41,7 @@ interface IProps {
 
 const OrganizationNetworkById = ({ orgIds }: IProps) => {
 	const t = useTranslations();
+	const networkNameRef = useRef<HTMLDivElement>(null);
 	const [state, setState] = useState({
 		viewZombieTable: false,
 		viewPermanentlyDeletedTable: false,
@@ -125,12 +128,20 @@ const OrganizationNetworkById = ({ orgIds }: IProps) => {
 	}
 
 	return (
-		<div className="animate-fadeIn">
+		<div className="isolate animate-fadeIn">
 			<HeadSection title={pageTitle} />
+			<NetworkNameBar
+				name={network?.name}
+				nwid={network?.nwid}
+				headingRef={networkNameRef}
+			/>
 			<div className="mx-auto text-sm sm:py-10 md:text-base">
 				<div className="grid grid-cols-1 xl:grid-cols-[1fr,auto,1fr] gap-10">
 					{/* Left section with network ID, name, and description */}
 					<div className="space-y-1">
+						<div ref={networkNameRef}>
+							<NetworkName organizationId={organizationId} />
+						</div>
 						{/* Network ID */}
 						<div className="flex flex-col sm:flex-row justify-between">
 							<span className="font-semibold">{t("networkById.networkId")}</span>
@@ -154,8 +165,10 @@ const OrganizationNetworkById = ({ orgIds }: IProps) => {
 								</CopyToClipboard>
 							</span>
 						</div>
-						{/* Network Name */}
-						<NetworkName organizationId={organizationId} />
+						<div className="flex flex-col justify-between py-1 sm:flex-row">
+							<span className="font-medium">{t("notes.label")}</span>
+							<NetworkNotesButton nwid={network?.nwid} name={network?.name} />
+						</div>
 						{/* Network Description */}
 						<NetworkDescription organizationId={organizationId} />
 					</div>

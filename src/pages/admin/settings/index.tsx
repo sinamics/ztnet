@@ -23,8 +23,12 @@ const Settings = () => {
 		refetch: refetchOptions,
 	} = api.admin.getAllOptions.useQuery();
 	const { refetch: refetcUserhOptions } = api.settings.getAllOptions.useQuery();
+	const { refetch: refetchMe } = api.auth.me.useQuery();
 	const { mutate: setGlobalOptions } = api.admin.updateGlobalOptions.useMutation({
-		onSuccess: handleApiSuccess({ actions: [refetchOptions, refetcUserhOptions] }),
+		onSuccess: handleApiSuccess({
+			// refetchMe: the admin may have to set up two factor authentication as well
+			actions: [refetchMe, refetchOptions, refetcUserhOptions],
+		}),
 		onError: handleApiError,
 	});
 
@@ -84,6 +88,25 @@ const Settings = () => {
 								className="checkbox-primary checkbox checkbox-sm"
 								onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
 									setGlobalOptions({ enablePersonalNetworks: e.target.checked });
+								}}
+							/>
+						</div>
+						<div className="flex items-center justify-between">
+							<label htmlFor="requireTwoFactor">
+								<p className="font-medium">
+									{t("settings.application.requireTwoFactor")}
+								</p>
+								<p className="text-sm text-gray-500">
+									{t("settings.application.requireTwoFactorDescription")}
+								</p>
+							</label>
+							<input
+								id="requireTwoFactor"
+								type="checkbox"
+								checked={options?.requireTwoFactor}
+								className="checkbox-primary checkbox checkbox-sm"
+								onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+									setGlobalOptions({ requireTwoFactor: e.target.checked });
 								}}
 							/>
 						</div>

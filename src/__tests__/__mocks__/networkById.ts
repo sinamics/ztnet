@@ -46,6 +46,11 @@ jest.mock("../../utils/api", () => ({
 				}),
 			},
 		},
+		notes: {
+			getNetworkNotes: {
+				useQuery: () => ({ data: { notes: "", canView: true, canEdit: true } }),
+			},
+		},
 		networkMember: {
 			getNotedMemberIds: {
 				useQuery: () => ({ data: { memberIds: [], canView: true } }),

@@ -156,6 +156,30 @@ export const adminRouter = createTRPCRouter({
 				omit: USER_SECRET_FIELDS,
 			});
 		}),
+	// For users who lost their authenticator. They can sign in with only their
+	// password afterwards, and set it up again if the instance requires it.
+	resetUserTwoFactor: adminRoleProtectedRoute
+		.input(
+			z.object({
+				id: z.string(),
+			}),
+		)
+		.mutation(async ({ ctx, input }) => {
+			if (ctx.session.user.id === input.id) {
+				throwError("You can't reset your own two factor authentication");
+			}
+
+			await ctx.prisma.user.update({
+				where: { id: input.id },
+				data: {
+					twoFactorEnabled: false,
+					twoFactorSecret: null,
+					twoFactorRecoveryCodes: [],
+				},
+				select: { id: true },
+			});
+			return { success: true };
+		}),
 	/**
 	 * Deletes a user. When the user owns networks, the caller has to say what
 	 * happens to them: `transferNetworksTo` gives them to another user,
@@ -385,6 +409,7 @@ export const adminRouter = createTRPCRouter({
 					userGroupId: true,
 					isActive: true,
 					expiresAt: true,
+					twoFactorEnabled: true,
 				},
 
 				where: {
@@ -419,11 +444,20 @@ export const adminRouter = createTRPCRouter({
 					userGroup: true,
 					userGroupId: true,
 					isActive: true,
+					twoFactorEnabled: true,
 				},
 
 				where: input.isAdmin ? { role: "ADMIN" } : undefined,
 			});
-			return users;
+			// Users without a password sign in through OAuth only and cannot have a
+			// second factor here. Asked separately, so the hash is never selected.
+			const oauthOnlyUsers = await ctx.prisma.user.findMany({
+				where: { hash: null },
+				select: { id: true },
+			});
+			const oauthOnlyIds = new Set(oauthOnlyUsers.map((user) => user.id));
+
+			return users.map((user) => ({ ...user, oauthOnly: oauthOnlyIds.has(user.id) }));
 		}),
 	generateInviteLink: adminRoleProtectedRoute
 		.input(
@@ -671,6 +705,7 @@ export const adminRouter = createTRPCRouter({
 				enableRegistration: z.boolean().optional(),
 				firstUserRegistration: z.boolean().optional(),
 				enablePersonalNetworks: z.boolean().optional(),
+				requireTwoFactor: z.boolean().optional(),
 				userRegistrationNotification: z.boolean().optional(),
 				welcomeMessageTitle: z.string().max(50).optional(),
 				welcomeMessageBody: z.string().max(350).optional(),
