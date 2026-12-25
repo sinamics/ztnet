@@ -65,6 +65,7 @@ The controller is one setting for the whole instance: every user, organization a
   - Default: `postgres`.
 
 - `POSTGRES_PASSWORD`
+  - Description: The plain password, same value as in the `postgres` service. Do not URL-encode it, special characters such as `@`, `/` and `#` are handled for you. In `docker-compose.yml`, write a literal `$` as `$$`.
   - Default: `postgres`.
 
 - `POSTGRES_DB`
