@@ -4,7 +4,7 @@ import * as ztController from "~/utils/ztApi";
 import { TRPCError } from "@trpc/server";
 import { type MemberEntity } from "~/types/local/member";
 import { checkUserOrganizationRole } from "~/utils/role";
-import { checkNetworkAccess } from "~/utils/networkAccess";
+import { checkNetworkAccess, hasNetworkRole } from "~/utils/networkAccess";
 import {
 	preferredMemberName,
 	serializeMemberRow,
@@ -18,7 +18,7 @@ import {
 } from "~/types/webhooks";
 import { sendWebhook } from "~/utils/webhook";
 import { throwError } from "~/server/helpers/errorHandler";
-import { MEMBER_NOTES_MAX_LENGTH } from "~/utils/memberNotes";
+import { NOTES_MAX_LENGTH } from "~/utils/notes";
 import { isValidIP } from "../utils/ipUtils";
 import {
 	assertOrgMemberCanBeHidden,
@@ -30,19 +30,6 @@ import {
 const isValidZeroTierNetworkId = (id: string) => {
 	const hexRegex = /^[0-9a-fA-F]{10}$/;
 	return hexRegex.test(id);
-};
-
-const hasNetworkRole = async (
-	ctx: Parameters<typeof checkNetworkAccess>[0],
-	nwid: string,
-	role: Role,
-) => {
-	try {
-		await checkNetworkAccess(ctx, nwid, role);
-		return true;
-	} catch {
-		return false;
-	}
 };
 
 // Minimum roles for member notes: READ_ONLY users cannot see them, USER and up
@@ -1227,7 +1214,7 @@ export const networkMemberRouter = createTRPCRouter({
 			z.object({
 				nwid: z.string(),
 				memberId: z.string(),
-				notes: z.string().max(MEMBER_NOTES_MAX_LENGTH),
+				notes: z.string().max(NOTES_MAX_LENGTH),
 			}),
 		)
 		.mutation(async ({ ctx, input }) => {

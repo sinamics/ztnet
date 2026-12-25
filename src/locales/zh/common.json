@@ -548,6 +548,20 @@
 			"pageOnly": "第 {page} 页"
 		}
 	},
+	"notes": {
+		"label": "备注:",
+		"networkTitle": "网络备注",
+		"networkPlaceholder": "添加关于此网络的备注(用途、路由、依赖它的站点等)",
+		"networkNoAccess": "您无权访问网络备注。",
+		"organizationTitle": "组织备注",
+		"organizationPlaceholder": "添加关于此组织的备注(支持联系人、维护时段、协议等)",
+		"organizationNoAccess": "您无权访问组织备注。",
+		"userTitle": "用户备注",
+		"userPlaceholder": "添加关于此用户的备注(职责、授权原因等)。仅管理员可见。",
+		"userOwnAccount": "您无法查看关于您自己账户的备注。",
+		"transferWarning": "此网络有备注。组织中具有 USER 或更高角色的成员将能够阅读这些备注。",
+		"transferClear": "移动时清除网络备注"
+	},
 	"admin": {
 		"settings": {
 			"application": {

@@ -64,6 +64,7 @@ const buildPrisma = (overrides: Partial<State> = {}) => {
 				),
 		},
 		activityLog: { create: jest.fn().mockResolvedValue({}) },
+		networkNote: { deleteMany: jest.fn().mockResolvedValue({ count: 1 }) },
 		userOptions: { findFirst: jest.fn().mockResolvedValue(null) },
 		organizationSettings: {
 			upsert: jest.fn().mockResolvedValue({ renameNodeGlobally: true }),
@@ -239,6 +240,19 @@ describe("transferNetworkOwnership quotas", () => {
 			where: { nwid: NWID, authorId: "user-1" },
 			data: { organizationId: ORG, authorId: null },
 		});
+	});
+
+	it("keeps the network notes unless the owner asks to clear them", async () => {
+		const prisma = buildPrisma();
+		await transfer(prisma);
+		expect(prisma.networkNote.deleteMany).not.toHaveBeenCalled();
+
+		await callerFor(prisma).org.transferNetworkOwnership({
+			organizationId: ORG,
+			nwid: NWID,
+			clearNotes: true,
+		});
+		expect(prisma.networkNote.deleteMany).toHaveBeenCalledWith({ where: { nwid: NWID } });
 	});
 
 	it("refuses when the organization network quota is used up", async () => {

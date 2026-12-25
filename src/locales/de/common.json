@@ -548,6 +548,20 @@
 			"pageOnly": "Seite {page}"
 		}
 	},
+	"notes": {
+		"label": "Notizen:",
+		"networkTitle": "Notizen zum Netzwerk",
+		"networkPlaceholder": "Notizen zu diesem Netzwerk hinzufügen (Zweck, Routen, abhängige Standorte ...)",
+		"networkNoAccess": "Sie haben keinen Zugriff auf die Netzwerknotizen.",
+		"organizationTitle": "Notizen zur Organisation",
+		"organizationPlaceholder": "Notizen zu dieser Organisation hinzufügen (Supportkontakt, Wartungsfenster, Vereinbarungen ...)",
+		"organizationNoAccess": "Sie haben keinen Zugriff auf die Notizen der Organisation.",
+		"userTitle": "Notizen zum Benutzer",
+		"userPlaceholder": "Notizen zu diesem Benutzer hinzufügen (Aufgaben, Grund für den Zugriff ...). Nur Administratoren können sie sehen.",
+		"userOwnAccount": "Sie können die Notizen zu Ihrem eigenen Konto nicht sehen.",
+		"transferWarning": "Dieses Netzwerk hat Notizen. Mitglieder der Organisation mit der Rolle USER oder höher können sie dann lesen.",
+		"transferClear": "Netzwerknotizen beim Verschieben löschen"
+	},
 	"admin": {
 		"settings": {
 			"application": {

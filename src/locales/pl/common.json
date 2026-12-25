@@ -548,6 +548,20 @@
 			"pageOnly": "Strona {page}"
 		}
 	},
+	"notes": {
+		"label": "Notatki:",
+		"networkTitle": "Notatki sieci",
+		"networkPlaceholder": "Dodaj notatki o tej sieci (przeznaczenie, trasy, zależne lokalizacje...)",
+		"networkNoAccess": "Nie masz dostępu do notatek sieci.",
+		"organizationTitle": "Notatki organizacji",
+		"organizationPlaceholder": "Dodaj notatki o tej organizacji (kontakt do wsparcia, okno serwisowe, umowy...)",
+		"organizationNoAccess": "Nie masz dostępu do notatek organizacji.",
+		"userTitle": "Notatki użytkownika",
+		"userPlaceholder": "Dodaj notatki o tym użytkowniku (obowiązki, powód przyznania dostępu...). Widzą je tylko administratorzy.",
+		"userOwnAccount": "Nie możesz zobaczyć notatek o własnym koncie.",
+		"transferWarning": "Ta sieć ma notatki. Członkowie organizacji z rolą USER lub wyższą będą mogli je czytać.",
+		"transferClear": "Wyczyść notatki sieci podczas przenoszenia"
+	},
 	"admin": {
 		"settings": {
 			"application": {

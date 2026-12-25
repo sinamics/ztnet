@@ -548,6 +548,20 @@
 			"pageOnly": "Página {page}"
 		}
 	},
+	"notes": {
+		"label": "Notas:",
+		"networkTitle": "Notas de la red",
+		"networkPlaceholder": "Añada notas sobre esta red (finalidad, rutas, sedes que dependen de ella...)",
+		"networkNoAccess": "No tiene acceso a las notas de la red.",
+		"organizationTitle": "Notas de la organización",
+		"organizationPlaceholder": "Añada notas sobre esta organización (contacto de soporte, ventana de mantenimiento, acuerdos...)",
+		"organizationNoAccess": "No tiene acceso a las notas de la organización.",
+		"userTitle": "Notas del usuario",
+		"userPlaceholder": "Añada notas sobre este usuario (responsabilidades, motivo del acceso...). Solo los administradores pueden verlas.",
+		"userOwnAccount": "No puede ver las notas sobre su propia cuenta.",
+		"transferWarning": "Esta red tiene notas. Los miembros de la organización con el rol USER o superior podrán leerlas.",
+		"transferClear": "Borrar las notas de la red al moverla"
+	},
 	"admin": {
 		"settings": {
 			"application": {
