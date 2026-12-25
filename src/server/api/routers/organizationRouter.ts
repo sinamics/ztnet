@@ -235,14 +235,26 @@ export const organizationRouter = createTRPCRouter({
 				minimumRequiredRole: Role.ADMIN,
 			});
 
+			// The settings page changes the name and the description separately
+			const changes = [
+				...(input.orgName !== undefined
+					? [`Updated organization Name: ${input.orgName}`]
+					: []),
+				...(input.orgDescription !== undefined
+					? ["Updated the organization's description"]
+					: []),
+			];
+
 			// Log the action
-			await ctx.prisma.activityLog.create({
-				data: {
-					action: `Updated organization Name: ${input.orgName}`,
-					performedById: ctx.session.user.id,
-					organizationId: input.organizationId || null,
-				},
-			});
+			if (changes.length > 0) {
+				await ctx.prisma.activityLog.create({
+					data: {
+						action: changes.join("; "),
+						performedById: ctx.session.user.id,
+						organizationId: input.organizationId || null,
+					},
+				});
+			}
 			// update the organization
 			return await ctx.prisma.organization.update({
 				where: {
