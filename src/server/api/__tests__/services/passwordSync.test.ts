@@ -182,5 +182,8 @@ describe("auth router password mutations sync Account.password", () => {
 
 		expect(upsertCredentialAccount).toHaveBeenCalledTimes(1);
 		expect(mockedUpsert.mock.calls[0][0]).toBe("user_new");
+		// The REST API registers users inside a transaction, where only the
+		// caller's client can see the new user.
+		expect(mockedUpsert.mock.calls[0][2]).toBe(prisma);
 	});
 });
