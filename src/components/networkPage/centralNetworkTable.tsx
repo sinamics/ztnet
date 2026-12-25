@@ -155,6 +155,12 @@ export const CentralNetworkTable = ({ tableData = [] }) => {
 		void router.push(`/central/${nwid}`);
 	};
 
+	const handleSearchChange = (value: string | number) => {
+		setGlobalFilter(String(value));
+		// Enter opens the first visible row, so matches have to start on the first page
+		table.setPageIndex(0);
+	};
+
 	const handleSearchKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
 		if (event.key === "Enter") {
 			// Get the first row from filtered results
@@ -172,7 +178,7 @@ export const CentralNetworkTable = ({ tableData = [] }) => {
 				<DebouncedInput
 					ref={searchInputRef}
 					value={globalFilter ?? ""}
-					onChange={(value) => setGlobalFilter(String(value))}
+					onChange={handleSearchChange}
 					onKeyDown={handleSearchKeyDown}
 					className="font-lg border-block border p-2 shadow"
 					placeholder={t("commonTable.search.networkSearchPlaceholder")}
