@@ -568,9 +568,7 @@
 				"title": "Applicazione",
 				"description": "Personalizzazione di aspetto e comportamento dell'applicazione per adattarli al proprio marchio",
 				"enablePersonalNetworks": "Abilita reti personali",
-				"enablePersonalNetworksDescription": "Consenti agli utenti di creare reti al di fuori di un'organizzazione. Le reti personali esistenti continuano a funzionare quando questa opzione è disattivata.",
-				"requireTwoFactor": "Richiedi l'autenticazione a due fattori",
-				"requireTwoFactorDescription": "Gli utenti senza 2FA, amministratori inclusi, devono configurarla prima di poter usare ZTNET. Gli utenti che accedono solo con OAuth non sono interessati."
+				"enablePersonalNetworksDescription": "Consenti agli utenti di creare reti al di fuori di un'organizzazione. Le reti personali esistenti continuano a funzionare quando questa opzione è disattivata."
 			},
 			"publicPages": {
 				"sectionTitle": "Pagine pubbliche",
@@ -696,6 +694,8 @@
 				"header": "Autenticazione",
 				"enableUserRegistration": "Attivare la registrazione degli utenti?",
 				"enableUserRegistrationDescription": "Consente agli utenti di usare il pulsante Registrati nella pagina iniziale.",
+				"requireTwoFactor": "Richiedi l'autenticazione a due fattori",
+				"requireTwoFactorDescription": "Gli utenti senza 2FA, amministratori inclusi, devono configurarla prima di poter usare ZTNET. Gli utenti che accedono solo con OAuth non sono interessati.",
 				"oauthExclusiveLoginEnabled": "L'accesso esclusivo tramite OAuth è attivo.",
 				"oauthExclusiveLoginDescription": "Gli utenti possono autenticarsi solo tramite OAuth. Il modulo di registrazione è nascosto indipendentemente dall'impostazione di registrazione qui sotto.",
 				"oauthAllowNewUsers": "I nuovi utenti possono registrarsi tramite OAuth.",

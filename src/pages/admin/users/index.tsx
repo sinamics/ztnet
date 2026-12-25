@@ -25,8 +25,12 @@ const Users = () => {
 	const { data: adminSettings, isPending: loadingAdminSettings } =
 		api.settings.getAdminOptions.useQuery();
 
-	const { mutate: setRegistration } = api.admin.updateGlobalOptions.useMutation({
-		onSuccess: handleApiSuccess({ actions: [refetchOptions] }),
+	const { refetch: refetchMe } = api.auth.me.useQuery();
+	const { mutate: setGlobalOptions } = api.admin.updateGlobalOptions.useMutation({
+		onSuccess: handleApiSuccess({
+			// refetchMe: the admin may have to set up two factor authentication as well
+			actions: [refetchMe, refetchOptions],
+		}),
 		onError: handleApiError,
 	});
 
@@ -87,11 +91,28 @@ const Users = () => {
 							checked={options?.enableRegistration}
 							className="checkbox-primary checkbox checkbox-sm"
 							onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-								setRegistration({ enableRegistration: e.target.checked });
+								setGlobalOptions({ enableRegistration: e.target.checked });
 							}}
 						/>
 					</div>
 					<UserInvitation />
+					<div className="flex items-center justify-between gap-4 pt-5">
+						<label htmlFor="requireTwoFactor">
+							<p className="font-medium">{t("users.authentication.requireTwoFactor")}</p>
+							<p className="text-sm text-gray-500">
+								{t("users.authentication.requireTwoFactorDescription")}
+							</p>
+						</label>
+						<input
+							id="requireTwoFactor"
+							type="checkbox"
+							checked={options?.requireTwoFactor}
+							className="checkbox-primary checkbox checkbox-sm"
+							onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+								setGlobalOptions({ requireTwoFactor: e.target.checked });
+							}}
+						/>
+					</div>
 				</div>
 			</MenuSectionDividerWrapper>
 

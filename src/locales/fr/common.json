@@ -568,9 +568,7 @@
 				"title": "Application",
 				"description": "Personnalisez l'apparence et le comportement de l'application pour mieux correspondre à votre marque",
 				"enablePersonalNetworks": "Activer les réseaux personnels",
-				"enablePersonalNetworksDescription": "Autoriser les utilisateurs à créer des réseaux en dehors d'une organisation. Les réseaux personnels existants continuent de fonctionner lorsque cette option est désactivée.",
-				"requireTwoFactor": "Exiger l'authentification à deux facteurs",
-				"requireTwoFactorDescription": "Les utilisateurs sans 2FA, y compris les administrateurs, doivent la configurer avant de pouvoir utiliser ZTNET. Les utilisateurs qui se connectent uniquement avec OAuth ne sont pas concernés."
+				"enablePersonalNetworksDescription": "Autoriser les utilisateurs à créer des réseaux en dehors d'une organisation. Les réseaux personnels existants continuent de fonctionner lorsque cette option est désactivée."
 			},
 			"publicPages": {
 				"sectionTitle": "Pages publiques",
@@ -696,6 +694,8 @@
 				"header": "Authentification",
 				"enableUserRegistration": "Activer l'enregistrement des utilisateurs ?",
 				"enableUserRegistrationDescription": "Cela permettra aux utilisateurs de cliquer sur le bouton S'inscrire sur la page d'accueil.",
+				"requireTwoFactor": "Exiger l'authentification à deux facteurs",
+				"requireTwoFactorDescription": "Les utilisateurs sans 2FA, y compris les administrateurs, doivent la configurer avant de pouvoir utiliser ZTNET. Les utilisateurs qui se connectent uniquement avec OAuth ne sont pas concernés.",
 				"oauthExclusiveLoginEnabled": "La connexion exclusive OAuth est activée.",
 				"oauthExclusiveLoginDescription": "Les utilisateurs ne peuvent s'authentifier que via OAuth. Le formulaire d'inscription est masqué quel que soit le paramètre d'inscription ci-dessous.",
 				"oauthAllowNewUsers": "Les nouveaux utilisateurs peuvent s'inscrire via OAuth.",

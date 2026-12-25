@@ -10,8 +10,8 @@ sidebar_position: 2
 
 Users can turn on two factor authentication (2FA) under **User Settings**, **Account**. An admin can make it mandatory:
 
-1. Open **Admin**, then **Settings**.
-2. Tick **Require two factor authentication**.
+1. Open **Admin**, then **Users**.
+2. Under **Authentication**, tick **Require two factor authentication**.
 
 Users who have not set up 2FA, admins included, are sent to a setup page and cannot use anything else in ZTNET until they are done. This applies to users who are already signed in as well.
 

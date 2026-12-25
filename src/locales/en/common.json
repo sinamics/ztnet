@@ -568,9 +568,7 @@
 				"title": "Application",
 				"description": "Customize the application's appearance and behavior to better align with your brand",
 				"enablePersonalNetworks": "Enable personal networks",
-				"enablePersonalNetworksDescription": "Allow users to create networks outside an organization. Existing personal networks keep working when this is off.",
-				"requireTwoFactor": "Require two factor authentication",
-				"requireTwoFactorDescription": "Users without 2FA, admins included, must set it up before they can use ZTNET. Users who only sign in with OAuth are not affected."
+				"enablePersonalNetworksDescription": "Allow users to create networks outside an organization. Existing personal networks keep working when this is off."
 			},
 			"publicPages": {
 				"sectionTitle": "Public Pages",
@@ -696,6 +694,8 @@
 				"header": "Authentication",
 				"enableUserRegistration": "Enable user registration?",
 				"enableUserRegistrationDescription": "This will allow users to click the Sign-Up button at the landing page.",
+				"requireTwoFactor": "Require two factor authentication",
+				"requireTwoFactorDescription": "Users without 2FA, admins included, must set it up before they can use ZTNET. Users who only sign in with OAuth are not affected.",
 				"oauthExclusiveLoginEnabled": "OAuth Exclusive Login is enabled.",
 				"oauthExclusiveLoginDescription": "Users can only authenticate via OAuth. The signup form is hidden regardless of the registration setting below.",
 				"oauthAllowNewUsers": "New users can register via OAuth.",
