@@ -35,9 +35,9 @@
     "@uiw/codemirror-theme-okaidia": "4.21.7",
     "@uiw/react-codemirror": "4.21.7",
     "archiver": "7.0.1",
-    "axios": "^1.18.1",
+    "axios": "^1.22.0",
     "bcryptjs": "2.4.3",
-    "better-auth": "^1.7.15",
+    "better-auth": "^1.7.16",
     "classnames": "2.3.2",
     "cookie": "1.1.1",
     "cron": "3.1.5",
@@ -65,7 +65,7 @@
     "superjson": "1.9.1",
     "ua-parser-js": "1.0.38",
     "unique-names-generator": "4.7.1",
-    "unzipper": "0.12.3",
+    "unzipper": "0.12.5",
     "usehooks-ts": "3.1.1",
     "zod": "^4.3.6",
     "zustand": "4.5.7"
@@ -114,7 +114,11 @@
       "minimatch": "^11.0.1"
     },
     "@prisma/config": {
-      "deepmerge-ts": "^8.0.2"
+      "deepmerge-ts": "^8.0.2",
+      "effect": "^3.22.1"
+    },
+    "engine.io-client": {
+      "ws": "^8.23.0"
     }
   }
 }
