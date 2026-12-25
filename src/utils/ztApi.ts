@@ -31,6 +31,7 @@ import {
 	getStoredControllerOptions,
 } from "~/server/api/services/controllerOptionsService";
 import { pinnedHttpsAgent, resolveCentralApiTarget } from "~/utils/centralApiUrl";
+import { Agent as HttpAgent } from "node:http";
 import type { Agent } from "node:https";
 
 export let ZT_FOLDER: string;
@@ -137,6 +138,19 @@ const getApiCredentials = async (
 	return credentials;
 };
 /**
+ * Connections to the local controller. Its HTTP server answers the second and
+ * later requests on a kept alive connection about 40 ms late, and every open
+ * connection occupies one of its few worker threads, so a burst of requests
+ * leaves the rest waiting for seconds. One connection per request avoids both.
+ * The limit is shared by all requests, more at once is slower.
+ */
+const CONTROLLER_MAX_CONNECTIONS = 5;
+const controllerAgent = new HttpAgent({
+	keepAlive: false,
+	maxSockets: CONTROLLER_MAX_CONNECTIONS,
+});
+
+/**
  * Credentials together with the transport rules that go with them, passed to
  * axios as is. They are one object on purpose: a ZeroTier Central request
  * cannot be made with the user's key but without the pinned connection.
@@ -147,6 +161,7 @@ interface ApiRequest {
 		"X-ZT1-Auth"?: string;
 		"Content-Type": string;
 	};
+	httpAgent?: HttpAgent;
 	httpsAgent?: Agent;
 	maxRedirects?: number;
 	proxy?: false;
@@ -199,6 +214,7 @@ const getOptions = async (
 				"X-ZT1-Auth": process.env.ZT_SECRET || stored.secret || ZT_SECRET,
 				"Content-Type": "application/json",
 			},
+			httpAgent: controllerAgent,
 		},
 	};
 };
