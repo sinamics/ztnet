@@ -323,7 +323,7 @@ export const authRouter = createTRPCRouter({
 
 			// Mirror the password into the better-auth credential Account row so the
 			// user can immediately sign in via `authClient.signIn.email`.
-			await upsertCredentialAccount(newUser.id, hash);
+			await upsertCredentialAccount(newUser.id, hash, ctx.prisma);
 
 			// Send admin notification
 			const globalOptions = await ctx.prisma.globalOptions.findFirst({

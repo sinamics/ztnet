@@ -46,4 +46,13 @@ describe("upsertCredentialAccount", () => {
 		(prisma.account.upsert as jest.Mock).mockRejectedValue(new Error("db down"));
 		await expect(upsertCredentialAccount("user_123", "hash")).rejects.toThrow("db down");
 	});
+
+	it("writes through the given client, so it works inside a transaction", async () => {
+		const tx = { account: { upsert: jest.fn().mockResolvedValue({}) } };
+
+		await upsertCredentialAccount("user_123", "hash", tx as never);
+
+		expect(tx.account.upsert).toHaveBeenCalledTimes(1);
+		expect(prisma.account.upsert).not.toHaveBeenCalled();
+	});
 });
