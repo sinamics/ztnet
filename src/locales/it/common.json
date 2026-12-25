@@ -725,7 +725,7 @@
 					},
 					"networks": {
 						"title": "Reti",
-						"description": "Trasferisce le reti personali di questo utente a un altro utente. Membri, nomi, note e route restano invariati.",
+						"description": "Trasferisce le reti personali di questo utente a un altro utente. Membri, nomi, note e route restano invariati. Il nuovo proprietario può leggere le note.",
 						"selectAll": "Seleziona tutto",
 						"members": "{count, plural, one {# membro} other {# membri}}",
 						"newOwner": "Nuovo proprietario",

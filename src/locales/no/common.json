@@ -725,7 +725,7 @@
 					},
 					"networks": {
 						"title": "Nettverk",
-						"description": "Overfør brukerens personlige nettverk til en annen bruker. Medlemmer, navn, notater og ruter forblir uendret.",
+						"description": "Overfør brukerens personlige nettverk til en annen bruker. Medlemmer, navn, notater og ruter forblir uendret. Den nye eieren kan lese notatene.",
 						"selectAll": "Velg alle",
 						"members": "{count, plural, one {# medlem} other {# medlemmer}}",
 						"newOwner": "Ny eier",

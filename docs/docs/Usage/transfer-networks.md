@@ -8,7 +8,7 @@ sidebar_position: 11
 
 # Transfer Network Ownership
 
-An instance admin can move personal networks from one user to another. Members, names, notes and routes stay as they are, and connected devices are not affected.
+An instance admin can move personal networks from one user to another. Members, names, notes and routes stay as they are, and connected devices are not affected. The new owner can read the notes on the network and its members.
 
 ## Transfer networks
 

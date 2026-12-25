@@ -725,7 +725,7 @@
 					},
 					"networks": {
 						"title": "Réseaux",
-						"description": "Transfère les réseaux personnels de cet utilisateur à un autre utilisateur. Les membres, noms, notes et routes restent inchangés.",
+						"description": "Transfère les réseaux personnels de cet utilisateur à un autre utilisateur. Les membres, noms, notes et routes restent inchangés. Le nouveau propriétaire peut lire les notes.",
 						"selectAll": "Tout sélectionner",
 						"members": "{count, plural, one {# membre} other {# membres}}",
 						"newOwner": "Nouveau propriétaire",

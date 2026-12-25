@@ -725,7 +725,7 @@
 					},
 					"networks": {
 						"title": "Netzwerke",
-						"description": "Überträgt persönliche Netzwerke dieses Benutzers an einen anderen Benutzer. Mitglieder, Namen, Notizen und Routen bleiben unverändert.",
+						"description": "Überträgt persönliche Netzwerke dieses Benutzers an einen anderen Benutzer. Mitglieder, Namen, Notizen und Routen bleiben unverändert. Der neue Besitzer kann die Notizen lesen.",
 						"selectAll": "Alle auswählen",
 						"members": "{count, plural, one {# Mitglied} other {# Mitglieder}}",
 						"newOwner": "Neuer Besitzer",

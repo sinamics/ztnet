@@ -725,7 +725,7 @@
 					},
 					"networks": {
 						"title": "Networks",
-						"description": "Transfer this user's personal networks to another user. Members, names, notes and routes stay as they are.",
+						"description": "Transfer this user's personal networks to another user. Members, names, notes and routes stay as they are. The new owner can read the notes.",
 						"selectAll": "Select all",
 						"members": "{count, plural, one {# member} other {# members}}",
 						"newOwner": "New owner",

@@ -725,7 +725,7 @@
 					},
 					"networks": {
 						"title": "Sieci",
-						"description": "Przenosi osobiste sieci tego użytkownika do innego użytkownika. Członkowie, nazwy, notatki i trasy pozostają bez zmian.",
+						"description": "Przenosi osobiste sieci tego użytkownika do innego użytkownika. Członkowie, nazwy, notatki i trasy pozostają bez zmian. Nowy właściciel może czytać notatki.",
 						"selectAll": "Zaznacz wszystko",
 						"members": "{count, plural, one {# członek} few {# członków} many {# członków} other {# członka}}",
 						"newOwner": "Nowy właściciel",
