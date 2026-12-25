@@ -58,9 +58,6 @@ const setup = (networkOrganizationId: string | null) => {
 		networkConfigRole: "USER",
 		renameNodeGlobally: true,
 	} as never);
-	prisma.organizationSettings.upsert.mockResolvedValue({
-		renameNodeGlobally: true,
-	} as never);
 	prisma.userOptions.findFirst.mockResolvedValue({ renameNodeGlobally: true } as never);
 	prisma.network_members.findUnique.mockResolvedValue(null);
 	prisma.network_members.findFirst.mockResolvedValue(member as never);

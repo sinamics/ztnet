@@ -42,6 +42,7 @@ beforeEach(() => {
 	mockIo.on.mockReset();
 	(auth.api.getSession as unknown as jest.Mock).mockResolvedValue({
 		user: { id: "user" },
+		session: { id: "session" },
 	});
 	findUser.mockReset().mockResolvedValue(active);
 });

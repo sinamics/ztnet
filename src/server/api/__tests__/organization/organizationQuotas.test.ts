@@ -67,7 +67,7 @@ const buildPrisma = (overrides: Partial<State> = {}) => {
 		networkNote: { deleteMany: jest.fn().mockResolvedValue({ count: 1 }) },
 		userOptions: { findFirst: jest.fn().mockResolvedValue(null) },
 		organizationSettings: {
-			upsert: jest.fn().mockResolvedValue({ renameNodeGlobally: true }),
+			findUnique: jest.fn().mockResolvedValue({ renameNodeGlobally: true }),
 		},
 		organization: {
 			findUnique: jest.fn().mockImplementation(() =>

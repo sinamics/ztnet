@@ -496,14 +496,13 @@ export const networkMemberRouter = createTRPCRouter({
 						});
 					}
 				} else if (organizationId) {
-					// Check organization settings. if it does not exist, create it with default settings, hence the upsert
-					const organizationOptions = await ctx.prisma.organizationSettings.upsert({
+					// No row means the settings were never saved and the defaults apply.
+					// Do not create it here, simultaneous updates would collide.
+					const organizationOptions = await ctx.prisma.organizationSettings.findUnique({
 						where: { organizationId },
-						update: {},
-						create: { organizationId },
 					});
 
-					if (organizationOptions.renameNodeGlobally) {
+					if (organizationOptions?.renameNodeGlobally) {
 						// Organization networks: Find all OTHER networks where this member exists
 						const networksWithMember = await ctx.prisma.network_members.findMany({
 							where: {

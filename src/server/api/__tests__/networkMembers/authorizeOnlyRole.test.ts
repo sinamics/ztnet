@@ -51,9 +51,8 @@ const mockDatabase = (
 	prisma.network_members.findUnique = jest.fn().mockResolvedValue(member);
 	prisma.network_members.update = jest.fn().mockResolvedValue({});
 	prisma.network_members.create = jest.fn().mockResolvedValue({});
-	prisma.organizationSettings.upsert = jest
-		.fn()
-		.mockResolvedValue({ renameNodeGlobally: false });
+	// the organization never saved its settings
+	prisma.organizationSettings.findUnique = jest.fn().mockResolvedValue(null);
 	prisma.userOptions.findFirst = jest.fn().mockResolvedValue(null);
 	prisma.activityLog.create = jest.fn().mockResolvedValue({});
 };

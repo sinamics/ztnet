@@ -54,6 +54,7 @@ const SocketHandler = async (req: NextApiRequest, res: NextApiResponseWithSocket
 					return next(new Error("unauthorized"));
 				}
 				socket.data.userId = s.user.id;
+				socket.data.sessionId = s.session.id;
 				next();
 			} catch {
 				next(new Error("unauthorized"));
