@@ -162,8 +162,6 @@ export async function sendMailWithTemplate(
 
 	const transporter = await createTransporter();
 
-	const parsedTemplate = parseRenderedTemplate(renderedTemplate);
-
 	const fromAddress = globalOptions.smtpFromName
 		? { name: globalOptions.smtpFromName, address: globalOptions.smtpEmail }
 		: globalOptions.smtpEmail;
@@ -171,8 +169,8 @@ export async function sendMailWithTemplate(
 	const mailOptions = {
 		from: fromAddress,
 		to: options.to,
-		subject: parsedTemplate.subject,
-		html: parsedTemplate.body,
+		subject: renderedTemplate.subject,
+		html: renderedTemplate.body,
 	};
 
 	// If explicit synchronous sending is requested (sendInBackground === false), wait for the result
@@ -242,24 +240,22 @@ async function getTemplate(
 	}
 }
 
+// Subject and body are rendered on their own. Rendering them as one JSON string
+// let a backslash or line break in a value (a user or node name) corrupt the JSON,
+// and the e-mail was never sent.
 async function renderTemplate(
 	template: EmailTemplate,
 	templateData: Record<string, unknown>,
-): Promise<string> {
+): Promise<EmailTemplate> {
 	try {
-		return await ejs.render(JSON.stringify(template), templateData, { async: true });
+		const [subject, body] = await Promise.all([
+			ejs.render(template.subject, templateData, { async: true }),
+			ejs.render(template.body, templateData, { async: true }),
+		]);
+		return { subject, body };
 	} catch (error) {
 		console.error(`Failed to render template: ${error.message}`);
 		throw new Error("Template rendering failed");
-	}
-}
-
-function parseRenderedTemplate(renderedTemplate: string): EmailTemplate {
-	try {
-		return JSON.parse(renderedTemplate);
-	} catch (error) {
-		console.error(`Failed to parse rendered template: ${error.message}`);
-		throw new Error("Failed to parse rendered template");
 	}
 }
 
