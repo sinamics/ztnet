@@ -568,9 +568,7 @@
 				"title": "Applikasjon",
 				"description": "Tilpass applikasjonens utseende og oppførsel for å bedre tilpasse den til merkevaren din",
 				"enablePersonalNetworks": "Aktiver personlige nettverk",
-				"enablePersonalNetworksDescription": "La brukere opprette nettverk utenfor en organisasjon. Eksisterende personlige nettverk fortsetter å fungere når dette er av.",
-				"requireTwoFactor": "Krev tofaktorautentisering",
-				"requireTwoFactorDescription": "Brukere uten 2FA, også administratorer, må sette det opp før de kan bruke ZTNET. Brukere som bare logger inn med OAuth påvirkes ikke."
+				"enablePersonalNetworksDescription": "La brukere opprette nettverk utenfor en organisasjon. Eksisterende personlige nettverk fortsetter å fungere når dette er av."
 			},
 			"publicPages": {
 				"sectionTitle": "Offentlige Sider",
@@ -696,6 +694,8 @@
 				"header": "Autentisering",
 				"enableUserRegistration": "Aktiver brukerregistrering?",
 				"enableUserRegistrationDescription": "Dette vil tillate brukere å klikke på Registrer-knappen på landingssiden.",
+				"requireTwoFactor": "Krev tofaktorautentisering",
+				"requireTwoFactorDescription": "Brukere uten 2FA, også administratorer, må sette det opp før de kan bruke ZTNET. Brukere som bare logger inn med OAuth påvirkes ikke.",
 				"oauthExclusiveLoginEnabled": "OAuth eksklusiv pålogging er aktivert.",
 				"oauthExclusiveLoginDescription": "Brukere kan kun autentisere via OAuth. Registreringsskjemaet er skjult uavhengig av registreringsinnstillingen nedenfor.",
 				"oauthAllowNewUsers": "Nye brukere kan registrere seg via OAuth.",

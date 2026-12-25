@@ -568,9 +568,7 @@
 				"title": "Applikation",
 				"description": "Passen Sie das Erscheinungsbild und Verhalten der Anwendung an, um sie besser an Ihre Bedürfnisse anzupassen",
 				"enablePersonalNetworks": "Persönliche Netzwerke aktivieren",
-				"enablePersonalNetworksDescription": "Benutzern erlauben, Netzwerke außerhalb einer Organisation zu erstellen. Bestehende persönliche Netzwerke funktionieren weiter, wenn dies deaktiviert ist.",
-				"requireTwoFactor": "Zwei-Faktor-Authentifizierung verlangen",
-				"requireTwoFactorDescription": "Benutzer ohne 2FA, auch Administratoren, müssen sie einrichten, bevor sie ZTNET nutzen können. Benutzer, die sich nur über OAuth anmelden, sind nicht betroffen."
+				"enablePersonalNetworksDescription": "Benutzern erlauben, Netzwerke außerhalb einer Organisation zu erstellen. Bestehende persönliche Netzwerke funktionieren weiter, wenn dies deaktiviert ist."
 			},
 			"publicPages": {
 				"sectionTitle": "Öffentliche Seiten",
@@ -696,6 +694,8 @@
 				"header": "Authentifizierung",
 				"enableUserRegistration": "Registrierung von neuen Benutzern erlauben?",
 				"enableUserRegistrationDescription": "Damit können die Nutzer auf der Landing Page auf die Schaltfläche „Anmelden“ klicken.",
+				"requireTwoFactor": "Zwei-Faktor-Authentifizierung verlangen",
+				"requireTwoFactorDescription": "Benutzer ohne 2FA, auch Administratoren, müssen sie einrichten, bevor sie ZTNET nutzen können. Benutzer, die sich nur über OAuth anmelden, sind nicht betroffen.",
 				"oauthExclusiveLoginEnabled": "OAuth Exklusives-Login ist aktiviert.",
 				"oauthExclusiveLoginDescription": "Benutzer können sich nur über OAuth authentifizieren. Das Anmeldeformular ist unabhängig von der unten angegebenen Registriereinstellung ausgeblendet.",
 				"oauthAllowNewUsers": "Neue Benutzer können sich über OAuth registrieren.",
