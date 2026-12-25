@@ -51,6 +51,11 @@ Use this when the app is running normally.
 
 The previous ZeroTier folder is moved aside to `ZT_FOLDER.backup.<timestamp>` before restoring, so nothing is destroyed in place. After a database restore, refresh the page (you may need to log in again).
 
+If the backup was made with an older ZTNET version, also bring the restored database up to date with the version you run now:
+
+- **Docker:** restart the ZTNET container. It applies the missing database migrations when it starts.
+- **Standalone:** run `npx prisma migrate deploy` in the ZTNET folder, then restart ZTNET.
+
 The only difference between deployments is how ZeroTier is restarted afterwards:
 
 - **Docker:** after the restore, restart the ZeroTier container yourself with `sudo docker restart zerotier` (a dialog reminds you).
