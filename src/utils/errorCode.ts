@@ -18,6 +18,8 @@ export enum ErrorCode {
 	RegistrationDisabled = "registration_disabled",
 	OauthMissingEmail = "oauth-missing-email",
 	AccountExpired = "account-expired",
+	// set by better-auth when it does not connect an OAuth login to an existing user
+	AccountNotLinked = "account_not_linked",
 }
 
 interface ErrorDetails {
@@ -100,6 +102,11 @@ export const ErrorMessages: Record<ErrorCode, ErrorDetails> = {
 	[ErrorCode.AccountExpired]: {
 		message: "Your account has expired.",
 		action: "Please contact the administrator to reactivate your account.",
+	},
+	[ErrorCode.AccountNotLinked]: {
+		message: "This email address already belongs to an account that uses a password.",
+		action:
+			"Sign in with your password and verify your email address in the user settings, or contact the administrator.",
 	},
 };
 

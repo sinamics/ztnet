@@ -21,7 +21,7 @@ This document provides guidelines on configuring OAuth for various providers in 
 
 Both OpenID Connect (OIDC) and Standard OAuth 2.0 are widely used for user authentication and authorization. The following environment variables are essential for configuring these protocols:
 
-- `OAUTH_ALLOW_DANGEROUS_EMAIL_LINKING`: Set to `true` to enable the merging of user accounts that were initially created using email and password credentials with OAuth accounts. This is important for account merging and applies to both OpenID Connect and Standard OAuth 2.0 integrations. 
+- `OAUTH_ALLOW_DANGEROUS_EMAIL_LINKING`: Set to `true` to enable the merging of user accounts that were initially created using email and password credentials with OAuth accounts. This is important for account merging and applies to both OpenID Connect and Standard OAuth 2.0 integrations. The accounts are only merged if the user has verified their email address in ZTNET first, under *User Settings*.
 
 ### OpenID Connect Configuration
 
