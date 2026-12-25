@@ -723,6 +723,21 @@
 						"userAccountLabel": "Status",
 						"userExpireLabel": "Ablauf"
 					},
+					"networks": {
+						"title": "Netzwerke",
+						"description": "Überträgt persönliche Netzwerke dieses Benutzers an einen anderen Benutzer. Mitglieder, Namen, Notizen und Routen bleiben unverändert.",
+						"selectAll": "Alle auswählen",
+						"members": "{count, plural, one {# Mitglied} other {# Mitglieder}}",
+						"newOwner": "Neuer Besitzer",
+						"selectNewOwner": "Neuen Besitzer auswählen",
+						"transfer": "Netzwerke übertragen",
+						"warning": "<strong>Warnung:</strong> {user} und die zugehörigen API-Tokens verlieren sofort den Zugriff auf die ausgewählten Netzwerke. Nur ein Administrator kann sie zurückübertragen.",
+						"success": "Netzwerke erfolgreich übertragen",
+						"deleteTitle": "{count, plural, one {Dieser Benutzer besitzt # Netzwerk. Was soll damit geschehen?} other {Dieser Benutzer besitzt # Netzwerke. Was soll damit geschehen?}}",
+						"deleteTransfer": "An einen anderen Benutzer übertragen",
+						"deletePermanently": "Endgültig löschen",
+						"deleteWarning": "Gelöschte Netzwerke werden vom Controller entfernt und ihre Mitglieder getrennt. Dies kann nicht rückgängig gemacht werden."
+					},
 					"userActionsLabel": "Benutzeraktionen",
 					"typeUserName": "Geben Sie den Namen des Benutzers ein.",
 					"buttons": {

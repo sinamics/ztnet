@@ -723,6 +723,21 @@
 						"userAccountLabel": "Status konta",
 						"userExpireLabel": "Wygaśnięcie konta"
 					},
+					"networks": {
+						"title": "Sieci",
+						"description": "Przenosi osobiste sieci tego użytkownika do innego użytkownika. Członkowie, nazwy, notatki i trasy pozostają bez zmian.",
+						"selectAll": "Zaznacz wszystko",
+						"members": "{count, plural, one {# członek} few {# członków} many {# członków} other {# członka}}",
+						"newOwner": "Nowy właściciel",
+						"selectNewOwner": "Wybierz nowego właściciela",
+						"transfer": "Przenieś sieci",
+						"warning": "<strong>Ostrzeżenie:</strong> {user} oraz powiązane tokeny API natychmiast utracą dostęp do wybranych sieci. Tylko administrator może je przywrócić.",
+						"success": "Sieci zostały przeniesione",
+						"deleteTitle": "Liczba sieci tego użytkownika: {count}. Co należy z nimi zrobić?",
+						"deleteTransfer": "Przenieś do innego użytkownika",
+						"deletePermanently": "Usuń trwale",
+						"deleteWarning": "Usunięte sieci znikną z kontrolera, a ich członkowie zostaną rozłączeni. Tej operacji nie można cofnąć."
+					},
 					"userActionsLabel": "Akcje użytkownika",
 					"typeUserName": "Wpisz nazwę użytkownika.",
 					"buttons": {

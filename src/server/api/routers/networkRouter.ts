@@ -28,7 +28,10 @@ import {
 import { determineConnectionStatus } from "../utils/memberUtils";
 import { compareMemberStatus } from "~/utils/memberStatus";
 import { isValidCIDR, isValidDns, isValidIP } from "../utils/ipUtils";
-import { networkProvisioningFactory } from "../services/networkService";
+import {
+	networkProvisioningFactory,
+	removeNetworkFromController,
+} from "../services/networkService";
 import { Address4, Address6 } from "ip-address";
 import { MailTemplateKey } from "~/utils/enums";
 import { syncNetworkRoutesOnce } from "../services/routesService";
@@ -562,24 +565,7 @@ export const networkRouter = createTRPCRouter({
 			await checkNetworkAccess(ctx, input.nwid, Role.USER);
 
 			try {
-				// De-authorize all members before deleting the network
-				const members = await ztController.network_members(
-					ctx,
-					input.nwid,
-					input.central,
-				);
-				for (const member in members) {
-					await ztController.member_update({
-						ctx,
-						nwid: input.nwid,
-						central: input.central,
-						memberId: member,
-						updateParams: { authorized: false },
-					});
-				}
-
-				// Delete ZT network
-				await ztController.network_delete(ctx, input.nwid, input.central);
+				await removeNetworkFromController(ctx, input.nwid, input.central);
 
 				// If the network is not central, delete it from the organization
 				if (!input.central && input.organizationId) {

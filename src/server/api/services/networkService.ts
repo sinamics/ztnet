@@ -3,6 +3,7 @@ import { CustomLimitError, throwError } from "~/server/helpers/errorHandler";
 import { type Config, adjectives, animals } from "unique-names-generator";
 import { IPv4gen } from "~/utils/IPv4gen";
 import * as ztController from "~/utils/ztApi";
+import type { UserContext } from "~/types/ctx";
 
 /**
  * Configuration object for new network name.
@@ -124,4 +125,25 @@ export const networkProvisioningFactory = async ({ ctx, input }) => {
 			throwError("An unknown error occurred");
 		}
 	}
+};
+
+/**
+ * Deletes a network from the controller. Its members are deauthorized first.
+ */
+export const removeNetworkFromController = async (
+	ctx: UserContext,
+	nwid: string,
+	central = false,
+) => {
+	const members = await ztController.network_members(ctx, nwid, central);
+	for (const memberId in members) {
+		await ztController.member_update({
+			ctx,
+			nwid,
+			central,
+			memberId,
+			updateParams: { authorized: false },
+		});
+	}
+	await ztController.network_delete(ctx, nwid, central);
 };

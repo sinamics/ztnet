@@ -12,7 +12,6 @@ import type { WorldConfig } from "~/types/worldConfig";
 import axios from "axios";
 import { updateLocalConf } from "~/utils/planet";
 import jwt from "jsonwebtoken";
-import { networkRouter } from "./networkRouter";
 import { decrypt, encrypt, generateInstanceSecret } from "~/utils/encryption";
 import { SMTP_SECRET } from "~/utils/encryption";
 import { ZT_FOLDER } from "~/utils/ztApi";
@@ -46,6 +45,12 @@ import {
 	wakeMemberStatusSampler,
 } from "~/server/api/services/memberStatusLogService";
 import { USER_SECRET_FIELDS } from "~/server/api/userFields";
+import {
+	deleteUserNetworks,
+	deleteUserWithoutNetworks,
+	transferNetworksAndDeleteUser,
+	transferUserNetworks,
+} from "~/server/api/services/networkOwnershipService";
 import {
 	ACTIVITY_LOG_RETENTION_LIMITS,
 	pruneActivityLogEntries,
@@ -151,10 +156,17 @@ export const adminRouter = createTRPCRouter({
 				omit: USER_SECRET_FIELDS,
 			});
 		}),
+	/**
+	 * Deletes a user. When the user owns networks, the caller has to say what
+	 * happens to them: `transferNetworksTo` gives them to another user,
+	 * `deleteNetworks` removes them from the controller as well.
+	 */
 	deleteUser: adminRoleProtectedRoute
 		.input(
 			z.object({
 				id: z.string(),
+				transferNetworksTo: z.string().optional(),
+				deleteNetworks: z.boolean().default(false),
 			}),
 		)
 		.mutation(async ({ ctx, input }) => {
@@ -162,35 +174,71 @@ export const adminRouter = createTRPCRouter({
 				throwError("You can't delete your own account");
 			}
 
-			// check if user is admin user
 			const user = await ctx.prisma.user.findUnique({
 				where: {
 					id: input.id,
 				},
+				select: { role: true },
 			});
+			if (!user) {
+				return throwError("User not found", "NOT_FOUND");
+			}
 
 			if (user.role === "ADMIN") {
 				throwError("You can't delete admin users");
 			}
 
-			// get user networks
-			const userNetworks = await ctx.prisma.network.findMany({
-				where: {
-					authorId: input.id,
-				},
-			});
-
-			// delete user networks
-			const caller = networkRouter.createCaller(ctx);
-			for (const network of userNetworks) {
-				caller.deleteNetwork({ nwid: network.nwid, central: false });
+			if (input.transferNetworksTo) {
+				await transferNetworksAndDeleteUser(ctx.prisma, {
+					fromUserId: input.id,
+					toUserId: input.transferNetworksTo,
+					performedById: ctx.session.user.id,
+				});
+			} else {
+				if (input.deleteNetworks) {
+					await deleteUserNetworks(ctx, input.id);
+				}
+				await deleteUserWithoutNetworks(ctx.prisma, input.id);
 			}
 
-			return await ctx.prisma.user.delete({
-				where: {
-					id: input.id,
+			return { id: input.id };
+		}),
+	/** The personal networks a user owns, for the transfer list in the user options. */
+	getUserNetworks: adminRoleProtectedRoute
+		.input(z.object({ userId: z.string() }))
+		.query(async ({ ctx, input }) => {
+			const networks = await ctx.prisma.network.findMany({
+				where: { authorId: input.userId },
+				select: {
+					nwid: true,
+					name: true,
+					_count: {
+						select: {
+							networkMembers: { where: { deleted: false, permanentlyDeleted: false } },
+						},
+					},
 				},
+				orderBy: [{ name: "asc" }, { nwid: "asc" }],
 			});
+			return networks.map(({ _count, ...network }) => ({
+				...network,
+				memberCount: _count.networkMembers,
+			}));
+		}),
+	transferNetworks: adminRoleProtectedRoute
+		.input(
+			z.object({
+				fromUserId: z.string(),
+				toUserId: z.string(),
+				nwids: z.array(z.string()).min(1, "Select at least one network"),
+			}),
+		)
+		.mutation(async ({ ctx, input }) => {
+			const transferred = await transferUserNetworks(ctx.prisma, {
+				...input,
+				performedById: ctx.session.user.id,
+			});
+			return { transferred };
 		}),
 	createUser: adminRoleProtectedRoute
 		.input(

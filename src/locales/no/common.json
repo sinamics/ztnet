@@ -723,6 +723,21 @@
 						"userAccountLabel": "Kontostatus",
 						"userExpireLabel": "Konto Utløp"
 					},
+					"networks": {
+						"title": "Nettverk",
+						"description": "Overfør brukerens personlige nettverk til en annen bruker. Medlemmer, navn, notater og ruter forblir uendret.",
+						"selectAll": "Velg alle",
+						"members": "{count, plural, one {# medlem} other {# medlemmer}}",
+						"newOwner": "Ny eier",
+						"selectNewOwner": "Velg ny eier",
+						"transfer": "Overfør nettverk",
+						"warning": "<strong>Advarsel:</strong> {user} og tilhørende API-nøkler mister tilgangen til de valgte nettverkene umiddelbart. Bare en administrator kan flytte dem tilbake.",
+						"success": "Nettverkene ble overført",
+						"deleteTitle": "{count, plural, one {Denne brukeren eier # nettverk. Hva skal skje med det?} other {Denne brukeren eier # nettverk. Hva skal skje med dem?}}",
+						"deleteTransfer": "Overfør til en annen bruker",
+						"deletePermanently": "Slett permanent",
+						"deleteWarning": "Slettede nettverk fjernes fra kontrolleren, og medlemmene kobles fra. Dette kan ikke angres."
+					},
 					"userActionsLabel": "Brukerhandlinger",
 					"typeUserName": "Skriv inn brukerens navn.",
 					"buttons": {
