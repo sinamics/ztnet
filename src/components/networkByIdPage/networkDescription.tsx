@@ -9,6 +9,7 @@ import { type NetworkEntity } from "~/types/local/network";
 import cn from "classnames";
 import toast from "react-hot-toast";
 import { useTrpcApiErrorHandler } from "~/hooks/useTrpcApiHandler";
+import { useNetworkPermissions } from "~/components/networkByIdPage/networkConfigFieldset";
 
 interface IProp {
 	central?: boolean;
@@ -48,6 +49,7 @@ const NetworkDescription = ({ central = false, organizationId }: IProp) => {
 
 	const handleApiError = useTrpcApiErrorHandler();
 	const utils = api.useUtils();
+	const { canManageNetwork } = useNetworkPermissions(central);
 
 	const textareaRef = React.useRef<HTMLTextAreaElement>(null); // <-- Create a ref for the textarea
 	const [state, setState] = useState({
@@ -146,6 +148,15 @@ const NetworkDescription = ({ central = false, organizationId }: IProp) => {
 	}
 
 	const { network } = networkById || {};
+	if (!canManageNetwork) {
+		return network?.description ? (
+			<div className="py-3 font-light">
+				<div className="border-l-4 border-primary p-2 leading-snug">
+					{network.description}
+				</div>
+			</div>
+		) : null;
+	}
 	return (
 		<div className="py-3 font-light">
 			{!state.toggleDescriptionInput ? (

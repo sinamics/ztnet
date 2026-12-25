@@ -12,6 +12,7 @@ import {
 } from "@tanstack/react-query";
 import { type NetworkEntity } from "~/types/local/network";
 import { useTrpcApiErrorHandler } from "~/hooks/useTrpcApiHandler";
+import { useNetworkPermissions } from "~/components/networkByIdPage/networkConfigFieldset";
 
 interface IProp {
 	central?: boolean;
@@ -50,6 +51,7 @@ const NetworkName = ({ central = false, organizationId }: IProp) => {
 
 	const handleApiError = useTrpcApiErrorHandler();
 	const utils = api.useUtils();
+	const { canManageNetwork } = useNetworkPermissions(central);
 
 	const client = useQueryClient();
 	const [state, setState] = useState({
@@ -156,16 +158,18 @@ const NetworkName = ({ central = false, organizationId }: IProp) => {
 						{network?.name}
 					</span>
 				)}
-				<EditIcon
-					data-testid="changeNetworkName"
-					className="hover:text-opacity-50"
-					onClick={() =>
-						setState({
-							...state,
-							editNetworkName: !state.editNetworkName,
-						})
-					}
-				/>
+				{canManageNetwork ? (
+					<EditIcon
+						data-testid="changeNetworkName"
+						className="hover:text-opacity-50"
+						onClick={() =>
+							setState({
+								...state,
+								editNetworkName: !state.editNetworkName,
+							})
+						}
+					/>
+				) : null}
 			</span>
 		</div>
 	);

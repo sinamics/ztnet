@@ -14,6 +14,7 @@ datasource db {
 
 enum Role {
   READ_ONLY
+  AUTHORIZE_ONLY
   USER
   MODERATOR
   ADMIN

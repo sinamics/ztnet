@@ -64,6 +64,11 @@ import {
 	saveControllerOptions,
 } from "~/server/api/services/controllerOptionsService";
 
+// AUTHORIZE_ONLY only means something inside an organization.
+const SITE_ROLES: Role[] = Object.values(Role).filter(
+	(role) => role !== Role.AUTHORIZE_ONLY,
+);
+
 type WithError<T> = T & { error?: boolean; message?: string };
 type GlobalOptionsResponse = WithError<
 	Omit<GlobalOptions, "smtpPassword" | "smtpCaCert">
@@ -276,7 +281,10 @@ export const adminRouter = createTRPCRouter({
 				name: z.string().min(1, "Name is required"),
 				email: emailSchema("Valid email is required"),
 				password: z.string().min(6, "Password must be at least 6 characters"),
-				role: z.nativeEnum(Role).default(Role.READ_ONLY),
+				role: z
+					.nativeEnum(Role)
+					.refine((value) => SITE_ROLES.includes(value), { message: "Role is not valid" })
+					.default(Role.READ_ONLY),
 				userGroupId: z.number().optional(),
 				expiresAfterDays: z.number().optional(),
 				requestChangePassword: z.boolean().default(false),
@@ -670,7 +678,7 @@ export const adminRouter = createTRPCRouter({
 	changeRole: adminRoleProtectedRoute
 		.input(
 			z.object({
-				role: z.string().refine((value) => Object.values(Role).includes(value as Role), {
+				role: z.string().refine((value) => SITE_ROLES.includes(value as Role), {
 					message: "Role is not valid",
 					path: ["role"],
 				}),

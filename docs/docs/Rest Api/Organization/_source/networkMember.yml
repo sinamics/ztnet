@@ -101,6 +101,8 @@ paths:
 
         If the organization has a limit on authorized members per network, sending `authorized: true` for a member that is not yet authorized returns `403 Forbidden` once the network is full.
 
+        Requires the USER role or higher in the organization. The AUTHORIZE_ONLY role can send `name` and `authorized` only, and only for a device that is already in the member list; anything else returns `403 Forbidden`.
+
         A stashed (deleted) member cannot be modified. Attempting to do so returns `409 Conflict`. To restore a stashed member, send `deleted: false` (optionally together with the other fields you want to update in the same request).
       parameters:
         - in: path
@@ -184,7 +186,7 @@ paths:
           $ref: '../../_http_responses/Unauthorized.yml#/Unauthorized'
         403:
           description: |
-            `authorized: true` was sent, but the network already has as many authorized members as the organization quota allows. Updating a member that is already authorized is not affected. See [Organization Quotas](/usage/organization-quotas/).
+            The role of the user is too low for the fields that were sent, or `authorized: true` was sent but the network already has as many authorized members as the organization quota allows. Updating a member that is already authorized is not affected. See [Organization Quotas](/usage/organization-quotas/).
           content:
             application/json:
               schema:

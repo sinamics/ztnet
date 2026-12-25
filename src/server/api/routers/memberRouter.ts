@@ -4,7 +4,11 @@ import * as ztController from "~/utils/ztApi";
 import { TRPCError } from "@trpc/server";
 import { type MemberEntity } from "~/types/local/member";
 import { checkUserOrganizationRole } from "~/utils/role";
-import { checkNetworkAccess, hasNetworkRole } from "~/utils/networkAccess";
+import {
+	checkMemberUpdateAccess,
+	checkNetworkAccess,
+	hasNetworkRole,
+} from "~/utils/networkAccess";
 import {
 	preferredMemberName,
 	serializeMemberRow,
@@ -412,8 +416,13 @@ export const networkMemberRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			const { nwid, memberId, central, updateParams } = input;
-			// Check if the user has permission to access this network
-			const organizationId = await checkNetworkAccess(ctx, nwid, Role.USER);
+			// Check if the user has permission to change these fields of the member
+			const organizationId = await checkMemberUpdateAccess(
+				ctx,
+				nwid,
+				memberId,
+				updateParams,
+			);
 
 			// Organization member cap: refuse to authorize one more member once the
 			// network is full. Re-saving an already authorized member passes, and a
