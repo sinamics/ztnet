@@ -19,6 +19,7 @@ import { ZT_FOLDER } from "~/utils/ztApi";
 import { isRunningInDocker } from "~/utils/docker";
 import { globalSiteVersion } from "~/utils/global";
 import { isBackupVersionMismatch } from "~/utils/backupVersion";
+import { parseDatabaseUrl } from "~/utils/databaseUrl";
 import { detectServerMajor, resolvePgDumpPath } from "~/utils/pgVersion";
 import { getNetworkClassCIDR } from "~/utils/IPv4gen";
 import type { InvitationLinkType } from "~/types/invitation";
@@ -1509,12 +1510,8 @@ export const adminRouter = createTRPCRouter({
 							const dumpPath = path.join(tempDir, "database_dump.sql");
 
 							// Parse PostgreSQL URL
-							const url = new URL(dbUrl);
-							const host = url.hostname;
-							const port = url.port || "5432";
-							const username = url.username;
-							const password = url.password;
-							const database = url.pathname.slice(1); // Remove leading slash
+							const { host, port, username, password, database } =
+								parseDatabaseUrl(dbUrl);
 
 							// Set environment variables for pg_dump
 							const env = {
@@ -1824,12 +1821,7 @@ export const adminRouter = createTRPCRouter({
 						}
 
 						// Parse PostgreSQL URL
-						const url = new URL(dbUrl);
-						const host = url.hostname;
-						const port = url.port || "5432";
-						const username = url.username;
-						const password = url.password;
-						const database = url.pathname.slice(1); // Remove leading slash
+						const { host, port, username, password, database } = parseDatabaseUrl(dbUrl);
 
 						// Set environment variables for psql
 						const env = {
