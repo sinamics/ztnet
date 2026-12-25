@@ -851,7 +851,7 @@ export const adminRouter = createTRPCRouter({
 				// Store the created network in the database
 				const updatedUser = await ctx.prisma.user.update({
 					where: {
-						id: ctx.session.user.id,
+						id: input.userId,
 					},
 					data: {
 						network: {
