@@ -3,6 +3,7 @@ import { Server } from "socket.io";
 import { Role } from "@prisma/client";
 import { auth } from "~/lib/auth";
 import { fromNodeHeaders } from "better-auth/node";
+import { isTwoFactorSetupRequired } from "~/server/api/services/twoFactorPolicyService";
 import { prisma } from "~/server/db";
 import { checkNetworkAccess } from "~/utils/networkAccess";
 import { syncManager, networkRoom } from "~/server/sync/syncManager";
@@ -22,6 +23,10 @@ const SocketHandler = async (req: NextApiRequest, res: NextApiResponseWithSocket
 	const session = await auth.api.getSession({ headers: fromNodeHeaders(req.headers) });
 	if (!session) {
 		res.status(401).json({ message: "Authorization Error" });
+		return;
+	}
+	if (await isTwoFactorSetupRequired(session.user.id)) {
+		res.status(403).json({ message: "Two factor authentication setup is required" });
 		return;
 	}
 
@@ -44,6 +49,9 @@ const SocketHandler = async (req: NextApiRequest, res: NextApiResponseWithSocket
 					headers: fromNodeHeaders(socket.handshake.headers),
 				});
 				if (!s) return next(new Error("unauthorized"));
+				if (await isTwoFactorSetupRequired(s.user.id)) {
+					return next(new Error("unauthorized"));
+				}
 				socket.data.userId = s.user.id;
 				next();
 			} catch {

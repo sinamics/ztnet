@@ -78,6 +78,7 @@
 			"lastseen": "Ultimo accesso",
 			"group": "Gruppo",
 			"account": "Account",
+			"twoFactor": "2FA",
 			"ipAssignments": {
 				"header": "IP gestito / Latenza",
 				"notAssigned": "Non assegnato"
@@ -214,6 +215,10 @@
 			"updatingTitle": "Aggiornamento della password",
 			"updatingDescription": "Attendere: la password viene aggiornata e la sessione rinnovata.",
 			"note": "Non è possibile accedere alle altre sezioni dell'applicazione finché la password non viene cambiata."
+		},
+		"twoFactorRequired": {
+			"title": "Configura l'autenticazione a due fattori",
+			"description": "L'amministratore richiede l'autenticazione a due fattori. Configurarla per continuare."
 		}
 	},
 	"networks": {
@@ -549,7 +554,9 @@
 				"title": "Applicazione",
 				"description": "Personalizzazione di aspetto e comportamento dell'applicazione per adattarli al proprio marchio",
 				"enablePersonalNetworks": "Abilita reti personali",
-				"enablePersonalNetworksDescription": "Consenti agli utenti di creare reti al di fuori di un'organizzazione. Le reti personali esistenti continuano a funzionare quando questa opzione è disattivata."
+				"enablePersonalNetworksDescription": "Consenti agli utenti di creare reti al di fuori di un'organizzazione. Le reti personali esistenti continuano a funzionare quando questa opzione è disattivata.",
+				"requireTwoFactor": "Richiedi l'autenticazione a due fattori",
+				"requireTwoFactorDescription": "Gli utenti senza 2FA, amministratori inclusi, devono configurarla prima di poter usare ZTNET. Gli utenti che accedono solo con OAuth non sono interessati."
 			},
 			"publicPages": {
 				"sectionTitle": "Pagine pubbliche",
@@ -723,6 +730,14 @@
 						"userAccountLabel": "Stato dell'account",
 						"userExpireLabel": "Scadenza dell'account"
 					},
+					"twoFactor": {
+						"title": "Autenticazione a due fattori",
+						"enabled": "Attiva",
+						"notEnabled": "Non attiva",
+						"resetButton": "Reimposta 2FA",
+						"resetConfirm": "In seguito l'utente potrà accedere con la sola password. Verificare prima l'identità di chi lo richiede.",
+						"resetSuccess": "L'autenticazione a due fattori è stata reimpostata"
+					},
 					"userActionsLabel": "Azioni utente",
 					"typeUserName": "Digitare il nome dell'utente.",
 					"buttons": {
@@ -785,6 +800,11 @@
 					"accountStatus": {
 						"active": "Attivo",
 						"disabled": "Disattivato"
+					},
+					"twoFactorStatus": {
+						"enabled": "Attiva",
+						"notEnabled": "Non attiva",
+						"oauthOnly": "Solo OAuth"
 					},
 					"headers": {
 						"created": "Creato",

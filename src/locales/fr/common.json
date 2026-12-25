@@ -78,6 +78,7 @@
 			"lastseen": "Vu",
 			"group": "Groupe",
 			"account": "Compte",
+			"twoFactor": "2FA",
 			"ipAssignments": {
 				"header": "IP attribué / Latence",
 				"notAssigned": "Non attribué"
@@ -214,6 +215,10 @@
 			"updatingTitle": "Mise à jour du mot de passe",
 			"updatingDescription": "Veuillez patienter pendant que nous mettons à jour votre mot de passe et actualisons votre session.",
 			"note": "Vous ne pouvez pas accéder aux autres parties de l'application tant que votre mot de passe n'est pas changé."
+		},
+		"twoFactorRequired": {
+			"title": "Configurer l'authentification à deux facteurs",
+			"description": "Votre administrateur exige l'authentification à deux facteurs. Configurez-la pour continuer."
 		}
 	},
 	"networks": {
@@ -549,7 +554,9 @@
 				"title": "Application",
 				"description": "Personnalisez l'apparence et le comportement de l'application pour mieux correspondre à votre marque",
 				"enablePersonalNetworks": "Activer les réseaux personnels",
-				"enablePersonalNetworksDescription": "Autoriser les utilisateurs à créer des réseaux en dehors d'une organisation. Les réseaux personnels existants continuent de fonctionner lorsque cette option est désactivée."
+				"enablePersonalNetworksDescription": "Autoriser les utilisateurs à créer des réseaux en dehors d'une organisation. Les réseaux personnels existants continuent de fonctionner lorsque cette option est désactivée.",
+				"requireTwoFactor": "Exiger l'authentification à deux facteurs",
+				"requireTwoFactorDescription": "Les utilisateurs sans 2FA, y compris les administrateurs, doivent la configurer avant de pouvoir utiliser ZTNET. Les utilisateurs qui se connectent uniquement avec OAuth ne sont pas concernés."
 			},
 			"publicPages": {
 				"sectionTitle": "Pages publiques",
@@ -723,6 +730,14 @@
 						"userAccountLabel": "Statut du compte",
 						"userExpireLabel": "Expiration du compte"
 					},
+					"twoFactor": {
+						"title": "Authentification à deux facteurs",
+						"enabled": "Activée",
+						"notEnabled": "Non activée",
+						"resetButton": "Réinitialiser la 2FA",
+						"resetConfirm": "L'utilisateur pourra ensuite se connecter avec son seul mot de passe. Vérifiez d'abord l'identité du demandeur.",
+						"resetSuccess": "L'authentification à deux facteurs a été réinitialisée"
+					},
 					"userActionsLabel": "Actions de l'utilisateur",
 					"typeUserName": "Tapez le nom de l'utilisateur.",
 					"buttons": {
@@ -785,6 +800,11 @@
 					"accountStatus": {
 						"active": "Actif",
 						"disabled": "Désactivé"
+					},
+					"twoFactorStatus": {
+						"enabled": "Activée",
+						"notEnabled": "Non activée",
+						"oauthOnly": "OAuth uniquement"
 					},
 					"headers": {
 						"created": "Créé",

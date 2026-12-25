@@ -8,6 +8,8 @@ import type { UserSecretField } from "~/server/api/userFields";
 export interface Session {
 	user: SessionUser;
 	expires: string;
+	/** The user must set up two factor authentication before doing anything else. */
+	twoFactorSetupRequired: boolean;
 }
 
 // The password hash and two factor secrets are never part of a session.

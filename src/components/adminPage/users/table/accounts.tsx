@@ -26,6 +26,7 @@ import Verified from "~/icons/verified";
 
 type ExtendedUser = {
 	action?: string;
+	oauthOnly?: boolean;
 	userGroup?: {
 		name: string;
 	};
@@ -162,6 +163,17 @@ export const Accounts = () => {
 					return getValue()
 						? t("users.users.table.accountStatus.active")
 						: t("users.users.table.accountStatus.disabled");
+				},
+			}),
+			columnHelper.accessor("twoFactorEnabled", {
+				header: () => <span>{ct("header.twoFactor")}</span>,
+				id: "twoFactorEnabled",
+				minSize: 80,
+				cell: ({ getValue, row: { original } }) => {
+					if (getValue()) return t("users.users.table.twoFactorStatus.enabled");
+					return original.oauthOnly
+						? t("users.users.table.twoFactorStatus.oauthOnly")
+						: t("users.users.table.twoFactorStatus.notEnabled");
 				},
 			}),
 			columnHelper.accessor("role", {
