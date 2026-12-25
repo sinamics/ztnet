@@ -250,7 +250,9 @@ model Notation {
 model NetworkMemberNotation {
   notationId Int
   nodeid     Int
-  label      Notation        @relation(fields: [notationId], references: [id])
+  // Both sides must cascade. Deleting a network deletes its labels and its members,
+  // and PostgreSQL picks the order. A database restore can change that order.
+  label      Notation        @relation(fields: [notationId], references: [id], onDelete: Cascade)
   member     network_members @relation(fields: [nodeid], references: [nodeid], onDelete: Cascade)
 
   @@id([notationId, nodeid])

@@ -1318,21 +1318,11 @@ export const networkMemberRouter = createTRPCRouter({
 				},
 			});
 
-			// Check if the notation is still used by any other member
-			const otherNotations = await ctx.prisma.networkMemberNotation.findMany({
-				where: {
-					notationId: input.notationId,
-				},
+			// Delete the label itself when no other member uses it. One query, because
+			// deleting a label also removes it from every member that has it.
+			await ctx.prisma.notation.deleteMany({
+				where: { id: input.notationId, networkMembers: { none: {} } },
 			});
-
-			// If the notation is not used by any other member, delete it
-			if (otherNotations.length === 0) {
-				await ctx.prisma.notation.delete({
-					where: {
-						id: input.notationId,
-					},
-				});
-			}
 		}),
 	bulkDeleteStashed: protectedProcedure
 		.input(
