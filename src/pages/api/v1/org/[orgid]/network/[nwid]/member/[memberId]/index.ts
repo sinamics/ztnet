@@ -17,7 +17,11 @@ import {
 	assertOrgMemberCap,
 	enforceQuota,
 } from "~/server/api/services/organizationQuotaService";
-import { HandlerContextSchema, PostBodySchema } from "./_schema";
+import {
+	HandlerContextSchema,
+	NoBodyHandlerContextSchema,
+	PostBodySchema,
+} from "./_schema";
 
 // Rate limit using environment configuration
 const limiter = rateLimit({
@@ -303,7 +307,7 @@ export const DELETE_orgStashNetworkMember = SecuredOrganizationApiRoute(
 	{ requiredRole: Role.USER, requireNetworkId: true },
 	async (_req, res, context) => {
 		try {
-			const validatedContext = HandlerContextSchema.parse(context);
+			const validatedContext = NoBodyHandlerContextSchema.parse(context);
 			const { networkId, orgId, memberId, ctx } = validatedContext;
 
 			// @ts-expect-error
@@ -335,7 +339,7 @@ export const GET_orgNetworkMemberById = SecuredOrganizationApiRoute(
 	{ requiredRole: Role.READ_ONLY, requireNetworkId: true },
 	async (_req, res, context) => {
 		try {
-			const validatedContext = HandlerContextSchema.parse(context);
+			const validatedContext = NoBodyHandlerContextSchema.parse(context);
 			const { networkId, memberId, ctx } = validatedContext;
 
 			// PERFORMANCE: Fetch only the single member we need, not all members
