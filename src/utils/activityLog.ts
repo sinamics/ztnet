@@ -86,7 +86,7 @@ const SENTENCES = Object.entries({
 }).map(([stored, shown]): [RegExp, string] => [
 	new RegExp(
 		`^${stored
-			.replace(/[{}.]/g, "\\$&")
+			.replace(/[\\{}.]/g, "\\$&")
 			.replaceAll("*", "(\\S+)")
 			.replace('""', '"(?:\\s|\\\\[nrt])*"')
 			// older rows say "undefined" when the name was not changed
