@@ -101,6 +101,25 @@ const mockNetworkNotFound = () => {
 	prisma.network.findUnique = jest.fn().mockResolvedValue(null);
 };
 
+describe("Route notes", () => {
+	it("saves the note on the route of the network", async () => {
+		jest.clearAllMocks();
+		mockPersonalNetwork("owner-user-id");
+		prisma.activityLog.create = jest.fn().mockResolvedValue({});
+		prisma.routes.update = jest.fn().mockResolvedValue({});
+
+		await createCaller(ownerSession).network.managedRoutes({
+			nwid: "test-nwid",
+			updateParams: { note: "office", routeId: "route-1" },
+		});
+
+		expect(prisma.routes.update).toHaveBeenCalledWith({
+			where: { id: "route-1", networkId: "test-nwid" },
+			data: { notes: "office" },
+		});
+	});
+});
+
 describe("checkNetworkAccess - helper behavior via endpoints", () => {
 	beforeEach(() => {
 		jest.clearAllMocks();
