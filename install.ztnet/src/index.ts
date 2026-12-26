@@ -6,16 +6,7 @@ import rateLimit from 'express-rate-limit';
 import { getBashInstaller } from './routes/getBashInstaller';
 import { getBetaInstaller } from './routes/getBetaInstaller';
 import path from 'path';
-import { postError } from './routes/postError';
 import { getHealth } from './routes/health';
-
-const errorRateLimiter = rateLimit({
-  windowMs: 60 * 15 * 1000, // 15 minutes
-  limit: 2, // Limit each IP to 2 requests per `window` (here, per 15 minutes)
-  message: 'Too many error reports submitted, please try again after an hour\n',
-  standardHeaders: true, // Return rate limit info in the `RateLimit-*` headers
-  legacyHeaders: false, // Disable the `X-RateLimit-*` headers
-});
 
 const getRateLimiter = rateLimit({
   windowMs: 60 * 60 * 1000, // 60 minutes
@@ -38,13 +29,10 @@ app.enable('trust proxy');
 app.set('trust proxy', 'loopback');
 
 http.createServer(app);
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
 
 app.get('/health', getHealthLimiter, getHealth);
 app.get('/beta', getRateLimiter, getBetaInstaller);
 app.get('/', getRateLimiter, getBashInstaller);
-app.post('/post/error', errorRateLimiter, postError);
 app.get('*path', getRateLimiter, (_, res) => res.download(path.join(__dirname, '..', 'bash/error.sh'), 'error.sh'));
 
 app.listen(9090, () => {
