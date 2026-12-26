@@ -85,3 +85,26 @@ describe("renderTemplateString", () => {
 		expect(renderTemplateString("[<%= missing %>]", {})).toBe("[]");
 	});
 });
+
+describe("renderTemplateString - unsupported tags in older templates", () => {
+	it("does not evaluate expressions inside a tag", () => {
+		const out = renderTemplateString("MARK-<%= 7*7 %>-<%= [].constructor.name %>", {});
+		expect(out).toBe("MARK--");
+		expect(out).not.toContain("49");
+		expect(out).not.toContain("Array");
+	});
+
+	it("leaves out a tag that is not a plain variable", () => {
+		const tpl = 'x<%= helper.run("something") %>y';
+		expect(renderTemplateString(tpl, {})).toBe("xy");
+	});
+
+	it("leaves out scriptlet and comment tags", () => {
+		expect(renderTemplateString("a<% doThing() %>b", {})).toBe("ab");
+		expect(renderTemplateString("a<%# comment %>b", {})).toBe("ab");
+	});
+
+	it("never throws on a malformed template", () => {
+		expect(() => renderTemplateString("<%= %><% <%= a", { a: "x" })).not.toThrow();
+	});
+});

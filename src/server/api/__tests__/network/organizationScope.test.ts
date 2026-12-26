@@ -37,6 +37,7 @@ const nwid = "a1b2c3d4e5f6a7b8";
 const otherNwid = "b1b2c3d4e5f6a7b8";
 const memberId = "aaaaaaaaaa";
 const ownOrg = "own-org";
+const foreignOrg = "foreign-org";
 
 const setup = (networkOrganizationId: string | null) => {
 	const prisma = mockDeep<PrismaClient>() as unknown as DeepMockProxy<PrismaClient>;
@@ -56,6 +57,9 @@ const setup = (networkOrganizationId: string | null) => {
 	prisma.userOrganizationRole.findFirst.mockResolvedValue({ role: "USER" } as never);
 	prisma.organizationSettings.findUnique.mockResolvedValue({
 		networkConfigRole: "USER",
+		renameNodeGlobally: true,
+	} as never);
+	prisma.organizationSettings.upsert.mockResolvedValue({
 		renameNodeGlobally: true,
 	} as never);
 	prisma.userOptions.findFirst.mockResolvedValue({ renameNodeGlobally: true } as never);
@@ -81,60 +85,67 @@ const setup = (networkOrganizationId: string | null) => {
 };
 
 type Caller = ReturnType<typeof setup>["caller"];
+type Scope = { organizationId?: string };
 
-// Procedures that log or report a change to a network.
-const procedures: Record<string, (caller: Caller) => Promise<unknown>> = {
-	"network.deleteNetwork": (c) => c.network.deleteNetwork({ nwid }),
-	"network.ipv6": (c) => c.network.ipv6({ nwid, v6AssignMode: { zt: true } }),
-	"network.enableIpv4AutoAssign": (c) =>
+// Every procedure that takes a network and still accepts an organizationId.
+const procedures: Record<string, (caller: Caller, scope: Scope) => Promise<unknown>> = {
+	"network.deleteNetwork": (c, s) => c.network.deleteNetwork({ nwid, ...s }),
+	"network.ipv6": (c, s) => c.network.ipv6({ nwid, v6AssignMode: { zt: true }, ...s }),
+	"network.enableIpv4AutoAssign": (c, s) =>
 		c.network.enableIpv4AutoAssign({
 			nwid,
 			updateParams: { v4AssignMode: { zt: true } },
+			...s,
 		}),
-	"network.managedRoutes": (c) =>
-		c.network.managedRoutes({ nwid, updateParams: { routes: [] } }),
-	"network.easyIpAssignment": (c) =>
+	"network.managedRoutes": (c, s) =>
+		c.network.managedRoutes({ nwid, updateParams: { routes: [] }, ...s }),
+	"network.easyIpAssignment": (c, s) =>
 		c.network.easyIpAssignment({
 			nwid,
 			updateParams: { routes: [{ target: "10.0.0.0/24", via: null }] },
+			...s,
 		}),
-	"network.advancedIpAssignment": (c) =>
+	"network.advancedIpAssignment": (c, s) =>
 		c.network.advancedIpAssignment({
 			nwid,
 			updateParams: { ipAssignmentPools: [] },
+			...s,
 		}),
-	"network.privatePublicNetwork": (c) =>
-		c.network.privatePublicNetwork({ nwid, updateParams: { private: true } }),
-	"network.networkName": (c) =>
-		c.network.networkName({ nwid, updateParams: { name: "new" } }),
-	"network.networkDescription": (c) =>
-		c.network.networkDescription({ nwid, updateParams: { description: "new" } }),
-	"network.dns": (c) => c.network.dns({ nwid, updateParams: { clearDns: true } }),
-	"network.mtu": (c) => c.network.mtu({ nwid, updateParams: { mtu: 2800 } }),
-	"network.multiCast": (c) =>
-		c.network.multiCast({ nwid, updateParams: { multicastLimit: 32 } }),
-	"network.setFlowRule": (c) =>
-		c.network.setFlowRule({ nwid, updateParams: { flowRoute: "accept;" } }),
-	"network.inviteUserByMail": (c) =>
-		c.network.inviteUserByMail({ nwid, email: "bob@test.com" }),
-	"network.addAnotation": (c) =>
-		c.network.addAnotation({ nwid, name: "label", nodeid: 1 }),
-	"networkMember.create": (c) => c.networkMember.create({ nwid, id: memberId }),
-	"networkMember.Update": (c) =>
-		c.networkMember.Update({ nwid, memberId, updateParams: { authorized: false } }),
-	"networkMember.Tags": (c) =>
-		c.networkMember.Tags({ nwid, memberId, updateParams: { tags: [] } }),
-	"networkMember.UpdateDatabaseOnly": (c) =>
+	"network.privatePublicNetwork": (c, s) =>
+		c.network.privatePublicNetwork({ nwid, updateParams: { private: true }, ...s }),
+	"network.networkName": (c, s) =>
+		c.network.networkName({ nwid, updateParams: { name: "new" }, ...s }),
+	"network.networkDescription": (c, s) =>
+		c.network.networkDescription({ nwid, updateParams: { description: "new" }, ...s }),
+	"network.dns": (c, s) =>
+		c.network.dns({ nwid, updateParams: { clearDns: true }, ...s }),
+	"network.mtu": (c, s) => c.network.mtu({ nwid, updateParams: { mtu: 2800 }, ...s }),
+	"network.multiCast": (c, s) =>
+		c.network.multiCast({ nwid, updateParams: { multicastLimit: 32 }, ...s }),
+	"network.setFlowRule": (c, s) =>
+		c.network.setFlowRule({ nwid, updateParams: { flowRoute: "accept;" }, ...s }),
+	"network.inviteUserByMail": (c, s) =>
+		c.network.inviteUserByMail({ nwid, email: "bob@test.com", ...s }),
+	"network.addAnotation": (c, s) =>
+		c.network.addAnotation({ nwid, name: "label", nodeid: 1, ...s }),
+	"networkMember.create": (c, s) => c.networkMember.create({ nwid, id: memberId, ...s }),
+	"networkMember.Update": (c, s) =>
+		c.networkMember.Update({ nwid, memberId, updateParams: { authorized: false }, ...s }),
+	"networkMember.Tags": (c, s) =>
+		c.networkMember.Tags({ nwid, memberId, updateParams: { tags: [] }, ...s }),
+	"networkMember.UpdateDatabaseOnly": (c, s) =>
 		c.networkMember.UpdateDatabaseOnly({
 			nwid,
 			id: memberId,
 			updateParams: { description: "new" },
+			...s,
 		}),
-	"networkMember.stash": (c) => c.networkMember.stash({ nwid, id: memberId }),
-	"networkMember.delete": (c) => c.networkMember.delete({ nwid, id: memberId }),
-	"networkMember.removeMemberAnotations": (c) =>
-		c.networkMember.removeMemberAnotations({ notationId: 1, nodeid: 1 }),
-	"networkMember.bulkDeleteStashed": (c) => c.networkMember.bulkDeleteStashed({ nwid }),
+	"networkMember.stash": (c, s) => c.networkMember.stash({ nwid, id: memberId, ...s }),
+	"networkMember.delete": (c, s) => c.networkMember.delete({ nwid, id: memberId, ...s }),
+	"networkMember.removeMemberAnotations": (c, s) =>
+		c.networkMember.removeMemberAnotations({ notationId: 1, nodeid: 1, ...s }),
+	"networkMember.bulkDeleteStashed": (c, s) =>
+		c.networkMember.bulkDeleteStashed({ nwid, ...s }),
 };
 
 // These only write to the activity log.
@@ -175,10 +186,25 @@ beforeEach(() => {
 describe.each(Object.keys(procedures))("%s", (name) => {
 	const run = procedures[name];
 
-	test("reports to the network's organization", async () => {
+	test("ignores a foreign organizationId on a personal network", async () => {
+		const { prisma, caller } = setup(null);
+
+		await run(caller, { organizationId: foreignOrg });
+
+		expect(loggedOrganizations(prisma)).toEqual(new Set([null]));
+		expect(webhookOrganizations()).toEqual(
+			new Set(withoutWebhook.includes(name) ? [] : [undefined]),
+		);
+		expect(sendOrganizationAdminNotification).not.toHaveBeenCalled();
+	});
+
+	test.each([
+		["missing", {}],
+		["foreign", { organizationId: foreignOrg }],
+	])("reports to the network's organization when the id is %s", async (_, scope) => {
 		const { prisma, caller } = setup(ownOrg);
 
-		await run(caller);
+		await run(caller, scope);
 
 		expect(loggedOrganizations(prisma)).toEqual(new Set([ownOrg]));
 		expect(webhookOrganizations()).toEqual(
@@ -193,7 +219,23 @@ describe.each(Object.keys(procedures))("%s", (name) => {
 describe("global device naming", () => {
 	const rename = { nwid, memberId, updateParams: { name: "renamed" } };
 
-	test("a rename reaches the other networks of the network's organization", async () => {
+	test("a rename does not look at or change a foreign organization", async () => {
+		const { prisma, caller } = setup(null);
+
+		await caller.networkMember.Update({ ...rename, organizationId: foreignOrg });
+
+		expect(prisma.organizationSettings.upsert).not.toHaveBeenCalled();
+		expect(prisma.network_members.findMany).toHaveBeenCalledTimes(1);
+		expect(prisma.network_members.findMany).toHaveBeenCalledWith(
+			expect.objectContaining({
+				where: expect.objectContaining({
+					nwid_ref: { authorId: "userid", organizationId: null },
+				}),
+			}),
+		);
+	});
+
+	test("a rename still reaches the other networks of the network's organization", async () => {
 		const { prisma, caller } = setup(ownOrg);
 
 		await caller.networkMember.Update(rename);
@@ -207,9 +249,35 @@ describe("global device naming", () => {
 			expect.objectContaining({ nwid: otherNwid, updateParams: { name: "renamed" } }),
 		);
 	});
+
+	test.each([
+		["new", null],
+		["existing", { id: memberId, nwid, name: null }],
+	])(
+		"adding a %s member does not read a name from a foreign organization",
+		async (_, row) => {
+			const { prisma, caller } = setup(null);
+			prisma.network_members.findUnique.mockResolvedValue(row as never);
+
+			await caller.networkMember.create({
+				nwid,
+				id: memberId,
+				organizationId: foreignOrg,
+			});
+
+			expect(prisma.network_members.findFirst).toHaveBeenCalledTimes(1);
+			expect(prisma.network_members.findFirst).toHaveBeenCalledWith(
+				expect.objectContaining({
+					where: expect.objectContaining({
+						nwid_ref: { authorId: "userid", organizationId: null },
+					}),
+				}),
+			);
+		},
+	);
 });
 
-test("deleting an organization network removes its row", async () => {
+test("deleting an organization network without organizationId also removes its row", async () => {
 	const { prisma, caller } = setup(ownOrg);
 
 	await caller.network.deleteNetwork({ nwid });
