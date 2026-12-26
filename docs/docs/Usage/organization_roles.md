@@ -27,6 +27,16 @@ The role only works on devices that are in the member list. It cannot add a devi
 
 If the organization has a [limit on authorized members](/usage/organization-quotas/), it applies to this role as well.
 
+## Deleting an organization
+
+Instance administrators see every organization and its owner under **Admin** -> **Organization**. Being listed there gives no access to the inside of an organization.
+
+Only the owner can delete an organization, and must be an instance administrator to do so. The owner can let the other instance administrators delete it too, with **Let other instance admins delete this organization** on the organization's **Settings** tab. It is off by default. When it is on, any instance administrator can permanently delete the organization with all its networks, also without being a member.
+
+If the owner's account has been deleted, any instance administrator can delete the organization, whatever the setting says. An owner who only lost the instance administrator role is still the owner, so the setting still applies.
+
+The instance activity log records who deleted an organization.
+
 ## Downgrading ZTNET
 
 Versions of ZTNET without AUTHORIZE_ONLY cannot read it, and the organization pages show an error while a member or an invitation still has the role. Before going back to an older version, give those members another role and delete pending invitations that use it.

@@ -14,7 +14,7 @@ const AddOrgForm = () => {
 	const handleApiError = useTrpcApiErrorHandler();
 	const handleApiSuccess = useTrpcApiSuccessHandler();
 
-	const { refetch: refecthOrg } = api.org.getAllOrg.useQuery();
+	const { refetch: refecthOrg } = api.admin.getOrganizations.useQuery();
 	const { refetch: refetchMe } = api.auth.me.useQuery();
 	const { refetch: refetchUserOrg } = api.org.getOrgIdbyUserid.useQuery();
 
