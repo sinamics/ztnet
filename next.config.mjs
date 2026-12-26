@@ -10,6 +10,8 @@ const config = {
 	allowedDevOrigins: ["10.0.0.217"],
 	// https://nextjs.org/docs/advanced-features/output-file-tracing
 	output: "standalone",
+	// next/image is not used, so the image optimizer stays off
+	images: { unoptimized: true },
 	/**
 	 * If you have the "experimental: { appDir: true }" setting enabled, then you
 	 * must comment the below `i18n` config out.

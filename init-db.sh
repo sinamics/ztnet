@@ -64,13 +64,8 @@ done
 
 # apply migrations to the database
 echo "Applying migrations to the database..."
-npx prisma migrate deploy
+prisma migrate deploy
 echo "Migrations applied successfully!"
-
-# seed the database
-echo "Seeding the database..."
-npx prisma db seed
-echo "Database seeded successfully!"
 
 echo "Executing command"
 exec $cmd
