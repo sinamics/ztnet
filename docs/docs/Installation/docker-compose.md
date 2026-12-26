@@ -59,7 +59,7 @@ echo "NEXTAUTH_SECRET=$(openssl rand -hex 32)" >> .env
 ```yml title="Create a docker-compose.yml file and populate it as follows:"
 services:
   postgres:
-    image: postgres:15.2-alpine
+    image: postgres:15.20-alpine
     container_name: postgres
     restart: unless-stopped
     environment:
@@ -200,6 +200,8 @@ docker compose up -d
 
 Keep your existing `NEXTAUTH_SECRET` when updating. Changing it signs every user out and invalidates two factor authentication and API tokens.
 If you replace your `docker-compose.yml` with the current version and your install used the old example value, add `NEXTAUTH_SECRET=random_secret` to `.env` so it keeps working. Moving to a unique secret is still recommended once you can accept users signing in again and setting up two factor authentication and API tokens again.
+
+These commands do not change the PostgreSQL version, because its image tag is fixed. To get its security fixes on an existing install, [create a backup](/usage/backup-restore), set the `postgres` image in your `docker-compose.yml` to the version shown above and run the same two commands. Stay on version 15: a newer major version cannot start with the existing data folder.
 
 ## Application Logs
 To view the ZTNET server logs:
