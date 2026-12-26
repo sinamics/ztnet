@@ -988,6 +988,8 @@
 			},
 			"listOrganization": {
 				"organizationName": "組織名稱：",
+				"owner": "擁有者：",
+				"ownerDeleted": "已刪除的使用者",
 				"description": "描述：",
 				"numberOfMembers": "成員數量：",
 				"pendingInvitations": "待處理的邀請：",
@@ -1378,6 +1380,10 @@
 						}
 					}
 				}
+			},
+			"allowAdminDelete": {
+				"title": "允許其他實例管理員刪除此組織",
+				"description": "啟用後，此 ZTNET 實例的任何管理員都可以永久刪除此組織及其所有網路，即使不是成員也可以。此操作無法復原。只有您（擁有者）可以變更此設定。"
 			},
 			"network": {
 				"globalNodeNaming": {

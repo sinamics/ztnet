@@ -988,6 +988,8 @@
 			},
 			"listOrganization": {
 				"organizationName": "Organization Name:",
+				"owner": "Owner:",
+				"ownerDeleted": "Deleted user",
 				"description": "Description:",
 				"numberOfMembers": "Number of Members:",
 				"pendingInvitations": "Pending Invitations:",
@@ -1378,6 +1380,10 @@
 						}
 					}
 				}
+			},
+			"allowAdminDelete": {
+				"title": "Let other instance admins delete this organization",
+				"description": "When this is on, every admin of this ZTNET instance can permanently delete this organization with all its networks, also without being a member. This cannot be undone. Only you, the owner, can change this setting."
 			},
 			"network": {
 				"globalNodeNaming": {

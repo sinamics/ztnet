@@ -7,7 +7,7 @@ import {
 	publicProcedure,
 } from "~/server/api/trpc";
 import { IPv4gen } from "~/utils/IPv4gen";
-import { networkRouter } from "./networkRouter";
+import { deleteNetworkWithoutAccessCheck } from "./networkRouter";
 import * as ztController from "~/utils/ztApi";
 import {
 	ORG_INVITE_TOKEN_SECRET,
@@ -37,6 +37,7 @@ import {
 	enforceQuota,
 	withOrgNetworkQuota,
 } from "../services/organizationQuotaService";
+import { anyAdminMayDeleteOrganization } from "../services/organizationService";
 import { sendWebhook } from "~/utils/webhook";
 import { assertPublicHttpsUrl } from "~/utils/ssrfGuard";
 import { nameGeneratorConfig } from "../services/networkService";
@@ -48,6 +49,7 @@ import { MemberCounts } from "~/types/local/member";
 import { UserContext } from "~/types/ctx";
 import { ORG_MEMBER_FIELDS, USER_SECRET_FIELDS } from "~/server/api/userFields";
 import { emitOrganizationMessage } from "~/server/sync/organizationChat";
+import { networkMembersChannel } from "~/utils/socketChannels";
 
 // Create a Zod schema for the HookType enum
 const HookTypeEnum = z.enum(Object.values(HookType) as [HookType, ...HookType[]]);
@@ -176,31 +178,49 @@ export const organizationRouter = createTRPCRouter({
 			}),
 		)
 		.mutation(async ({ ctx, input }) => {
-			// make sure the user is member of the organization
-			await checkUserOrganizationRole({
-				ctx,
-				organizationId: input.organizationId,
-				minimumRequiredRole: Role.ADMIN,
-			});
-			const caller = networkRouter.createCaller(ctx);
-			// make sure the user is the owner of the organization
 			const org = await ctx.prisma.organization.findUnique({
 				where: {
 					id: input.organizationId,
 				},
-				include: {
-					networks: true,
+				select: {
+					orgName: true,
+					ownerId: true,
+					networks: { select: { nwid: true } },
+					settings: { select: { allowAdminDelete: true } },
 				},
 			});
-			if (org?.ownerId !== ctx.session.user.id) {
-				throw new Error("You are not the owner of this organization.");
+			const owner =
+				org &&
+				(await ctx.prisma.user.findUnique({
+					where: { id: org.ownerId },
+					select: { id: true },
+				}));
+			// Unless any instance admin may delete the organization, only the owner
+			// can. Nothing is written before this is decided.
+			if (
+				!org ||
+				!anyAdminMayDeleteOrganization({
+					ownerExists: owner !== null,
+					allowAdminDelete: org.settings?.allowAdminDelete,
+				})
+			) {
+				await checkUserOrganizationRole({
+					ctx,
+					organizationId: input.organizationId,
+					minimumRequiredRole: Role.ADMIN,
+				});
+				if (org?.ownerId !== ctx.session.user.id) {
+					throw new Error("You are not the owner of this organization.");
+				}
 			}
 			// delete all networks on the controller
-			for (const nw of org.networks) {
-				await caller.deleteNetwork({
-					nwid: nw.nwid,
+			for (const { nwid } of org.networks) {
+				await deleteNetworkWithoutAccessCheck(ctx, {
+					nwid,
 					organizationId: input.organizationId,
 				});
+				// tell open network pages, as network.deleteNetwork does
+				ctx.wss?.to(networkMembersChannel(nwid)).emit(networkMembersChannel(nwid));
 			}
 
 			return await ctx.prisma.$transaction(async (prisma) => {
@@ -208,6 +228,14 @@ export const organizationRouter = createTRPCRouter({
 				await prisma.activityLog.deleteMany({
 					where: {
 						organizationId: input.organizationId,
+					},
+				});
+
+				// Without an organization, so the row outlives it in the instance log
+				await prisma.activityLog.create({
+					data: {
+						action: `Deleted organization ${org.orgName} (${input.organizationId})`,
+						performedById: ctx.session.user.id,
 					},
 				});
 
@@ -1808,6 +1836,7 @@ export const organizationRouter = createTRPCRouter({
 				organizationId: z.string(),
 				renameNodeGlobally: z.boolean().optional(),
 				networkConfigRole: z.enum([Role.USER, Role.MODERATOR, Role.ADMIN]).optional(),
+				allowAdminDelete: z.boolean().optional(),
 			}),
 		)
 		.mutation(async ({ ctx, input }) => {
@@ -1818,6 +1847,20 @@ export const organizationRouter = createTRPCRouter({
 				minimumRequiredRole: Role.ADMIN,
 			});
 
+			// Only the owner may let others delete the organization
+			if (input.allowAdminDelete !== undefined) {
+				const org = await ctx.prisma.organization.findUnique({
+					where: { id: input.organizationId },
+					select: { ownerId: true },
+				});
+				if (org?.ownerId !== ctx.session.user.id) {
+					return throwError(
+						"Only the owner of the organization can change this setting.",
+						"FORBIDDEN",
+					);
+				}
+			}
+
 			// update organization name
 			return await ctx.prisma.organizationSettings.upsert({
 				where: {
@@ -1827,10 +1870,12 @@ export const organizationRouter = createTRPCRouter({
 					organizationId: input.organizationId,
 					renameNodeGlobally: input.renameNodeGlobally,
 					networkConfigRole: input.networkConfigRole,
+					allowAdminDelete: input.allowAdminDelete,
 				},
 				update: {
 					renameNodeGlobally: input.renameNodeGlobally,
 					networkConfigRole: input.networkConfigRole,
+					allowAdminDelete: input.allowAdminDelete,
 				},
 			});
 		}),

@@ -988,6 +988,8 @@
 			},
 			"listOrganization": {
 				"organizationName": "Organisasjonsnavn:",
+				"owner": "Eier:",
+				"ownerDeleted": "Slettet bruker",
 				"description": "Beskrivelse:",
 				"numberOfMembers": "Antall Medlemmer:",
 				"pendingInvitations": "Ventende Invitasjoner:",
@@ -1378,6 +1380,10 @@
 						}
 					}
 				}
+			},
+			"allowAdminDelete": {
+				"title": "La andre instansadministratorer slette denne organisasjonen",
+				"description": "Når dette er på, kan alle administratorer av denne ZTNET-instansen slette denne organisasjonen med alle nettverkene permanent, også uten å være medlem. Dette kan ikke angres. Bare du som eier kan endre denne innstillingen."
 			},
 			"network": {
 				"globalNodeNaming": {

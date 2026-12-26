@@ -46,7 +46,8 @@ import {
 	runExclusive,
 	wakeMemberStatusSampler,
 } from "~/server/api/services/memberStatusLogService";
-import { USER_SECRET_FIELDS } from "~/server/api/userFields";
+import { ORG_MEMBER_FIELDS, USER_SECRET_FIELDS } from "~/server/api/userFields";
+import { anyAdminMayDeleteOrganization } from "~/server/api/services/organizationService";
 import {
 	deleteUserNetworks,
 	deleteUserWithoutNetworks,
@@ -2197,6 +2198,43 @@ export const adminRouter = createTRPCRouter({
 				throwError(`Upload failed: ${error.message}`);
 			}
 		}),
+	/**
+	 * Every organization on the instance and who owns it. Instance admins are not
+	 * members of all of them, so this returns only what the admin list shows.
+	 */
+	getOrganizations: adminRoleProtectedRoute.query(async ({ ctx }) => {
+		const organizations = await ctx.prisma.organization.findMany({
+			select: {
+				id: true,
+				orgName: true,
+				description: true,
+				ownerId: true,
+				settings: { select: { allowAdminDelete: true } },
+				_count: { select: { users: true } },
+			},
+			orderBy: { createdAt: "desc" },
+		});
+		// ownerId is not a relation, and the user it names may have been deleted
+		const owners = await ctx.prisma.user.findMany({
+			where: { id: { in: organizations.map((org) => org.ownerId) } },
+			select: ORG_MEMBER_FIELDS,
+		});
+
+		return organizations.map(({ ownerId, settings, _count, ...org }) => {
+			const owner = owners.find((user) => user.id === ownerId) ?? null;
+			return {
+				...org,
+				memberCount: _count.users,
+				owner,
+				canDelete:
+					ownerId === ctx.session.user.id ||
+					anyAdminMayDeleteOrganization({
+						ownerExists: owner !== null,
+						allowAdminDelete: settings?.allowAdminDelete,
+					}),
+			};
+		});
+	}),
 	/**
 	 * Every organization on the instance with its quotas and current usage.
 	 * Organizations under a member cap also list their public networks, because
