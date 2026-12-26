@@ -32,7 +32,7 @@ apt update && apt install -y sudo curl lsb-release
 To continue install ztnet on Debian or Ubuntu, run the following command:
 
 ```bash
-curl -s http://install.ztnet.network | sudo bash
+curl -fsSL https://install.ztnet.network | sudo bash
 ```
 
 ## Application Logs
@@ -97,7 +97,7 @@ sudo systemctl disable ztnet
 ## Install a specific version
 If you want to install a specific version of ztnet, you can specify the version like this, change `v0.7.0` to the version you want to install:
 ```bash
-curl -s http://install.ztnet.network | sudo bash -s -- -v v0.7.0
+curl -fsSL https://install.ztnet.network | sudo bash -s -- -v v0.7.0
 ```
 
 ## Testing other branches
@@ -106,14 +106,14 @@ Do not test in production; use a designated testing environment. Database schema
 :::
 If you want to test out a specific branch of ztnet, you can specify the branch like this, change `main` to the branch you want to test:
 ```bash
-curl http://install.ztnet.network | sudo bash -s -- -b main
+curl -fsSL https://install.ztnet.network | sudo bash -s -- -b main
 ```
 
 ## Uninstalling ztnet
 This will remove the ztnet systemd service and the ztnet folder.  
 Postgres, Git and Node.js will not be removed.
 ```bash
-curl -s http://install.ztnet.network | sudo bash -s -- -u
+curl -fsSL https://install.ztnet.network | sudo bash -s -- -u
 ```
 
 ### Development

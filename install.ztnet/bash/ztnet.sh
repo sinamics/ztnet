@@ -394,10 +394,10 @@ function failure() {
       y | Y | yes | YES | Yes) 
         print_status ">>> Generating Report..."
         print_status ">>> Transmitting..."
-        curl --insecure --max-time 10 \
+        curl --max-time 10 \
         -d "$jsonError" \
         -H 'Content-Type: application/json' \
-        -X POST "http://install.ztnet.network/post/error"
+        -X POST "https://install.ztnet.network/post/error"
         ;;
       n | N | no | NO | No ) 
         printf "Exiting! Please create new issue at https://github.com/sinamics/ztnet/issues/new/choose with the above information\n"
@@ -922,6 +922,45 @@ export NODE_OPTIONS=--dns-result-order=ipv4first
  ##      ##       ##    ##  ##     ##    ##     ##  ##       ##    ##  
 ######## ######## ##     ##  #######     ##    #### ######## ##     ## 
 
+# SHA256 of every zerotier-one $ZEROTIER_VERSION package, by codename and
+# architecture. They match the package index that ZeroTier signs with its GPG key
+# (https://download.zerotier.com/debian/<codename>). Changing ZEROTIER_VERSION
+# means replacing this list too, otherwise the installer refuses the package.
+zerotier_package_sha256() {
+  case "$1" in
+    artful/amd64) echo "6877e9428f56d5cf7f1c673a3d6fe178ff6401d7fc2fb1a146b0dcee77ee62ed" ;;
+    artful/arm64) echo "fb192f5cc9613c17e8e4412a18aa15908538b0f05f0bd9c3afc92b312079261f" ;;
+    bionic/amd64) echo "1c570b5d5e29366e4652fa602ff915210af6f8215ed427772ea24e3ef803cae7" ;;
+    bionic/arm64) echo "3c1b4a9323bb7bfba9e87106ce165b5d1921e8693bb278f3561aca3b9ccbe844" ;;
+    bookworm/amd64) echo "4be52f75df3557da57cf09979366a316cbe9bde618008d1031ccaa3babd163a0" ;;
+    bookworm/arm64) echo "69c34234eb41565e2cd9bc7c2b7652b9a3eeae13f299a5ecbad2ec20e57e6095" ;;
+    bullseye/amd64) echo "73b7df7dd0cdb07287d3e6f413ed58f316a487a9b2cafcc29963f1cb0679555e" ;;
+    bullseye/arm64) echo "c3af513dec9daf1ff732f5491d91515464691fa9cbe688abed9a545d34a12f31" ;;
+    buster/amd64) echo "bfa410090154626b980022bf5e5d40076d504c9a16d5a1c3fbc4264c9f28f467" ;;
+    buster/arm64) echo "57c9a7b630c9b7cdd2eedd7e78577a96483a390bce2b154382af8694c8c19572" ;;
+    disco/amd64) echo "916dceec0467788d30a0fa7862259fd5fa267ec3ca47d07c1f6473fd22a43dcf" ;;
+    disco/arm64) echo "ba2242ee6adbcc19dc1ea64a9bfd5b4dff5df8fd2080c78eeff3d046c81b0ae1" ;;
+    focal/amd64) echo "1215ecba5919f58a8ad716096ab1fc792c3ee9f6319fe3e41426a69eb95a4d3d" ;;
+    focal/arm64) echo "8ea3e738227f89c4722b6f4c4d67bfb2623c0a08283c555aa2e77aa5c46ac529" ;;
+    jammy/amd64) echo "568b90d95e6269679136e6cc97be6892aee1fe46e498922a3eea5d48b9e766c8" ;;
+    jammy/arm64) echo "4433868faf984319d745b5682a5c8efbb4cd960fde0bed4533bf2cd0829bff79" ;;
+    jessie/amd64) echo "9449237564533e6743e16e04ef3eadf322785f897d3f6372d511d1b7b4251761" ;;
+    jessie/arm64) echo "9e4f34727dff24ba2fcffff4a5f293c7001adba945355133497b4c7c37647434" ;;
+    mantic/amd64) echo "a79e7a7adc7353893c7c538898ead2b32b838d329944ac6e83c7930454ff787a" ;;
+    mantic/arm64) echo "59e9fc339abb7e88bd8b5ae2033026d4a4d08d33b9388867d608263ec71918b1" ;;
+    noble/amd64) echo "fe7851d4eb99af38822939241f85070287f167ecaa3cf38bf4d075121631265f" ;;
+    noble/arm64) echo "e58dc82e401c51198617c15618779075c458fd706c7cb9bf261241ae60cf54e4" ;;
+    stretch/amd64) echo "5add1bd772316688dfed8e4efe306d8df8af3776f1082b5bf7d10225a4d10259" ;;
+    stretch/arm64) echo "4dbc0408be0d98aeb209d822f17c2d768153b21852009cf9fff28b1dfe9f139f" ;;
+    xenial/amd64) echo "72b5d399b7d78019b5150f5836caa6ff99cd3f42e05cbbd052f7e612db2870c8" ;;
+    xenial/arm64) echo "10db181832f5b14ca3fe4151abf531573dcac6e26a8db6f216110ddb08fe92df" ;;
+    yakkety/amd64) echo "22dbd168f885f3e77e5e058b572cd851de3b9f54925187a904565f065834bbfe" ;;
+    yakkety/arm64) echo "44a947990323acf741bcec5e357091ac180323a46e1998684e4beb5831396a75" ;;
+    zesty/amd64) echo "05c6604d5bc39fff20e50c62f3c1f8ed3311edde1e7c2376d5456b57b9cf045c" ;;
+    zesty/arm64) echo "a4878e0351ff9a0ffe65a207fdfa98ae96da60eaad893e4ff4a80c9e927bc9f5" ;;
+  esac
+}
+
 setup_zerotier(){
   # Install ZeroTier version
   if ! command_exists zerotier-cli; then
@@ -972,6 +1011,19 @@ setup_zerotier(){
 
       # -f makes curl fail on a missing package instead of writing an HTML error page to disk.
       $STD curl -fsSL -o "$TEMP_INSTALL_DIR/$ZT_PACKAGE" "$ZT_RELEASE_URL/$DISTRO_CODENAME/$ZT_PACKAGE"
+
+      # The package is installed as root, so refuse anything but the exact file ZeroTier released.
+      ZT_EXPECTED_SHA256=$(zerotier_package_sha256 "$DISTRO_CODENAME/$ARCH")
+      ZT_ACTUAL_SHA256=$(sha256sum "$TEMP_INSTALL_DIR/$ZT_PACKAGE" | cut -d' ' -f1)
+      if [ -z "$ZT_EXPECTED_SHA256" ] || [ "$ZT_ACTUAL_SHA256" != "$ZT_EXPECTED_SHA256" ]; then
+          printf "\n${RED}The ZeroTier package failed its checksum check and was not installed.${NC}\n" >&2
+          printf "  File:     %s\n" "$ZT_RELEASE_URL/$DISTRO_CODENAME/$ZT_PACKAGE" >&2
+          printf "  Expected: %s\n" "${ZT_EXPECTED_SHA256:-no known checksum for $DISTRO_CODENAME/$ARCH}" >&2
+          printf "  Got:      %s\n" "$ZT_ACTUAL_SHA256" >&2
+          rm -f "$TEMP_INSTALL_DIR/$ZT_PACKAGE"
+          exit 1
+      fi
+
       $STD sudo dpkg -i "$TEMP_INSTALL_DIR/$ZT_PACKAGE"
       $STD sudo apt-get install -f -y  # Fix any dependency issues
       

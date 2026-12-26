@@ -14,7 +14,7 @@ This is the code and installation scripts running at install.ztnet.network.
    **!NOTE:** if you system does not have sudo installed, you will need to run the script as root and remove the sudo from the command below.
 
    ```bash
-   curl -s http://install.ztnet.network | sudo bash
+   curl -fsSL https://install.ztnet.network | sudo bash
    ```
 
 4. Follow any on-screen instructions to complete the installation.
