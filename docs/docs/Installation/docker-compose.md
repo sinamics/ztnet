@@ -28,7 +28,7 @@ sudo sh get-docker.sh
 
 # Docker Compose
 ### Services
-- **Postgres**: Database. **Change `POSTGRES_PASSWORD` for security**.
+- **Postgres**: Database. Needs a unique `POSTGRES_PASSWORD`, see [Setup](#setup).
 - **ZeroTier**: Zerotier Docker service.
 - **ZTNET**: Main app, depends on both `postgres` and `zerotier`.
 
@@ -55,6 +55,15 @@ echo "NEXTAUTH_SECRET=$(openssl rand -hex 32)" >> .env
 ```
 :::
 
+:::warning IMPORTANT
+
+**POSTGRES_PASSWORD** is the database password. For a new install, create a unique one in the same `.env` file before the first start:
+```bash
+echo "POSTGRES_PASSWORD=$(openssl rand -hex 32)" >> .env
+```
+PostgreSQL only reads it when it creates the database. For an existing install, keep the current password, see [Updating](#updating-ztnet-application).
+:::
+
 
 ```yml title="Create a docker-compose.yml file and populate it as follows:"
 services:
@@ -64,7 +73,10 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      # !! Important !! Create a unique password once, before the first start, in a .env file next to this file:
+      #   echo "POSTGRES_PASSWORD=$(openssl rand -hex 32)" >> .env
+      # Updating an existing install? Keep the password you already use, see https://ztnet.network/installation/docker-compose
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in a .env file next to docker-compose.yml. Existing install: use its current password (postgres if you never changed it), see https://ztnet.network/installation/docker-compose}"
       POSTGRES_DB: ztnet
     volumes:
       - postgres-data:/var/lib/postgresql/data
@@ -105,7 +117,7 @@ services:
       POSTGRES_HOST: postgres
       POSTGRES_PORT: 5432
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}" # Same value as in the postgres service
       POSTGRES_DB: ztnet
       NEXTAUTH_URL: "http://localhost:3000" # !! Important !! Set the NEXTAUTH_URL environment variable to the canonical URL or IP of your site with port 3000
       # !! Important !! NEXTAUTH_SECRET must be a unique random value. Create it once in a .env file next to this file:
@@ -172,7 +184,7 @@ To change the `NEXTAUTH_URL` in docker-compose.yml, you can use this command tha
 sed -i "s|http://localhost:3000|http://$(hostname -I | cut -d' ' -f1):3000|" docker-compose.yml
 ```
 
-Before the first start, create the `.env` file with your `NEXTAUTH_SECRET` as described in [Setup](#setup).
+Before the first start, create the `.env` file with your `NEXTAUTH_SECRET` and `POSTGRES_PASSWORD` as described in [Setup](#setup).
 
 To launch ZTNET, execute the following command in your `docker-compose.yml` directory:
 ```bash
@@ -200,6 +212,21 @@ docker compose up -d
 
 Keep your existing `NEXTAUTH_SECRET` when updating. Changing it signs every user out and invalidates two factor authentication and API tokens.
 If you replace your `docker-compose.yml` with the current version and your install used the old example value, add `NEXTAUTH_SECRET=random_secret` to `.env` so it keeps working. Moving to a unique secret is still recommended once you can accept users signing in again and setting up two factor authentication and API tokens again.
+
+Keep your existing `POSTGRES_PASSWORD` too. If you replace your `docker-compose.yml` with the current version, first add the password from your old file to `.env`, for example `POSTGRES_PASSWORD=postgres` if you never changed it. A different value does not change the database password, it only stops ZTNET from connecting.
+
+### Change the database password
+1. Set the new password in the database. Generate one with `openssl rand -hex 32` and paste it when asked:
+   ```bash
+   docker compose exec postgres psql -U postgres -c '\password postgres'
+   ```
+2. Set `POSTGRES_PASSWORD` in `.env` to the same value.
+3. Restart with the new password:
+   ```bash
+   docker compose up -d
+   ```
+
+If the ZTNET log repeats `password authentication failed` and `Postgres is unavailable - sleeping`, the two values differ. Run step 1 again with the password from `.env`. Your data is not affected.
 
 ## Application Logs
 To view the ZTNET server logs:

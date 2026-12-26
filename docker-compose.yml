@@ -5,7 +5,10 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      # !! Important !! Create a unique password once, before the first start, in a .env file next to this file:
+      #   echo "POSTGRES_PASSWORD=$(openssl rand -hex 32)" >> .env
+      # Updating an existing install? Keep the password you already use, see https://ztnet.network/installation/docker-compose
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in a .env file next to docker-compose.yml. Existing install: use its current password (postgres if you never changed it), see https://ztnet.network/installation/docker-compose}"
       POSTGRES_DB: ztnet
     volumes:
       - postgres-data:/var/lib/postgresql/data
@@ -46,7 +49,7 @@ services:
       POSTGRES_HOST: postgres
       POSTGRES_PORT: 5432
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}" # Same value as in the postgres service
       POSTGRES_DB: ztnet
       NEXTAUTH_URL: "http://localhost:3000" # !! Important !! Set the NEXTAUTH_URL environment variable to the canonical URL or IP of your site with port 3000
       # !! Important !! NEXTAUTH_SECRET must be a unique random value. Create it once in a .env file next to this file:
