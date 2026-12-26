@@ -835,6 +835,7 @@ export const networkRouter = createTRPCRouter({
 				await ctx.prisma.routes.update({
 					where: {
 						id: input.updateParams.routeId,
+						networkId: input.nwid,
 					},
 					data: {
 						notes: note,

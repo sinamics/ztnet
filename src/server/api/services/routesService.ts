@@ -89,6 +89,14 @@ export const syncNetworkRoutes = async ({
 		const seenDeleteKeys = new Set<string>();
 		for (const [key, dbRoute] of existingRouteMap) {
 			if (!newRouteMap.has(key) && !seenDeleteKeys.has(dbRoute.id)) {
+				// A changed gateway looks like one route removed and one added for the same
+				// target. Update the row instead, so the route keeps its id and note.
+				const changedIndex = routesToCreate.findIndex((r) => r.target === dbRoute.target);
+				if (changedIndex !== -1) {
+					const [changedRoute] = routesToCreate.splice(changedIndex, 1);
+					routesToUpdate.push({ ...changedRoute, id: dbRoute.id });
+					continue;
+				}
 				routesToDelete.push(dbRoute.id);
 				seenDeleteKeys.add(dbRoute.id);
 			}
