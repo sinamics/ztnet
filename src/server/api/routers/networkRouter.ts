@@ -9,6 +9,7 @@ import { sendMailWithTemplate } from "~/utils/mail";
 import type { TagsByName, NetworkEntity, RoutesEntity } from "~/types/local/network";
 import type { MemberEntity, CapabilitiesByName } from "~/types/local/member";
 import type { CentralNetwork } from "~/types/central/network";
+import type { UserContext } from "~/types/ctx";
 import {
 	checkNetworkAccess,
 	checkNetworkConfigAccess,
@@ -72,6 +73,99 @@ const RouteSchema = z.object({
 });
 
 const RoutesArraySchema = z.array(RouteSchema);
+
+/**
+ * Deletes a network from the controller and the database, logs it and notifies.
+ * The caller must have checked access to the network first.
+ */
+export const deleteNetworkWithoutAccessCheck = async (
+	ctx: UserContext,
+	{
+		nwid,
+		central = false,
+		organizationId,
+	}: { nwid: string; central?: boolean; organizationId: string | null },
+) => {
+	// Read the name for the notification now, the row is gone after the deletion
+	const networkToDelete = organizationId
+		? await ctx.prisma.network.findFirst({
+				where: { nwid, organizationId },
+				select: { name: true },
+			})
+		: null;
+
+	try {
+		await removeNetworkFromController(ctx, nwid, central);
+
+		// If the network is not central, delete it from the organization
+		if (!central && organizationId) {
+			await ctx.prisma.network.deleteMany({
+				where: {
+					organizationId,
+					nwid,
+				},
+			});
+		}
+
+		// If no organizationId is provided, delete network owned by the user
+		if (!organizationId) {
+			await ctx.prisma.network.deleteMany({
+				where: {
+					authorId: ctx.session.user.id,
+					nwid,
+				},
+			});
+		}
+		// Log the action
+		await ctx.prisma.activityLog.create({
+			data: {
+				action: `Deleted network ${nwid}`,
+				performedById: ctx.session.user.id,
+				organizationId,
+			},
+		});
+	} catch (error) {
+		if (error instanceof z.ZodError) {
+			return throwError(`Invalid routes provided ${error.message}`);
+		}
+		throw error;
+	}
+
+	try {
+		// Send webhook
+		await sendWebhook<NetworkDeleted>({
+			hookType: HookType.NETWORK_DELETED,
+			organizationId: organizationId ?? undefined,
+			userId: ctx.session.user.id,
+			userEmail: ctx.session.user.email,
+			networkId: nwid,
+		});
+	} catch (error) {
+		// add error messge that webhook failed
+		throwError(error.message);
+	}
+
+	// Send notification to organization admins if this is an organization network
+	if (organizationId) {
+		try {
+			const { sendOrganizationAdminNotification } = await import(
+				"~/utils/organizationNotifications"
+			);
+			await sendOrganizationAdminNotification({
+				organizationId,
+				eventType: "NETWORK_DELETED",
+				eventData: {
+					actorEmail: ctx.session.user.email,
+					actorName: ctx.session.user.name,
+					networkId: nwid,
+					networkName: networkToDelete?.name || nwid,
+				},
+			});
+		} catch (_error) {
+			// Don't fail the operation if notification fails
+		}
+	}
+};
 
 export const networkRouter = createTRPCRouter({
 	getUserNetworks: protectedProcedure
@@ -577,86 +671,11 @@ export const networkRouter = createTRPCRouter({
 			// Check if the user has permission to access this network
 			const organizationId = await checkNetworkAccess(ctx, input.nwid, Role.USER);
 
-			// Read the name for the notification now, the row is gone after the deletion
-			const networkToDelete = organizationId
-				? await ctx.prisma.network.findFirst({
-						where: { nwid: input.nwid, organizationId },
-						select: { name: true },
-					})
-				: null;
-
-			try {
-				await removeNetworkFromController(ctx, input.nwid, input.central);
-
-				// If the network is not central, delete it from the organization
-				if (!input.central && organizationId) {
-					await ctx.prisma.network.deleteMany({
-						where: {
-							organizationId,
-							nwid: input.nwid,
-						},
-					});
-				}
-
-				// If no organizationId is provided, delete network owned by the user
-				if (!organizationId) {
-					await ctx.prisma.network.deleteMany({
-						where: {
-							authorId: ctx.session.user.id,
-							nwid: input.nwid,
-						},
-					});
-				}
-				// Log the action
-				await ctx.prisma.activityLog.create({
-					data: {
-						action: `Deleted network ${input.nwid}`,
-						performedById: ctx.session.user.id,
-						organizationId,
-					},
-				});
-			} catch (error) {
-				if (error instanceof z.ZodError) {
-					return throwError(`Invalid routes provided ${error.message}`);
-				}
-				throw error;
-			}
-
-			try {
-				// Send webhook
-				await sendWebhook<NetworkDeleted>({
-					hookType: HookType.NETWORK_DELETED,
-					organizationId: organizationId ?? undefined,
-					userId: ctx.session.user.id,
-					userEmail: ctx.session.user.email,
-					networkId: input.nwid,
-				});
-			} catch (error) {
-				// add error messge that webhook failed
-				throwError(error.message);
-			}
-
-			// Send notification to organization admins if this is an organization network
-			if (organizationId) {
-				try {
-					const { sendOrganizationAdminNotification } = await import(
-						"~/utils/organizationNotifications"
-					);
-					await sendOrganizationAdminNotification({
-						organizationId,
-						eventType: "NETWORK_DELETED",
-						eventData: {
-							actorEmail: ctx.session.user.email,
-							actorName: ctx.session.user.name,
-							networkId: input.nwid,
-							networkName: networkToDelete?.name || input.nwid,
-						},
-					});
-				} catch (_error) {
-					// Don't fail the operation if notification fails
-				}
-			}
-
+			await deleteNetworkWithoutAccessCheck(ctx, {
+				nwid: input.nwid,
+				central: input.central,
+				organizationId,
+			});
 			return true;
 		}),
 

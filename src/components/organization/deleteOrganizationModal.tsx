@@ -18,12 +18,12 @@ const DeleteOrganizationModal = ({ org }) => {
 
 	const closeModal = useModalStore((state) => state.closeModal);
 
-	const { refetch: refetchOrg } = api.org.getAllOrg.useQuery();
+	const utils = api.useUtils();
 
 	const { mutate: deleteOrg } = api.org.deleteOrg.useMutation({
 		onError: handleApiError,
 		onSuccess: handleApiSuccess({
-			actions: [refetchOrg, closeModal],
+			actions: [() => void utils.admin.invalidate(), closeModal],
 			toastMessage: m("organizationDeleted"),
 		}),
 	});

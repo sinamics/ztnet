@@ -17,6 +17,8 @@ Every member of an organization has a role in it. An organization admin picks th
 | **USER** | Everything above, plus create, change and delete networks and manage their members. |
 | **ADMIN** | Everything above, plus manage the organization, its users and its settings. |
 
+The owner of an organization always keeps the ADMIN role in it.
+
 Routes, DNS, IP assignment and flow rules need USER by default. An organization admin can raise that under the organization's **Network** settings.
 
 ## AUTHORIZE_ONLY
@@ -26,6 +28,16 @@ Use this role for people who add new devices but should not be able to change th
 The role only works on devices that are in the member list. It cannot add a device by its ID before the device has joined, and it cannot restore a stashed or deleted device.
 
 If the organization has a [limit on authorized members](/usage/organization-quotas/), it applies to this role as well.
+
+## Deleting an organization
+
+Instance administrators see every organization and its owner under **Admin** -> **Organization**. Being listed there gives no access to the inside of an organization.
+
+Only the owner can delete an organization, and must be an instance administrator to do so. The owner can let the other instance administrators delete it too, with **Let other instance admins delete this organization** on the organization's **Settings** tab. It is off by default. When it is on, any instance administrator can permanently delete the organization with all its networks, also without being a member.
+
+If the owner's account has been deleted, any instance administrator can delete the organization, whatever the setting says. An owner who only lost the instance administrator role is still the owner, so the setting still applies.
+
+The instance activity log records who deleted an organization.
 
 ## Downgrading ZTNET
 

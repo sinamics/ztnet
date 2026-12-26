@@ -48,6 +48,7 @@ const RetentionSetting = () => {
 			label={t("label")}
 			description={t("description", RETENTION)}
 			size="sm"
+			rootFormClassName="pt-2"
 			placeholder={days ? t("value", { days }) : t("keepAll")}
 			fields={[
 				{
@@ -124,7 +125,7 @@ const ActivityLogTable = () => {
 	const filtered = Object.values(filters).some(Boolean);
 
 	return (
-		<div className="space-y-4">
+		<div className="space-y-4 p-5 sm:p-3">
 			<RetentionSetting />
 			<p className="text-sm text-gray-500">{t("description")}</p>
 			<div className="flex flex-wrap items-end gap-3">
@@ -223,7 +224,7 @@ const ActivityLogTable = () => {
 					{filtered ? t("emptyFiltered") : t("empty")}
 				</p>
 			) : (
-				<div className="overflow-x-auto rounded-lg border border-base-300">
+				<div className="w-0 min-w-full overflow-x-auto rounded-lg border border-base-300">
 					<table className="table table-sm">
 						<thead>
 							<tr>
@@ -241,12 +242,12 @@ const ActivityLogTable = () => {
 									</td>
 									<td>
 										<span className="font-medium">{log.performedBy.name}</span>
-										<span className="ml-2 text-xs text-gray-500">
+										<span className="block text-xs text-gray-500">
 											{log.performedBy.email}
 										</span>
 									</td>
 									<td>{log.organization?.orgName ?? t("personal")}</td>
-									<td className="break-all">{log.action}</td>
+									<td className="min-w-72 [overflow-wrap:anywhere]">{log.action}</td>
 								</tr>
 							))}
 						</tbody>
