@@ -166,20 +166,20 @@ export const SecuredPrivateApiRoute = (
 	handler: UserApiHandler,
 ) => {
 	return async (req: NextApiRequest, res: NextApiResponse) => {
-		const validatedRequest = ApiRequestSchema.parse(req);
-
-		const apiKey = validatedRequest.headers["x-ztnet-auth"] as string;
-		const networkId = validatedRequest.query?.id as string;
-		const memberId = validatedRequest.query?.memberId as string;
-		const body = validatedRequest.body;
-
-		const mergedOptions = {
-			// Set networkId as required by default
-			requireNetworkId: true,
-			...options,
-		};
-
 		try {
+			const validatedRequest = ApiRequestSchema.parse(req);
+
+			const apiKey = validatedRequest.headers["x-ztnet-auth"] as string;
+			const networkId = validatedRequest.query?.id as string;
+			const memberId = validatedRequest.query?.memberId as string;
+			const body = validatedRequest.body;
+
+			const mergedOptions = {
+				// Set networkId as required by default
+				requireNetworkId: true,
+				...options,
+			};
+
 			if (!apiKey) {
 				return res.status(400).json({ error: "API Key is required" });
 			}
