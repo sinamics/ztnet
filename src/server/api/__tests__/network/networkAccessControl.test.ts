@@ -106,6 +106,7 @@ describe("Route notes", () => {
 		jest.clearAllMocks();
 		mockPersonalNetwork("owner-user-id");
 		prisma.activityLog.create = jest.fn().mockResolvedValue({});
+		prisma.routes.findFirst = jest.fn().mockResolvedValue({ target: "192.0.2.0/24" });
 		prisma.routes.update = jest.fn().mockResolvedValue({});
 
 		await createCaller(ownerSession).network.managedRoutes({
