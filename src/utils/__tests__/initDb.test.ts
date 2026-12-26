@@ -15,7 +15,7 @@ describe("init-db.sh", () => {
 		// Stand-ins for the database clients. psql records the password it was given.
 		const psql = '#!/bin/bash\nprintf %s "$PGPASSWORD" > psql-password\n';
 		fs.writeFileSync(path.join(dir, "psql"), psql, { mode: 0o755 });
-		fs.writeFileSync(path.join(dir, "npx"), "#!/bin/bash\n", { mode: 0o755 });
+		fs.writeFileSync(path.join(dir, "prisma"), "#!/bin/bash\n", { mode: 0o755 });
 	});
 
 	afterEach(() => {
