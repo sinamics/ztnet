@@ -8,6 +8,7 @@ import {
 	useTrpcApiSuccessHandler,
 } from "~/hooks/useTrpcApiHandler";
 import { useEventPaging } from "~/components/memberStatusLog/useEventPaging";
+import { formatLogAction } from "~/utils/activityLog";
 import { api } from "~/utils/api";
 import { useModalStore } from "~/utils/store";
 
@@ -121,7 +122,10 @@ const ActivityLogTable = () => {
 		},
 		{ placeholderData: (previous) => previous },
 	);
-	const logs = data?.logs ?? [];
+	const logs = (data?.logs ?? []).map((log) => ({
+		...log,
+		action: formatLogAction(log.action),
+	}));
 	const filtered = Object.values(filters).some(Boolean);
 
 	return (
@@ -234,7 +238,7 @@ const ActivityLogTable = () => {
 								<th>{t("columns.action")}</th>
 							</tr>
 						</thead>
-						<tbody>
+						<tbody className="whitespace-pre-line">
 							{logs.map((log) => (
 								<tr key={log.id} className="hover">
 									<td className="whitespace-nowrap">
