@@ -678,6 +678,25 @@ describe("admin.getOrganizationQuotas public network check", () => {
 	});
 });
 
+describe("activity log of organization settings", () => {
+	it.each([
+		[{ orgName: "Example" }, ["Updated organization Name: Example"]],
+		[{ orgDescription: "Lab" }, ["Updated the organization's description"]],
+		[{ orgDescription: "" }, ["Updated the organization's description"]],
+		[
+			{ orgName: "Example", orgDescription: "Lab" },
+			["Updated organization Name: Example; Updated the organization's description"],
+		],
+		[{}, []],
+	])("logs what %j changes", async (input, actions) => {
+		const prisma = buildPrisma();
+		await callerFor(prisma).org.updateMeta({ organizationId: ORG, ...input });
+		expect(
+			prisma.activityLog.create.mock.calls.map(([args]) => args.data.action),
+		).toEqual(actions);
+	});
+});
+
 describe("organization procedures cannot write quotas", () => {
 	it("updateMeta drops quota fields sent by an organization admin", async () => {
 		const prisma = buildPrisma();

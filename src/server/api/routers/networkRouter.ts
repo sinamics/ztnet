@@ -817,18 +817,32 @@ export const networkRouter = createTRPCRouter({
 			// Routes need the organization's network configuration role; other roles can view them
 			const organizationId = await checkNetworkConfigAccess(ctx, input.nwid);
 
+			const { note, via, routeId } = input.updateParams;
+
+			// Editing the note or via of one route sends that field without the route list
+			const editedRoute =
+				!input.updateParams.routes && routeId
+					? await ctx.prisma.routes.findFirst({
+							where: { id: routeId, networkId: input.nwid },
+							select: { target: true },
+						})
+					: null;
+
+			const changed = editedRoute
+				? `route ${editedRoute.target} in network ${input.nwid}`
+				: `network ${input.nwid} managed routes`;
+
 			// Log the action
 			await ctx.prisma.activityLog.create({
 				data: {
-					action: `Changed network ${input.nwid} managed routes to ${JSON.stringify(
-						input.updateParams.routes,
+					// fields that are not edited are undefined, which leaves them out of the JSON
+					action: `Changed ${changed} to ${JSON.stringify(
+						input.updateParams.routes ?? { note, gateway: via },
 					)}`,
 					performedById: ctx.session.user.id,
 					organizationId,
 				},
 			});
-
-			const { note, via } = input.updateParams;
 
 			// if note, add it to the database
 			if (typeof note === "string") {
@@ -911,7 +925,7 @@ export const networkRouter = createTRPCRouter({
 				data: {
 					action: `Changed network ${input.nwid} IP assignment to ${JSON.stringify(
 						input.updateParams.routes,
-					)})}`,
+					)}`,
 					performedById: ctx.session.user.id,
 					organizationId,
 				},
@@ -1294,7 +1308,7 @@ export const networkRouter = createTRPCRouter({
 				data: {
 					action: `Changed network ${input.nwid} DNS to ${JSON.stringify(
 						input.updateParams,
-					)})}`,
+					)}`,
 					performedById: ctx.session.user.id,
 					organizationId,
 				},

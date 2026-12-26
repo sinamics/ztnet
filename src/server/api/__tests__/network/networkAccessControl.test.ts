@@ -448,6 +448,66 @@ describe("checkNetworkAccess - helper behavior via endpoints", () => {
 	});
 });
 
+describe("Activity log text of network settings", () => {
+	const loggedAction = () =>
+		(prisma.activityLog.create as jest.Mock).mock.calls[0][0].data.action;
+
+	beforeEach(() => {
+		jest.clearAllMocks();
+		mockPersonalNetwork("owner-user-id");
+		prisma.activityLog.create = jest.fn().mockResolvedValue({});
+		prisma.routes.findFirst = jest.fn().mockResolvedValue({ target: "192.0.2.0/24" });
+		prisma.routes.findMany = jest.fn().mockResolvedValue([]);
+		prisma.routes.update = jest.fn().mockResolvedValue({});
+	});
+
+	it.each([
+		[{ note: "printer\nsubnet" }, '{"note":"printer\\nsubnet"}'],
+		[{ note: "" }, '{"note":""}'],
+		[{ via: "10.1.0.1" }, '{"gateway":"10.1.0.1"}'],
+		[{ via: null }, '{"gateway":null}'],
+		[{ note: "office", via: "10.1.0.1" }, '{"note":"office","gateway":"10.1.0.1"}'],
+	])("names the route and only the changed fields for %j", async (change, json) => {
+		await createCaller(ownerSession).network.managedRoutes({
+			nwid: "test-nwid",
+			updateParams: { ...change, routeId: "route-1" },
+		});
+
+		expect(loggedAction()).toBe(
+			`Changed route 192.0.2.0/24 in network test-nwid to ${json}`,
+		);
+		expect(prisma.routes.findFirst).toHaveBeenCalledWith(
+			expect.objectContaining({ where: { id: "route-1", networkId: "test-nwid" } }),
+		);
+	});
+
+	it("logs the whole list when the routes change", async () => {
+		await createCaller(ownerSession).network.managedRoutes({
+			nwid: "test-nwid",
+			updateParams: { routes: [{ target: "10.1.0.0/24", via: null }] },
+		});
+
+		expect(loggedAction()).toBe(
+			'Changed network test-nwid managed routes to [{"target":"10.1.0.0/24","via":null}]',
+		);
+	});
+
+	it("ends DNS and IP assignment entries with valid JSON", async () => {
+		const caller = createCaller(ownerSession);
+		await caller.network.dns({ nwid: "test-nwid", updateParams: { clearDns: true } });
+		expect(loggedAction()).toBe('Changed network test-nwid DNS to {"clearDns":true}');
+
+		(prisma.activityLog.create as jest.Mock).mockClear();
+		await caller.network.easyIpAssignment({
+			nwid: "test-nwid",
+			updateParams: { routes: [{ target: "10.1.0.0/24" }] },
+		});
+		expect(loggedAction()).toBe(
+			'Changed network test-nwid IP assignment to [{"target":"10.1.0.0/24"}]',
+		);
+	});
+});
+
 describe("Member router access control", () => {
 	beforeEach(() => {
 		jest.clearAllMocks();
