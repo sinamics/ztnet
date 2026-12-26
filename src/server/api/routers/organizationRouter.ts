@@ -703,6 +703,21 @@ export const organizationRouter = createTRPCRouter({
 				});
 			}
 
+			// The owner needs ADMIN to manage and delete the organization. Setting it
+			// back to ADMIN stays possible, for owners whose role was changed before.
+			if (input.role !== Role.ADMIN) {
+				const org = await ctx.prisma.organization.findUnique({
+					where: { id: input.organizationId },
+					select: { ownerId: true },
+				});
+				if (org?.ownerId === input.userId) {
+					return throwError(
+						"You cannot change the role of the organization owner.",
+						"FORBIDDEN",
+					);
+				}
+			}
+
 			// get the user name and current role
 			const user = await ctx.prisma.user.findUnique({
 				where: {

@@ -17,6 +17,8 @@ Every member of an organization has a role in it. An organization admin picks th
 | **USER** | Everything above, plus create, change and delete networks and manage their members. |
 | **ADMIN** | Everything above, plus manage the organization, its users and its settings. |
 
+The owner of an organization always keeps the ADMIN role in it.
+
 Routes, DNS, IP assignment and flow rules need USER by default. An organization admin can raise that under the organization's **Network** settings.
 
 ## AUTHORIZE_ONLY
