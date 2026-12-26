@@ -1016,11 +1016,11 @@ setup_zerotier(){
       ZT_EXPECTED_SHA256=$(zerotier_package_sha256 "$DISTRO_CODENAME/$ARCH")
       ZT_ACTUAL_SHA256=$(sha256sum "$TEMP_INSTALL_DIR/$ZT_PACKAGE" | cut -d' ' -f1)
       if [ -z "$ZT_EXPECTED_SHA256" ] || [ "$ZT_ACTUAL_SHA256" != "$ZT_EXPECTED_SHA256" ]; then
+          cleanup
           printf "\n${RED}The ZeroTier package failed its checksum check and was not installed.${NC}\n" >&2
           printf "  File:     %s\n" "$ZT_RELEASE_URL/$DISTRO_CODENAME/$ZT_PACKAGE" >&2
           printf "  Expected: %s\n" "${ZT_EXPECTED_SHA256:-no known checksum for $DISTRO_CODENAME/$ARCH}" >&2
           printf "  Got:      %s\n" "$ZT_ACTUAL_SHA256" >&2
-          rm -f "$TEMP_INSTALL_DIR/$ZT_PACKAGE"
           exit 1
       fi
 
