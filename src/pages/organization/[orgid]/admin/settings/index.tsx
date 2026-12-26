@@ -39,6 +39,13 @@ const OrganizationSettings = ({ user }) => {
 			enabled: !!organizationId,
 		},
 	);
+	const isOwner = !!orgData && orgData.ownerId === user?.id;
+	const { data: orgSettings, refetch: refetchSettings } =
+		api.org.getOrganizationSettings.useQuery({ organizationId }, { enabled: isOwner });
+	const { mutate: updateSettings } = api.org.updateOrganizationSettings.useMutation({
+		onError: handleApiError,
+		onSuccess: () => void refetchSettings(),
+	});
 	const { mutate: updateOrg, isPending: loadingUpdate } = api.org.updateMeta.useMutation({
 		onSuccess: () => {
 			toast.success("Organization updated successfully");
@@ -140,6 +147,31 @@ const OrganizationSettings = ({ user }) => {
 					<div className="divider mt-0 p-0 text-error"></div>
 
 					<div className="space-y-5">
+						{isOwner ? (
+							<div className="flex justify-between gap-5">
+								<div>
+									<label htmlFor="allowAdminDelete" className="block font-medium">
+										{t("organization.settings.allowAdminDelete.title")}
+									</label>
+									<span
+										id="allowAdminDeleteDescription"
+										className="text-sm text-gray-500"
+									>
+										{t("organization.settings.allowAdminDelete.description")}
+									</span>
+								</div>
+								<input
+									id="allowAdminDelete"
+									type="checkbox"
+									aria-describedby="allowAdminDeleteDescription"
+									checked={orgSettings?.allowAdminDelete ?? false}
+									className="checkbox-primary checkbox checkbox-sm"
+									onChange={(e) =>
+										updateSettings({ organizationId, allowAdminDelete: e.target.checked })
+									}
+								/>
+							</div>
+						) : null}
 						<p className="text-sm text-gray-500">
 							Leaving this organization will remove you from all networks and
 							organizations associated with it. This cannot be undone.

@@ -988,6 +988,8 @@
 			},
 			"listOrganization": {
 				"organizationName": "Nom de l'organisation :",
+				"owner": "Propriétaire :",
+				"ownerDeleted": "Utilisateur supprimé",
 				"description": "Description :",
 				"numberOfMembers": "Nombre de membres :",
 				"pendingInvitations": "Invitations en attente :",
@@ -1378,6 +1380,10 @@
 						}
 					}
 				}
+			},
+			"allowAdminDelete": {
+				"title": "Autoriser les autres administrateurs de l'instance à supprimer cette organisation",
+				"description": "Lorsque cette option est activée, tout administrateur de cette instance ZTNET peut supprimer définitivement cette organisation avec tous ses réseaux, même sans en être membre. Cette action est irréversible. Vous seul, en tant que propriétaire, pouvez modifier ce paramètre."
 			},
 			"network": {
 				"globalNodeNaming": {

@@ -988,6 +988,8 @@
 			},
 			"listOrganization": {
 				"organizationName": "组织名称：",
+				"owner": "所有者：",
+				"ownerDeleted": "已删除的用户",
 				"description": "描述：",
 				"numberOfMembers": "成员数量：",
 				"pendingInvitations": "待处理的邀请：",
@@ -1378,6 +1380,10 @@
 						}
 					}
 				}
+			},
+			"allowAdminDelete": {
+				"title": "允许其他实例管理员删除此组织",
+				"description": "启用后，此 ZTNET 实例的任何管理员都可以永久删除此组织及其所有网络，即使不是成员也可以。此操作无法撤消。只有您（所有者）可以更改此设置。"
 			},
 			"network": {
 				"globalNodeNaming": {
