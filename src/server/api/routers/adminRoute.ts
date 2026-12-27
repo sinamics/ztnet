@@ -9,6 +9,7 @@ import { type GlobalOptions, type Prisma, Role } from "@prisma/client";
 import { throwError } from "~/server/helpers/errorHandler";
 import type { ZTControllerNodeStatus } from "~/types/ztController";
 import { execFileSync, execSync } from "node:child_process";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import type { WorldConfig } from "~/types/worldConfig";
 import axios from "axios";
@@ -487,7 +488,11 @@ export const adminRouter = createTRPCRouter({
 		.mutation(async ({ ctx, input }) => {
 			const { secret, expireTime, timesCanUse, groupId } = input;
 
-			const token = jwt.sign({ secret }, process.env.NEXTAUTH_SECRET, {
+			// The code the user has to type is held in the database and checked
+			// there at registration, so it never needs to travel in the link. A JWT
+			// is signed but not encrypted, so anything put in it can be read by
+			// whoever holds the link; carry only a random id instead of the code.
+			const token = jwt.sign({ jti: crypto.randomUUID() }, process.env.NEXTAUTH_SECRET, {
 				expiresIn: `${expireTime}m`,
 			});
 			const url = `${process.env.NEXTAUTH_URL}/locale-redirect?invite=${token}`;
