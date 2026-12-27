@@ -520,9 +520,14 @@ export const authRouter = createTRPCRouter({
 			await ctx.prisma.user.update({
 				where: {
 					id: user.id,
+					email: user.email,
 				},
 				data: {
 					email: input.email || user.email,
+					// Belongs to the address, so it stays only while the address does.
+					emailVerified:
+						user.emailVerified &&
+						(!input.email || normalizeEmail(input.email) === normalizeEmail(user.email)),
 					name: input.name || user.name,
 					hash: newHash ?? user.hash,
 					// Clear the requestChangePassword flag when user changes password
@@ -799,6 +804,7 @@ export const authRouter = createTRPCRouter({
 				await ctx.prisma.user.update({
 					where: {
 						id: user.id,
+						email: user.email,
 					},
 					data: {
 						emailVerified: true,
