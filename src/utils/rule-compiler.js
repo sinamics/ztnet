@@ -269,10 +269,33 @@ function _cleanHex(m) {
 	return m2;
 }
 
-function _renderMatches(mtree, rules, macros, caps, tags, params) {
+// Upper bounds for one rule set, far above what a network can use
+const MAX_SOURCE_LENGTH = 131072;
+const MAX_ELEMENTS = 50000;
+
+// Counts an element after macros are expanded; long ones count for more.
+// Returns false when the rule set is over the limit.
+function _withinLimit(budget, element) {
+	let length = typeof element === "string" ? element.length : 0;
+	budget.left -= 1 + Math.floor(length / 64);
+	return budget.left >= 0;
+}
+
+function _limitError(element) {
+	return [
+		element[1],
+		element[2],
+		"Rule set is too large (more than " +
+			MAX_ELEMENTS +
+			" elements with macros expanded).",
+	];
+}
+
+function _renderMatches(mtree, rules, macros, caps, tags, params, budget) {
 	let not = false;
 	let or = false;
 	for (let k = 0; k < mtree.length; ++k) {
+		if (!_withinLimit(budget, mtree[k][0])) return _limitError(mtree[k]);
 		let match =
 			typeof mtree[k][0] === "string" ? mtree[k][0].toLowerCase() : "";
 		if (match.length === 0 || match === "and") {
@@ -317,6 +340,7 @@ function _renderMatches(mtree, rules, macros, caps, tags, params) {
 				} else {
 					args.push(mtree[k]);
 				}
+				if (!_withinLimit(budget, args[i][0])) return _limitError(mtree[k]);
 			}
 
 			switch (match) {
@@ -613,8 +637,9 @@ function _renderMatches(mtree, rules, macros, caps, tags, params) {
 	return null;
 }
 
-function _renderActions(rtree, rules, macros, caps, tags, params) {
+function _renderActions(rtree, rules, macros, caps, tags, params, budget) {
 	for (let k = 0; k < rtree.length; ++k) {
+		if (!_withinLimit(budget, rtree[k][0])) return _limitError(rtree[k]);
 		let action =
 			typeof rtree[k][0] === "string" ? rtree[k][0].toLowerCase() : "";
 		if (action.length === 0) {
@@ -628,6 +653,7 @@ function _renderActions(rtree, rules, macros, caps, tags, params) {
 				];
 			let macroName = rtree[k + 1][0];
 			++k;
+			if (!_withinLimit(budget, macroName)) return _limitError(rtree[k]);
 
 			let macroParamArray = [];
 			let parenIdx = macroName.indexOf("(");
@@ -660,6 +686,7 @@ function _renderActions(rtree, rules, macros, caps, tags, params) {
 				caps,
 				tags,
 				macroParams,
+				budget,
 			);
 			if (err !== null) return err;
 		} else if (action === "drop" || action === "accept" || action === "break") {
@@ -667,7 +694,15 @@ function _renderActions(rtree, rules, macros, caps, tags, params) {
 			if (k + 1 < rtree.length && Array.isArray(rtree[k + 1][0])) {
 				let mtree = rtree[k + 1];
 				++k;
-				let err = _renderMatches(mtree, rules, macros, caps, tags, params);
+				let err = _renderMatches(
+					mtree,
+					rules,
+					macros,
+					caps,
+					tags,
+					params,
+					budget,
+				);
 				if (err !== null) return err;
 			}
 			rules.push({
@@ -703,6 +738,7 @@ function _renderActions(rtree, rules, macros, caps, tags, params) {
 					caps,
 					tags,
 					params,
+					budget,
 				);
 				if (err !== null) return err;
 				rules.push({
@@ -739,6 +775,7 @@ function _renderActions(rtree, rules, macros, caps, tags, params) {
 					caps,
 					tags,
 					params,
+					budget,
 				);
 				if (err !== null) return err;
 				rules.push({
@@ -768,6 +805,12 @@ function compile(src, rules, caps, tags) {
 	try {
 		if (typeof src !== "string")
 			return [0, 0, '"src" parameter must be a string.'];
+		if (src.length > MAX_SOURCE_LENGTH)
+			return [
+				0,
+				0,
+				"Rule set is too long (more than " + MAX_SOURCE_LENGTH + " characters).",
+			];
 
 		// Pass 1: parse source into a tree of arrays of elements. Each element is a 3-item
 		// tuple consisting of string, line number, and character index in line to enable
@@ -856,6 +899,7 @@ function compile(src, rules, caps, tags) {
 
 		let baseRuleTree = [];
 		let macros = {};
+		let capIds = new Set(Object.values(caps).map((cap) => cap.id));
 		for (let i = 0; i < parsed.length; ++i) {
 			let keyword =
 				typeof parsed[i][0] === "string" ? parsed[i][0].toLowerCase() : null;
@@ -1095,14 +1139,13 @@ function compile(src, rules, caps, tags) {
 								cap[k - 1][2],
 								"Invalid or out of range capability ID.",
 							];
-						for (let cn in caps) {
-							if (caps[cn].id === id)
-								return [
-									cap[k - 1][1],
-									cap[k - 1][2],
-									"Duplicate capability ID.",
-								];
-						}
+						if (capIds.has(id))
+							return [
+								cap[k - 1][1],
+								cap[k - 1][2],
+								"Duplicate capability ID.",
+							];
+						capIds.add(id);
 					} else if (dn === "default") {
 						dfl = true;
 					} else {
@@ -1128,14 +1171,31 @@ function compile(src, rules, caps, tags) {
 
 		// Pass 3: render low-level ZeroTier rules arrays for capabilities and base.
 
+		let budget = { left: MAX_ELEMENTS };
 		for (let capName in caps) {
 			let r = [];
-			let err = _renderActions(caps[capName].rules, r, macros, caps, tags, {});
+			let err = _renderActions(
+				caps[capName].rules,
+				r,
+				macros,
+				caps,
+				tags,
+				{},
+				budget,
+			);
 			if (err !== null) return err;
 			caps[capName].rules = r;
 		}
 
-		let err = _renderActions(baseRuleTree, rules, macros, caps, tags, {});
+		let err = _renderActions(
+			baseRuleTree,
+			rules,
+			macros,
+			caps,
+			tags,
+			{},
+			budget,
+		);
 		if (err !== null) return err;
 
 		return null;
