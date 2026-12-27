@@ -111,8 +111,10 @@ services:
       - zerotier:/var/lib/zerotier-one
     restart: unless-stopped
     ports:
-      - 3000:3000
-    # - 127.0.0.1:3000:3000  <--- Use / Uncomment this line to restrict access to localhost only
+      # Port 3000 is plain HTTP and open on every network interface by default.
+      # To allow only this host, for example behind an HTTPS reverse proxy, add this line to the .env file:
+      #   ZTNET_LISTEN=127.0.0.1:3000
+      - "${ZTNET_LISTEN:-3000}:3000"
     environment:
       POSTGRES_HOST: postgres
       POSTGRES_PORT: 5432
@@ -140,6 +142,8 @@ services:
   # Steps:                                                                   #
   # 1. Replace <YOUR-PUBLIC-HOST-NAME> with your actual public domain name.  #
   # 2. Uncomment the caddy_data volume definition in the volumes section.    #
+  # 3. Set NEXTAUTH_URL to https://<YOUR-PUBLIC-HOST-NAME>, without a port.  #
+  # 4. Add ZTNET_LISTEN=127.0.0.1:3000 to .env to close the HTTP port.       #
   #                                                                          #
   ############################################################################
 
@@ -194,6 +198,15 @@ docker compose up -d
 This action pulls necessary images, initializes the containers, and activates the services.
 Visit `http://localhost:3000` to access the ZTNET web interface.
 
+### Restrict port 3000 to this host
+Port 3000 serves plain HTTP and is open on every network interface by default, so sign-in data is not encrypted on the way to the server. If you use an HTTPS reverse proxy on the same host, or only open ZTNET from the host itself, add this line to `.env`:
+```bash
+ZTNET_LISTEN=127.0.0.1:3000
+```
+Run `docker compose up -d` and check with `docker compose ps` that the `ztnet` service shows `127.0.0.1:3000->3000/tcp`. If it still shows `0.0.0.0:3000`, your `docker-compose.yml` is older than this option: change `3000:3000` under `ports` to `127.0.0.1:3000:3000` instead.
+
+The Caddy section in `docker-compose.yml` keeps working, because Caddy reaches ZTNET over the internal container network. Other computers can then only use the HTTPS address. To open the port again, remove the line and run `docker compose up -d`.
+
 ### ⚠️ NOTE
 The first registered user automatically gains admin privileges.
 As an administrator, you possess unique capabilities not available to regular users. This includes the ability to view all registered accounts on the controller.
@@ -216,6 +229,8 @@ If you replace your `docker-compose.yml` with the current version and your insta
 These commands do not change the PostgreSQL version, because its image tag is fixed. To get its security fixes on an existing install, [create a backup](/usage/backup-restore), set the `postgres` image in your `docker-compose.yml` to the version shown above and run the same two commands. Stay on version 15: a newer major version cannot start with the existing data folder.
 
 Keep your existing `POSTGRES_PASSWORD` too. If you replace your `docker-compose.yml` with the current version, first add the password from your old file to `.env`, for example `POSTGRES_PASSWORD=postgres` if you never changed it. A different value does not change the database password, it only stops ZTNET from connecting.
+
+If you limited port 3000 to `127.0.0.1` in your old `docker-compose.yml`, add `ZTNET_LISTEN=127.0.0.1:3000` to `.env` before you replace the file. Otherwise the port opens again.
 
 ### Change the database password
 1. Set the new password in the database. Generate one with `openssl rand -hex 32` and paste it when asked:

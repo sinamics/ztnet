@@ -43,8 +43,10 @@ services:
       - zerotier:/var/lib/zerotier-one
     restart: unless-stopped
     ports:
-      - 3000:3000
-    # - 127.0.0.1:3000:3000  <--- Use / Uncomment this line to restrict access to localhost only
+      # Port 3000 is plain HTTP and open on every network interface by default.
+      # To allow only this host, for example behind an HTTPS reverse proxy, add this line to the .env file:
+      #   ZTNET_LISTEN=127.0.0.1:3000
+      - "${ZTNET_LISTEN:-3000}:3000"
     environment:
       POSTGRES_HOST: postgres
       POSTGRES_PORT: 5432
@@ -70,6 +72,8 @@ services:
   # Steps:                                                                   #
   # 1. Replace <YOUR-PUBLIC-HOST-NAME> with your actual public domain name.  #
   # 2. Uncomment the caddy_data volume definition in the volumes section.    #
+  # 3. Set NEXTAUTH_URL to https://<YOUR-PUBLIC-HOST-NAME>, without a port.  #
+  # 4. Add ZTNET_LISTEN=127.0.0.1:3000 to .env to close the HTTP port.       #
   #                                                                          #
   ############################################################################
 

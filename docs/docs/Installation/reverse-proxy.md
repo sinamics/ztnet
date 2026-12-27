@@ -22,6 +22,8 @@ Open DevTools → Network → **WS**, then reload a network page. You should see
 
 Replace `127.0.0.1:3000` with wherever ZTNET listens.
 
+With Docker Compose, port 3000 also stays reachable from other computers without HTTPS. If the proxy runs on the same host, [restrict the port to this host](/installation/docker-compose#restrict-port-3000-to-this-host).
+
 ### nginx
 
 ```nginx
