@@ -1,3 +1,4 @@
+import { formatLogAction } from "~/utils/activityLog";
 import { api } from "~/utils/api";
 import { useLogAsideStore } from "~/utils/store";
 import CodeMirror from "@uiw/react-codemirror";
@@ -9,7 +10,8 @@ const formatLogsData = (logs) => {
 	return logs
 		?.map((log) => {
 			const date = new Date(log.createdAt).toLocaleString();
-			const action = log.action;
+			// indent the extra lines so that every entry still starts at the left edge
+			const action = formatLogAction(log.action).replace(/\n/g, "\n    ");
 			const performedBy = log.performedBy.name;
 			return `${log.id} ${date} - ${performedBy} - ${action}`;
 		})

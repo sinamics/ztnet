@@ -92,6 +92,26 @@ describe("<LogsFooter />", () => {
 		);
 	});
 
+	it("lists logged JSON below its entry, one indented item per line", () => {
+		useQuery.mockReturnValue(
+			queryResult({
+				data: [
+					{
+						id: 8,
+						action:
+							'Changed network abc managed routes to [{"target":"10.1.0.0/24"},{"target":"192.0.2.0/24","via":"10.1.0.1"}]',
+						createdAt: "2026-01-01T00:00:00.000Z",
+						performedBy: { name: "Alice" },
+					},
+				],
+			}),
+		);
+		renderFooter();
+		expect(screen.getByTestId("log-text").textContent).toMatch(
+			/Alice - Changed managed routes of network abc\n {4}10\.1\.0\.0\/24\n {4}192\.0\.2\.0\/24 via 10\.1\.0\.1$/,
+		);
+	});
+
 	it("shows the error instead of an empty log", () => {
 		useQuery.mockReturnValue(
 			queryResult({ error: { message: "You are not a member of this organization." } }),
