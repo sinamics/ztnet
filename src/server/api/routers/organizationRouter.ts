@@ -1333,6 +1333,11 @@ export const organizationRouter = createTRPCRouter({
 
 				// if ctx user and the user has a valid invite add him.
 				if (doesUserExist) {
+					// The page asks for a sign-in first and then comes back here. The
+					// invitation stays valid until then.
+					if (ctx.session?.user?.id !== doesUserExist.id) {
+						return { signInRequired: true };
+					}
 					// make sure the user does not exist in the organization
 					const isMember = await ctx.prisma.userOrganizationRole.findFirst({
 						where: {

@@ -6,9 +6,14 @@ import { useTranslations } from "next-intl";
 
 interface OAuthLoginProps {
 	oauthEnabled?: boolean;
+	// same-origin path to open after sign-in
+	callbackUrl?: string;
 }
 
-const OAuthLogin: React.FC<OAuthLoginProps> = ({ oauthEnabled = true }) => {
+const OAuthLogin: React.FC<OAuthLoginProps> = ({
+	oauthEnabled = true,
+	callbackUrl = "/network",
+}) => {
 	const t = useTranslations();
 	const [loading, setLoading] = useState(false);
 
@@ -25,7 +30,7 @@ const OAuthLogin: React.FC<OAuthLoginProps> = ({ oauthEnabled = true }) => {
 			// every existing IdP config (PKCE, mapProfileToUser, etc. all apply).
 			const { error } = await authClient.signIn.social({
 				provider: "oauth",
-				callbackURL: "/network",
+				callbackURL: callbackUrl,
 				errorCallbackURL: "/auth/login",
 			});
 			if (error) {

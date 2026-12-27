@@ -12,6 +12,7 @@ import { useRouter } from "next/router";
 import classNames from "classnames";
 import { ErrorCode, getErrorMessage } from "~/utils/errorCode";
 import { useTranslations } from "next-intl";
+import { safeInternalPath } from "~/utils/redirect";
 
 const Login = ({ oauthExclusiveLogin, oauthEnabled }) => {
 	const t = useTranslations();
@@ -24,6 +25,10 @@ const Login = ({ oauthExclusiveLogin, oauthEnabled }) => {
 		api.public.registrationAllowed.useQuery();
 	const router = useRouter();
 	const { query } = router;
+	const callbackUrl = safeInternalPath(query.callbackUrl, "/network");
+	// OAuth comes back through a full page load, which needs the locale in the path
+	const localePrefix =
+		router.locale && router.locale !== router.defaultLocale ? `/${router.locale}` : "";
 
 	const errorCode = query.error as ErrorCode;
 	const errorMessage = errorCode ? getErrorMessage(errorCode) : null;
@@ -51,14 +56,18 @@ const Login = ({ oauthExclusiveLogin, oauthEnabled }) => {
 				)}
 				<h3 className="text-xl font-semibold">{t("authPages.signin.signInToAccount")}</h3>
 				<div className="space-y-5">
-					{!oauthExclusiveLogin && <CredentialsForm />}
+					{!oauthExclusiveLogin && <CredentialsForm callbackUrl={callbackUrl} />}
 
 					{oauthEnabled && (
 						<div>
 							{!oauthExclusiveLogin && (
 								<div className="divider">{t("authPages.signin.or")}</div>
 							)}
-							<OauthLogin />
+							<OauthLogin
+								callbackUrl={
+									query.callbackUrl ? `${localePrefix}${callbackUrl}` : callbackUrl
+								}
+							/>
 						</div>
 					)}
 

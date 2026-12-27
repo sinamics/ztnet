@@ -378,8 +378,9 @@ describe("org.preValidateUserInvite", () => {
 		db.userOrganizationRole.findFirst.mockResolvedValue(null);
 		db.invitation.deleteMany.mockResolvedValue({ count: 1 });
 
-		// public procedure, called without a session
-		const response = await callerAs(null).org.preValidateUserInvite({ token });
+		const response = await callerAs("USER", "invited").org.preValidateUserInvite({
+			token,
+		});
 
 		expect(response).toEqual({ organizationId: "org" });
 		expectNoSecrets(response);
@@ -404,7 +405,7 @@ describe("org.preValidateUserInvite", () => {
 		db.userOrganizationRole.findFirst.mockResolvedValue(null);
 		db.invitation.deleteMany.mockResolvedValue({ count: 1 });
 
-		await callerAs(null).org.preValidateUserInvite({ token });
+		await callerAs("USER", "invited").org.preValidateUserInvite({ token });
 
 		expect(db.organizationInvitation.findFirst.mock.calls[0][0].where).toEqual({
 			organizationId: "org",
@@ -437,9 +438,9 @@ describe("org.preValidateUserInvite", () => {
 		db.userOrganizationRole.findFirst.mockResolvedValue(null);
 		db.invitation.deleteMany.mockResolvedValue({ count: 0 });
 
-		await expect(callerAs(null).org.preValidateUserInvite({ token })).rejects.toThrow(
-			"An error occurred while processing the invitation link.",
-		);
+		await expect(
+			callerAs("USER", "invited").org.preValidateUserInvite({ token }),
+		).rejects.toThrow("An error occurred while processing the invitation link.");
 		expect(db.organization.update).not.toHaveBeenCalled();
 	});
 

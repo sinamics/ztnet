@@ -2,7 +2,7 @@ import { GetServerSideProps, GetServerSidePropsContext } from "next";
 import type { Session } from "~/lib/authTypes";
 import { getServerAuthSession } from "~/lib/authSession";
 import Head from "next/head";
-import React, { ReactElement } from "react";
+import React, { ReactElement, useCallback, useState } from "react";
 import { LayoutPublic } from "~/components/layouts/layout";
 import RegisterForm from "~/components/auth/registerForm";
 import { prisma } from "~/server/db";
@@ -19,6 +19,8 @@ const Register = () => {
 	const t = useTranslations();
 	const router = useRouter();
 	const { organizationInvite } = router.query as { organizationInvite?: string };
+	const [signInRequired, setSignInRequired] = useState(false);
+	const onSignInRequired = useCallback(() => setSignInRequired(true), []);
 	return (
 		<div>
 			<Head>
@@ -28,19 +30,26 @@ const Register = () => {
 			</Head>
 			<div className="rounded-xl sm:border border-primary/50 sm:p-12 space-y-5 w-full shadow-xl">
 				<h3 className="text-xl font-semibold">
-					{t("authPages.signup.signUpWithCredentials")}
+					{signInRequired
+						? t("authPages.signin.signInToAccount")
+						: t("authPages.signup.signUpWithCredentials")}
 				</h3>
 				{organizationInvite ? (
-					<RegisterOrganizationInviteForm organizationInvite={organizationInvite} />
+					<RegisterOrganizationInviteForm
+						organizationInvite={organizationInvite}
+						onSignInRequired={onSignInRequired}
+					/>
 				) : (
 					<RegisterForm />
 				)}
-				<div className="pt-5">
-					<p className="mb-4">{t("authPages.signup.haveAnAccount")}</p>
-					<Link href="/auth/login" className="underline">
-						{t("authPages.signup.login")}
-					</Link>
-				</div>
+				{signInRequired ? null : (
+					<div className="pt-5">
+						<p className="mb-4">{t("authPages.signup.haveAnAccount")}</p>
+						<Link href="/auth/login" className="underline">
+							{t("authPages.signup.login")}
+						</Link>
+					</div>
+				)}
 				<div className="pt-5 text-center text-xs text-gray-400">
 					<span>Copyright © {new Date().getFullYear()} Kodea Solutions</span>
 				</div>
