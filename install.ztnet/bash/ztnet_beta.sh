@@ -1147,8 +1147,17 @@ cp "$TEMP_REPO_DIR/next.config.mjs" "$TARGET_DIR/"
 cp -r "$TEMP_REPO_DIR/public" "$TARGET_DIR/"
 cp "$TEMP_REPO_DIR/package.json" "$TARGET_DIR/package.json"
 
+# The copy below replaces .env, so remember everything in it that this script does not write itself
+CUSTOM_ENV=""
+if [ -f "$TARGET_ENV_FILE" ]; then
+  CUSTOM_ENV=$(grep -vE '^(DATABASE_URL|ZT_ADDR|NEXTAUTH_URL|NEXT_PUBLIC_APP_VERSION|NEXTAUTH_SECRET|POSTGRES_PASSWORD)=|^[[:space:]]*$' "$TARGET_ENV_FILE")
+fi
+
 # Copy .next and prisma directories
 cp -a "$TEMP_REPO_DIR/.next/standalone/." "$TARGET_DIR/"
+if [ -n "$CUSTOM_ENV" ]; then
+  printf '%s\n' "$CUSTOM_ENV" >> "$TARGET_ENV_FILE"
+fi
 cp -r "$TEMP_REPO_DIR/.next/static" "$TARGET_DIR/.next/static"
 cp -r "$TEMP_REPO_DIR/prisma" "$TARGET_DIR/prisma"
 
