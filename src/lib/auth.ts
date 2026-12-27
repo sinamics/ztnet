@@ -105,6 +105,24 @@ export function parseOAuthScopes(): string[] {
 	return raw.split(/\s+/).filter(Boolean);
 }
 
+/**
+ * Follows the provider's own answer about the address when a new login is linked.
+ * Providers that send no such claim, and logins already linked, are not affected.
+ */
+export function validateOAuthLink({
+	source,
+}: {
+	source: { action: string; oauth?: { profile?: Record<string, unknown> } };
+}): { error: string } | undefined {
+	if (source.action !== "link-account") return;
+	// `verified` is Discord's name for the claim.
+	const profile = source.oauth?.profile;
+	const refused = [profile?.email_verified, profile?.verified].some(
+		(claim) => claim === false || claim === "false",
+	);
+	if (refused) return { error: "account_not_linked" };
+}
+
 function buildGenericOAuthPlugin() {
 	if (!process.env.OAUTH_ID || !process.env.OAUTH_SECRET) {
 		return [];
@@ -551,6 +569,7 @@ export const auth = betterAuth({
 	},
 
 	user: {
+		validateUserInfo: validateOAuthLink,
 		// None of these are user editable. Without `input: false` Better Auth accepts
 		// them from request bodies on its sign-up and update-user routes, which let
 		// any signed in user set their own role. ztnet writes them through Prisma
