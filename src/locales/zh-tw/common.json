@@ -177,7 +177,8 @@
 		"signup": {
 			"signUpWithCredentials": "創建帳戶",
 			"haveAnAccount": "有帳戶？",
-			"login": "登入！"
+			"login": "登入！",
+			"invitationSignIn": "請使用收到此邀請的帳戶登入，即可加入該組織。"
 		},
 		"forgot": {
 			"forgotPasswordTitle": "忘記密碼",

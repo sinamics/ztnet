@@ -177,7 +177,8 @@
 		"signup": {
 			"signUpWithCredentials": "创建账户",
 			"haveAnAccount": "有账户？",
-			"login": "登录！"
+			"login": "登录！",
+			"invitationSignIn": "请使用收到此邀请的账户登录，即可加入该组织。"
 		},
 		"forgot": {
 			"forgotPasswordTitle": "忘记密码",

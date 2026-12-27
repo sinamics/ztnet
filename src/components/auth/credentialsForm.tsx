@@ -15,7 +15,14 @@ interface FormData {
 	totpCode?: string;
 }
 
-const CredentialsForm: React.FC = () => {
+interface CredentialsFormProps {
+	// same-origin path to open after sign-in
+	callbackUrl?: string;
+}
+
+const CredentialsForm: React.FC<CredentialsFormProps> = ({
+	callbackUrl = "/network",
+}) => {
 	const router = useRouter();
 	const t = useTranslations();
 	const [totpCode, setTotpCode] = useState("");
@@ -51,7 +58,7 @@ const CredentialsForm: React.FC = () => {
 			});
 
 			if (data) {
-				await router.push("/network");
+				await router.push(callbackUrl);
 				return;
 			}
 

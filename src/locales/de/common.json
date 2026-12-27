@@ -177,7 +177,8 @@
 		"signup": {
 			"signUpWithCredentials": "Konto anlegen",
 			"haveAnAccount": "Sie haben bereits ein Konto?",
-			"login": "Anmelden!"
+			"login": "Anmelden!",
+			"invitationSignIn": "Melden Sie sich mit dem Konto an, an das diese Einladung gesendet wurde, um der Organisation beizutreten."
 		},
 		"forgot": {
 			"forgotPasswordTitle": "Passwort vergessen",

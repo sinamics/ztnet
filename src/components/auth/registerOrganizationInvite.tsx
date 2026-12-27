@@ -2,7 +2,7 @@ import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { api } from "~/utils/api";
 import { toast } from "react-hot-toast";
-import { authClient } from "~/lib/authClient";
+import { authClient, signOut } from "~/lib/authClient";
 import { Organization, Role, User } from "@prisma/client";
 import FormSubmitButtons from "./formSubmitButton";
 import FormInput from "./formInput";
@@ -29,10 +29,12 @@ interface IUser extends User {
 
 interface Iprops {
 	organizationInvite?: string;
+	onSignInRequired?: () => void;
 }
 
 const RegisterOrganizationInviteForm: React.FC<Iprops> = ({
 	organizationInvite,
+	onSignInRequired,
 }: Iprops) => {
 	const t = useTranslations();
 	const router = useRouter();
@@ -61,8 +63,32 @@ const RegisterOrganizationInviteForm: React.FC<Iprops> = ({
 		},
 		{
 			retry: false,
+			// The answer depends on who is signed in, so never reuse an old one.
+			gcTime: 0,
 		},
 	);
+	const signInRequired = !!preValidateData && "signInRequired" in preValidateData;
+
+	useEffect(() => {
+		if (signInRequired) onSignInRequired?.();
+	}, [signInRequired, onSignInRequired]);
+
+	const goToSignIn = async () => {
+		setLoading(true);
+		// may be signed in with another account
+		const { error } = await signOut({});
+		if (error) {
+			setLoading(false);
+			toast.error(error.message || t("commonToast.errorOccurred"));
+			return;
+		}
+		await router.push({
+			pathname: "/auth/login",
+			query: {
+				callbackUrl: `/auth/register?${new URLSearchParams({ organizationInvite })}`,
+			},
+		});
+	};
 
 	useEffect(() => {
 		if (preValidateData && "organizationId" in preValidateData) {
@@ -131,6 +157,21 @@ const RegisterOrganizationInviteForm: React.FC<Iprops> = ({
 					className="btn btn-primary btn-sm"
 				>
 					GOTO LOGIN
+				</button>
+			</div>
+		);
+	}
+	if (signInRequired) {
+		return (
+			<div className="space-y-5">
+				<p>{t("authPages.signup.invitationSignIn")}</p>
+				<button
+					type="button"
+					onClick={() => void goToSignIn()}
+					disabled={loading}
+					className="btn btn-primary btn-block"
+				>
+					{t("authPages.form.signIn")}
 				</button>
 			</div>
 		);

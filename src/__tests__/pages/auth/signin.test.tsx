@@ -2,6 +2,7 @@ import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { NextIntlClientProvider } from "next-intl";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { useRouter } from "next/router";
 import LoginPage from "~/pages/auth/login";
 import enTranslation from "~/locales/en/common.json";
 import { api } from "../../../utils/api";
@@ -140,6 +141,63 @@ describe("LoginPage", () => {
 				}),
 			);
 		});
+	});
+
+	describe("with a page to return to", () => {
+		const push = jest.fn();
+		const renderWithCallback = (callbackUrl: string, locale = "en") => {
+			(useRouter as jest.Mock).mockReturnValue({
+				query: { callbackUrl },
+				locale,
+				defaultLocale: "en",
+				push,
+			});
+			renderLoginPage();
+		};
+		const signInWithPassword = async () => {
+			mockSignInEmail.mockResolvedValue({ data: { user: {} }, error: null });
+			await userEvent.type(screen.getByLabelText(/Email/i), "test@example.com");
+			await userEvent.type(screen.getByLabelText(/Password/i), "password123");
+			await userEvent.click(screen.getByRole("button", { name: /^Sign in$/i }));
+		};
+		const signInWithOAuth = async () => {
+			mockSignInSocial.mockResolvedValue({ data: { url: "x" }, error: null });
+			await userEvent.click(screen.getByRole("button", { name: /Sign in with OAuth/i }));
+		};
+
+		beforeEach(() => push.mockReset());
+		afterEach(() => (useRouter as jest.Mock).mockReturnValue({ query: {} }));
+
+		it("goes there after a password sign-in", async () => {
+			renderWithCallback("/auth/register?organizationInvite=ab%3Acd");
+			await signInWithPassword();
+			await waitFor(() =>
+				expect(push).toHaveBeenCalledWith("/auth/register?organizationInvite=ab%3Acd"),
+			);
+		});
+
+		it("goes there after an OAuth sign-in, in the same language", async () => {
+			renderWithCallback("/auth/register?organizationInvite=ab%3Acd", "no");
+			await signInWithOAuth();
+			expect(mockSignInSocial).toHaveBeenCalledWith(
+				expect.objectContaining({
+					callbackURL: "/no/auth/register?organizationInvite=ab%3Acd",
+				}),
+			);
+		});
+
+		it.each(["https://other.example/", "//other.example", "/\\other.example"])(
+			"ignores an address outside ZTNET: %s",
+			async (callbackUrl) => {
+				renderWithCallback(callbackUrl);
+				await signInWithPassword();
+				await waitFor(() => expect(push).toHaveBeenCalledWith("/network"));
+				await signInWithOAuth();
+				expect(mockSignInSocial).toHaveBeenCalledWith(
+					expect.objectContaining({ callbackURL: "/network" }),
+				);
+			},
+		);
 	});
 
 	it("displays error toast for invalid credentials", async () => {
