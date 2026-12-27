@@ -132,6 +132,16 @@ services:
     depends_on:
       - postgres
       - zerotier
+    # ZTNET runs as root to read the ZeroTier key, but only with the rights it needs:
+    # access to the ZeroTier files (DAC_OVERRIDE) and setting their owner and mode in a restore (CHOWN, FOWNER)
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
 
   ############################################################################
   #                                                                          #
