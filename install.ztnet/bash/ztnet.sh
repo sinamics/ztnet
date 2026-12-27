@@ -106,7 +106,7 @@ APT_PROGRAMS=("git" "curl" "jq" "postgresql" "postgresql-contrib")
 HOST_OS=$(( lsb_release -ds || cat /etc/*release || uname -om ) 2>/dev/null | head -n1)
 INSTALL_NODE=false
 SILENT_MODE=No
-TEMP_INSTALL_DIR="/tmp/ztnet"
+TEMP_INSTALL_DIR="$(mktemp -d /tmp/ztnet.XXXXXX)"
 TEMP_REPO_DIR="$TEMP_INSTALL_DIR/repo"
 TARGET_DIR="/opt/ztnet"
 NODE_MAJOR=20
@@ -142,10 +142,13 @@ TEMP_ENV_FILE="$TEMP_REPO_DIR/.env"
 # trap errors
 exec 3>&1 4>&2
 trap 'cleanup; exit' SIGINT
+trap 'rm -rf "$TEMP_INSTALL_DIR"' EXIT
 
 # Remove directories and then recreate the target directory
 rm -rf "$TEMP_INSTALL_DIR" "$TARGET_DIR/.next" "$TARGET_DIR/prisma" "$TARGET_DIR/src" "$TARGET_DIR/public"
 mkdir -p "$TARGET_DIR"
+# Tighten an existing .env left world-readable by an older installer
+[ -f "$TARGET_DIR/.env" ] && chmod 600 "$TARGET_DIR/.env"
 
 # Function to check if a command exists
 command_exists() {
@@ -153,9 +156,9 @@ command_exists() {
 }
 
 # Create a temporary directory for the installation
-mkdir -p "$TEMP_INSTALL_DIR"
-# Change directory to the temporary installation directory
-cd "$TEMP_INSTALL_DIR"
+mkdir -p -m 700 "$TEMP_INSTALL_DIR"
+# The temp dir is 0700, which the postgres user cannot enter, so stay at /
+cd /
 
 # Function to ask a Yes/No question
 ask_question() {
@@ -263,7 +266,7 @@ set_env_temp_var() {
 
   # Check if $TEMP_ENV_FILE exists, create it if it doesn't
   if [[ ! -f "$TEMP_ENV_FILE" ]]; then
-    touch "$TEMP_ENV_FILE"
+    ( umask 077 && touch "$TEMP_ENV_FILE" )
   fi
 
   if grep -qE "^$key=" "$TEMP_ENV_FILE" ; then
@@ -281,7 +284,7 @@ set_env_target_var() {
 
   # Check if $TARGET_ENV_FILE exists, create it if it doesn't
   if [[ ! -f "$TARGET_ENV_FILE" ]]; then
-    touch "$TARGET_ENV_FILE"
+    ( umask 077 && touch "$TARGET_ENV_FILE" )
   fi
 
   if grep -qE "^$key=" "$TARGET_ENV_FILE" ; then
