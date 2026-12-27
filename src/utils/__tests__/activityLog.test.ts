@@ -280,6 +280,15 @@ describe("formatLogAction", () => {
 		}
 	});
 
+	it("stays fast on a very long run of spaces", () => {
+		const description = `a${" ".repeat(200_000)}b`;
+		const start = performance.now();
+		expect(formatLogAction(`${network} description to ${description}`)).toBe(
+			`Changed the description of network ${nwid}\n${description}`,
+		);
+		expect(performance.now() - start).toBeLessThan(1000);
+	});
+
 	it.each([
 		["plain text", `Deleted network ${nwid}`],
 		["undefined", `${network} managed routes to undefined`],

@@ -158,7 +158,13 @@ const formatData = (data: unknown, words: string[]): string => {
  * a note or a name they would look like another entry.
  */
 export const formatLogAction = (action: string): string => {
-	const text = action.replace(/\s*[\r\n\u2028\u2029]\s*/g, " ").trimEnd();
+	// split instead of one pattern with \s* around the line break, which takes seconds on
+	// a description with a very long run of spaces
+	const text = action
+		.split(/[\r\n\u2028\u2029]/)
+		.map((line) => line.trim())
+		.filter(Boolean)
+		.join(" ");
 	const words = text.startsWith("Updated member") ? ["yes", "no"] : ["on", "off"];
 	for (const [pattern, shown] of SENTENCES) {
 		const match = text.match(pattern);
