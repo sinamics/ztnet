@@ -704,8 +704,8 @@
 				"generateInvitation": {
 					"header": "Einladungslink erstellen",
 					"description": "Erstellen Sie sichere Einladungslinks, damit sich neue Benutzer für Ihre ZTNET-Instanz registrieren können.",
-					"secretMessageLabel": "Der Benutzer wird bei der Registrierung aufgefordert, diese Nachricht einzugeben (Groß-/Kleinschreibung beachten).",
-					"secretMessagePlaceholder": "Geheime Nachricht hinzufügen",
+					"secretMessageLabel": "Optional. Der Benutzer muss diesen Code zur Registrierung eingeben (Groß-/Kleinschreibung beachten). Leer lassen, damit der Link ohne Code funktioniert.",
+					"secretMessagePlaceholder": "Einladungscode (optional)",
 					"expireTimeLabel": "Der Einladungslink läuft nach dieser Zeit ab",
 					"expireTimePlaceholder": "Ablaufzeit in Minuten",
 					"timeUsedLabel": "Wie oft kann dieser Link verwendet werden? (Optional, Standardwert 1)",
@@ -723,7 +723,7 @@
 					},
 					"invitationModal": {
 						"header": "Einladung Details",
-						"secretLabel": "Geheimnis:",
+						"secretLabel": "Einladungscode:",
 						"expiresLabel": "Status:",
 						"groupIdLabel": "Zugewiesen zu Gruppe:",
 						"timesUsedLabel": "Wie oft verwendet:",

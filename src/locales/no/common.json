@@ -704,8 +704,8 @@
 				"generateInvitation": {
 					"header": "Generer invitasjonslenke",
 					"description": "Generer sikre invitasjonslenker for å la nye brukere registrere seg på din ZTNET-instans.",
-					"secretMessageLabel": "Brukeren vil bli bedt om å skrive inn denne meldingen ved registrering (Case sensitive)",
-					"secretMessagePlaceholder": "Legg til hemmelig melding",
+					"secretMessageLabel": "Valgfritt. Brukeren må skrive inn denne koden for å registrere seg (skiller mellom store og små bokstaver). La feltet stå tomt for at lenken skal virke uten kode.",
+					"secretMessagePlaceholder": "Invitasjonskode (valgfritt)",
 					"expireTimeLabel": "Invitasjonslenken vil utløpe etter denne tiden",
 					"expireTimePlaceholder": "Utløp tid i minutter",
 					"timeUsedLabel": "Hvor mange ganger kan denne lenken brukes? (Valgfritt, standard 1)",
@@ -723,7 +723,7 @@
 					},
 					"invitationModal": {
 						"header": "Invitasjonsdetaljer",
-						"secretLabel": "Hemmelighet:",
+						"secretLabel": "Invitasjonskode:",
 						"expiresLabel": "Status:",
 						"groupIdLabel": "Gruppe ID:",
 						"timesUsedLabel": "Ganger brukt:",

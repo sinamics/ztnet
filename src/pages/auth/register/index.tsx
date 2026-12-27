@@ -12,7 +12,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { api } from "~/utils/api";
 
-const Register = () => {
+const Register = ({ codelessInvite }: Props) => {
 	const { data: globalOptions } = api.settings.getPublicOptions.useQuery();
 	const title = `${globalOptions?.siteName} - Sign Up`;
 
@@ -40,7 +40,7 @@ const Register = () => {
 						onSignInRequired={onSignInRequired}
 					/>
 				) : (
-					<RegisterForm />
+					<RegisterForm askForCode={!codelessInvite} />
 				)}
 				{signInRequired ? null : (
 					<div className="pt-5">
@@ -60,6 +60,7 @@ const Register = () => {
 
 interface Props {
 	auth?: Session["user"];
+	codelessInvite?: boolean;
 }
 
 export const getServerSideProps: GetServerSideProps<Props> = async (
@@ -103,8 +104,18 @@ export const getServerSideProps: GetServerSideProps<Props> = async (
 	}
 
 	if (!session || !("user" in session) || !session.user) {
+		// A link generated without an invitation code should not ask for one. Only
+		// this boolean is sent to the client, never the code itself.
+		const invitation = ztnetInvite
+			? await prisma.invitation.findUnique({
+					where: { token: context.query.invite as string },
+					select: { secret: true },
+				})
+			: null;
+
 		return {
 			props: {
+				codelessInvite: invitation?.secret === "",
 				messages: (await import(`~/locales/${context.locale}/common.json`)).default,
 			},
 		};

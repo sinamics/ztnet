@@ -14,7 +14,7 @@ interface FormData {
 	token: string;
 }
 
-const RegisterForm: React.FC = () => {
+const RegisterForm = ({ askForCode = true }: { askForCode?: boolean }) => {
 	const t = useTranslations();
 	const router = useRouter();
 	const { invite } = router.query as { invite?: string };
@@ -63,7 +63,7 @@ const RegisterForm: React.FC = () => {
 	};
 	return (
 		<form className="space-y-5" onSubmit={submitHandler}>
-			{invite && (
+			{invite && askForCode && (
 				<FormInput
 					label={t("authPages.form.invitationCode")}
 					name="ztnetInvitationCode"

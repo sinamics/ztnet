@@ -41,14 +41,16 @@ const ActiveInvitationsList = () => {
 			closeModalOnSubmit: true,
 			content: (
 				<div>
-					<p>
-						<span className="text-gray-400">
-							{t(
-								"admin.users.authentication.generateInvitation.invitationModal.secretLabel",
-							)}
-						</span>
-						<span className="text-primary pl-1">{invite.secret}</span>
-					</p>
+					{invite.secret ? (
+						<p>
+							<span className="text-gray-400">
+								{t(
+									"admin.users.authentication.generateInvitation.invitationModal.secretLabel",
+								)}
+							</span>
+							<span className="text-primary pl-1">{invite.secret}</span>
+						</p>
+					) : null}
 					{invite?.groupName ? (
 						<p>
 							<span className="text-gray-400">
