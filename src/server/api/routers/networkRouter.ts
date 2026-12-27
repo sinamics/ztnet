@@ -51,6 +51,17 @@ import {
 } from "../services/memberStatusLogService";
 import { MemberStatusEventQuerySchema } from "./_schema";
 import { REMOVE_PERMANENTLY_DELETED_ROLE } from "./memberRouter";
+import rateLimit from "~/utils/rateLimit";
+
+// Bound how many invitation e-mails one user can trigger, the same budget as
+// the other sensitive auth operations: RATE_LIMIT_MAX_REQUESTS_SHORT per
+// RATE_LIMIT_WINDOW minutes, 10 in 10 by default.
+const RATE_LIMIT_WINDOW_MS =
+	(Number.parseInt(process.env.RATE_LIMIT_WINDOW || "10", 10) || 10) * 60 * 1000;
+const INVITE_MAIL_LIMIT =
+	Number.parseInt(process.env.RATE_LIMIT_MAX_REQUESTS_SHORT || "10", 10) || 10;
+
+const inviteMailLimiter = rateLimit({ interval: RATE_LIMIT_WINDOW_MS });
 
 const RouteSchema = z.object({
 	target: z
@@ -1684,6 +1695,21 @@ accept;`;
 		.mutation(async ({ ctx, input }) => {
 			// Check if the user has permission to access this network
 			const organizationId = await checkNetworkAccess(ctx, input.nwid, Role.USER);
+
+			// Bound the invitations one user can send, so the server's address is
+			// not used to send a flood of unsolicited mail. Keyed by the account,
+			// so the budget is the same whichever client the calls come from, and
+			// counted before anything is logged or sent.
+			try {
+				await inviteMailLimiter.check(
+					{},
+					ctx.res,
+					INVITE_MAIL_LIMIT,
+					`NETWORK_INVITE_MAIL:${ctx.session.user.id}`,
+				);
+			} catch {
+				throwError("Rate limit exceeded, try again later.", "TOO_MANY_REQUESTS");
+			}
 
 			// Log the action
 			await ctx.prisma.activityLog.create({
