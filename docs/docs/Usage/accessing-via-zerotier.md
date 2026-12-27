@@ -30,7 +30,7 @@ Edit your `docker-compose.yml` file and update the `zerotier` service. Remove `n
 
 ```yaml
 zerotier:
-  image: zyclonite/zerotier:1.14.2
+  image: sinamics/zerotier:1.14.2
   hostname: zerotier
   container_name: zerotier
   restart: unless-stopped
