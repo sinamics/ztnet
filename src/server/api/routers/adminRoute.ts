@@ -20,6 +20,7 @@ import { ZT_FOLDER } from "~/utils/ztApi";
 import { isRunningInDocker } from "~/utils/docker";
 import { globalSiteVersion } from "~/utils/global";
 import { isBackupVersionMismatch } from "~/utils/backupVersion";
+import { removeBackupLeftovers } from "~/utils/backupLeftovers";
 import { parseDatabaseUrl } from "~/utils/databaseUrl";
 import { detectServerMajor, resolvePgDumpPath } from "~/utils/pgVersion";
 import { getNetworkClassCIDR } from "~/utils/IPv4gen";
@@ -1682,6 +1683,7 @@ export const adminRouter = createTRPCRouter({
 						} catch (error) {
 							throw new Error(`ZeroTier backup failed: ${error.message}`);
 						}
+						removeBackupLeftovers(ztBackupPath);
 					}
 
 					// Add metadata
@@ -1949,6 +1951,7 @@ export const adminRouter = createTRPCRouter({
 				if (input.restoreZerotier && ZT_FOLDER) {
 					const ztBackupPath = path.join(extractDir, "zerotier");
 					if (fs.existsSync(ztBackupPath)) {
+						removeBackupLeftovers(ztBackupPath);
 						const dockerMode = isRunningInDocker();
 
 						if (dockerMode) {
@@ -2010,20 +2013,13 @@ export const adminRouter = createTRPCRouter({
 								// Continue if we can't clear contents
 							}
 
-							// Copy restored files
+							// Copy restored files. "/." includes hidden files without a shell
+							// pattern: in dash, ".[^.]*" also matches ".." and copied the whole
+							// backup, database dump included, into the ZeroTier folder.
 							try {
-								execSync(`cp -r "${ztBackupPath}"/* "${ZT_FOLDER}"/`, {
+								execSync(`cp -r "${ztBackupPath}"/. "${ZT_FOLDER}"/`, {
 									stdio: "ignore",
 								});
-
-								// Copy hidden files
-								try {
-									execSync(`cp -r "${ztBackupPath}"/.[^.]* "${ZT_FOLDER}"/`, {
-										stdio: "ignore",
-									});
-								} catch {
-									// Ignore if no hidden files exist
-								}
 							} catch (copyError) {
 								throw new Error(`Failed to copy restored files: ${copyError.message}`);
 							}
