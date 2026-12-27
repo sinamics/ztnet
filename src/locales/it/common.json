@@ -704,8 +704,8 @@
 				"generateInvitation": {
 					"header": "Genera link di invito",
 					"description": "Generazione di link di invito sicuri che consentono ai nuovi utenti di registrarsi all'istanza ZTNET.",
-					"secretMessageLabel": "All'utente verrà richiesto di inserire questo messaggio alla registrazione (distingue maiuscole e minuscole)",
-					"secretMessagePlaceholder": "Aggiungi messaggio segreto",
+					"secretMessageLabel": "Facoltativo. L'utente deve inserire questo codice per registrarsi (distingue maiuscole e minuscole). Lascia vuoto per far funzionare il link senza codice.",
+					"secretMessagePlaceholder": "Codice di invito (facoltativo)",
 					"expireTimeLabel": "Il link di invito scadrà dopo questo tempo",
 					"expireTimePlaceholder": "Scadenza in minuti",
 					"timeUsedLabel": "Quante volte può essere usato questo link? (Facoltativo, predefinito 1)",
@@ -723,7 +723,7 @@
 					},
 					"invitationModal": {
 						"header": "Dettagli dell'invito",
-						"secretLabel": "Segreto:",
+						"secretLabel": "Codice di invito:",
 						"expiresLabel": "Stato:",
 						"groupIdLabel": "Assegnato al gruppo:",
 						"timesUsedLabel": "Utilizzi:",

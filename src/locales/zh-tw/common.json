@@ -704,8 +704,8 @@
 				"generateInvitation": {
 					"header": "建立邀請連結",
 					"description": "產生安全的邀請連結，允許新使用者註冊到您的ZTNET執行個體。",
-					"secretMessageLabel": "使用者註冊時將被要求輸入此訊息（區分大小寫）",
-					"secretMessagePlaceholder": "新增秘密訊息",
+					"secretMessageLabel": "選填。使用者註冊時必須輸入此邀請碼（區分大小寫）。留空則不需邀請碼即可使用連結。",
+					"secretMessagePlaceholder": "邀請碼（選填）",
 					"expireTimeLabel": "邀請連結將在此時間後過期",
 					"expireTimePlaceholder": "過期時間（分鐘）",
 					"timeUsedLabel": "此連結可以使用多少次？（可選，預設1次）",
@@ -723,7 +723,7 @@
 					},
 					"invitationModal": {
 						"header": "邀請詳情",
-						"secretLabel": "秘鑰:",
+						"secretLabel": "邀請碼：",
 						"expiresLabel": "狀態:",
 						"groupIdLabel": "群組 ID:",
 						"timesUsedLabel": "使用次數:",

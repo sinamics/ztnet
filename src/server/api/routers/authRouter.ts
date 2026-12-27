@@ -113,24 +113,31 @@ export const authRouter = createTRPCRouter({
 				ztnetOrganizationToken,
 				email,
 			);
-			const invitationToken = ztnetInvitationCode?.trim() || token?.trim();
+			const invitationToken = token?.trim();
+			// The code is optional when the link is generated. An invitation stored
+			// without one is accepted on the token alone.
+			const invitationCode = ztnetInvitationCode?.trim() ?? "";
 
 			// ztnet user invitation
 			let invitation: Invitation | null = null;
 
-			// ztnet user invitation
 			const hasValidCode =
 				invitationToken &&
 				(await (async () => {
-					if (!ztnetInvitationCode.trim()) {
+					invitation = await ctx.prisma.invitation.findUnique({
+						// Organization invitations share this table, but are only accepted
+						// through their own token which is tied to an email address.
+						where: { token: invitationToken, organizations: { none: {} } },
+					});
+
+					if (invitation && invitation.secret !== invitationCode) {
 						throw new TRPCError({
 							code: "BAD_REQUEST",
-							message: "No invitation code provided",
+							message: invitationCode
+								? "Invitation has expired or is invalid"
+								: "No invitation code provided",
 						});
 					}
-					invitation = await ctx.prisma.invitation.findUnique({
-						where: { token: token.trim(), secret: ztnetInvitationCode.trim() },
-					});
 
 					if (
 						!invitation ||
@@ -140,14 +147,14 @@ export const authRouter = createTRPCRouter({
 						throw new TRPCError({
 							code: "BAD_REQUEST",
 							message: invitation
-								? "Code has already been used"
+								? "Invitation has already been used"
 								: "Invitation has expired or is invalid",
 						});
 					}
 
 					// Validate the token using jwt
 					try {
-						jwt.verify(token.trim(), process.env.NEXTAUTH_SECRET);
+						jwt.verify(invitationToken, process.env.NEXTAUTH_SECRET);
 					} catch (_e) {
 						throw new TRPCError({
 							code: "BAD_REQUEST",
@@ -156,7 +163,7 @@ export const authRouter = createTRPCRouter({
 					}
 
 					await ctx.prisma.invitation.update({
-						where: { token: token.trim() },
+						where: { token: invitationToken },
 						data: {
 							used: invitation.timesUsed + 1 >= invitation.timesCanUse,
 							timesUsed: {

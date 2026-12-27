@@ -704,8 +704,8 @@
 				"generateInvitation": {
 					"header": "Generuj link zaproszenia",
 					"description": "Generuj bezpieczne linki zaproszenia, aby umożliwić nowym użytkownikom rejestrację w Twojej instancji ZTNET.",
-					"secretMessageLabel": "Użytkownik zostanie poproszony o wprowadzenie tej informacji podczas rejestracji (wielkość liter ma znaczenie)",
-					"secretMessagePlaceholder": "Dodaj sekretną wiadomość",
+					"secretMessageLabel": "Opcjonalnie. Użytkownik musi wpisać ten kod, aby się zarejestrować (wielkość liter ma znaczenie). Pozostaw puste, aby link działał bez kodu.",
+					"secretMessagePlaceholder": "Kod zaproszenia (opcjonalnie)",
 					"expireTimeLabel": "Link z zaproszeniem wygaśnie po tym czasie",
 					"expireTimePlaceholder": "Czas wygaśnięcia w minutach",
 					"timeUsedLabel": "Ile razy można użyć tego linku? (Opcjonalne, domyślnie 1)",
@@ -723,7 +723,7 @@
 					},
 					"invitationModal": {
 						"header": "Szczegóły zaproszenia",
-						"secretLabel": "Sekret:",
+						"secretLabel": "Kod zaproszenia:",
 						"expiresLabel": "Status:",
 						"groupIdLabel": "Grupa użytkownika:",
 						"timesUsedLabel": "Użyte okresy:",

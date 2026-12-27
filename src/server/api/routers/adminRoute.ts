@@ -479,7 +479,9 @@ export const adminRouter = createTRPCRouter({
 	generateInviteLink: adminRoleProtectedRoute
 		.input(
 			z.object({
-				secret: z.string(),
+				// Optional invitation code, empty means the link alone is enough. Trimmed
+				// because the code typed at registration is trimmed too.
+				secret: z.string().trim(),
 				expireTime: z.string(),
 				timesCanUse: z.string().optional(),
 				groupId: z.string().optional(),
