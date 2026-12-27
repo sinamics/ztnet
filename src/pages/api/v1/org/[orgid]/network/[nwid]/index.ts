@@ -3,7 +3,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import { appRouter } from "~/server/api/root";
 import { prisma } from "~/server/db";
 import { SecuredOrganizationApiRoute } from "~/utils/apiRouteAuth";
-import { handleApiErrors } from "~/utils/errors";
+import { handleApiErrors, publicErrorMessage } from "~/utils/errors";
 import { getNetworkConfigRole } from "~/utils/networkAccess";
 import rateLimit, { RATE_LIMIT_CONFIG } from "~/utils/rateLimit";
 import { checkUserOrganizationRole } from "~/utils/role";
@@ -134,7 +134,7 @@ export const POST_network = SecuredOrganizationApiRoute(
 						controllerPayload[key] = value;
 					}
 				} catch (error) {
-					return res.status(400).json({ error: error.message });
+					return res.status(400).json({ error: publicErrorMessage(error) });
 				}
 			}
 

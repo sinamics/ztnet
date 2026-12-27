@@ -1,6 +1,8 @@
 import { NextApiRequest, NextApiResponse } from "next";
 import apiOrgNetworkByIdHandler from "~/pages/api/v1/org/[orgid]/network/[nwid]";
 import apiOrgNetworkMembersHandler from "~/pages/api/v1/org/[orgid]/network/[nwid]/member";
+import { TRPCError } from "@trpc/server";
+import { appRouter } from "~/server/api/root";
 import { prisma } from "~/server/db";
 import * as encryptionModule from "~/utils/encryption";
 import * as ztController from "~/utils/ztApi";
@@ -322,6 +324,43 @@ describe("organization network access scoping", () => {
 			);
 
 			expect(res.status).toHaveBeenCalledWith(403);
+		});
+
+		it.each([
+			[
+				"hides an unexpected error",
+				new TRPCError({
+					code: "INTERNAL_SERVER_ERROR",
+					message: "posting data to http://controller.example:9993 failed",
+				}),
+				"Internal server error",
+			],
+			[
+				"keeps the parser error",
+				new TRPCError({ code: "BAD_REQUEST", message: "ERROR parsing Flow Rules" }),
+				"ERROR parsing Flow Rules",
+			],
+		])("flow rule update: %s", async (_name, error, expected) => {
+			const log = jest.spyOn(console, "error").mockImplementation(() => {});
+			setCallerRole("USER");
+			const setFlowRule = jest.fn().mockRejectedValue(error);
+			// Called once for the handler and once for the flow rule
+			(appRouter.createCaller as jest.Mock)
+				.mockReturnValueOnce({ network: {} })
+				.mockReturnValueOnce({ network: { setFlowRule } });
+			const res = buildResponse();
+
+			await apiOrgNetworkByIdHandler(
+				{
+					...buildRequest(ORG_A, NETWORK_IN_ORG_A, "POST"),
+					body: { flowRule: "accept;" },
+				} as unknown as NextApiRequest,
+				res,
+			);
+
+			expect(res.status).toHaveBeenCalledWith(400);
+			expect(res.json).toHaveBeenCalledWith({ error: expected });
+			log.mockRestore();
 		});
 
 		it("still lets USER change other fields when the organization requires ADMIN", async () => {

@@ -3,6 +3,7 @@ import { getHTTPStatusCodeFromError } from "@trpc/server/http";
 import { NextApiResponse } from "next";
 import toast from "react-hot-toast";
 import { ZodError } from "zod";
+import { APIError } from "~/server/helpers/errorHandler";
 import { ErrorData } from "~/types/errorHandling";
 
 interface FieldErrors {
@@ -52,6 +53,23 @@ const REFUSED_KEY_MESSAGES = [
 	"Invalid or expired token",
 ];
 
+/**
+ * The text a REST client may see. Unexpected errors carry controller and database
+ * addresses or Prisma details, so those go to the server log only.
+ */
+export const publicErrorMessage = (error: Error) => {
+	const isWrittenForClient =
+		error instanceof TRPCError &&
+		error.code !== "INTERNAL_SERVER_ERROR" &&
+		!(error.cause instanceof APIError);
+	// The controller answered 404. Clients need this to recognise a missing member.
+	const isNotFound = error.message.endsWith("Network or Member Not Found");
+	if (isWrittenForClient || isNotFound) return error.message;
+
+	console.error(error);
+	return "Internal server error";
+};
+
 export const handleApiErrors = (cause, res: NextApiResponse) => {
 	// check if cause is an zod error
 	if (cause instanceof ZodError) {
@@ -60,11 +78,12 @@ export const handleApiErrors = (cause, res: NextApiResponse) => {
 
 	if (cause instanceof TRPCError) {
 		const httpCode = getHTTPStatusCodeFromError(cause);
+		const message = publicErrorMessage(cause);
 		try {
-			const parsedErrors = JSON.parse(cause.message);
+			const parsedErrors = JSON.parse(message);
 			return res.status(httpCode).json({ cause: parsedErrors });
 		} catch (_error) {
-			return res.status(httpCode).json({ error: cause.message });
+			return res.status(httpCode).json({ error: message });
 		}
 	}
 
@@ -73,7 +92,7 @@ export const handleApiErrors = (cause, res: NextApiResponse) => {
 	}
 
 	if (cause instanceof Error) {
-		return res.status(500).json({ message: cause.message });
+		return res.status(500).json({ message: publicErrorMessage(cause) });
 	}
 	return res.status(500).json({ message: "Internal server error" });
 };
