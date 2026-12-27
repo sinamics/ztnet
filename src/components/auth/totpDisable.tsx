@@ -1,6 +1,6 @@
 import { useState } from "react";
 import toast from "react-hot-toast";
-import { ErrorCode } from "~/utils/errorCode";
+import { ErrorCode, getErrorMessage } from "~/utils/errorCode";
 import { useModalStore } from "~/utils/store";
 import TwoFactAuth from "./totpDigits";
 import { api } from "~/utils/api";
@@ -32,6 +32,8 @@ const DisableTwoFactSetupModal = () => {
 
 			if (body.error === ErrorCode.IncorrectTwoFactorCode) {
 				toast.error("Incorrect code. Please try again");
+			} else if (body.error === ErrorCode.TooManyRequests) {
+				toast.error(getErrorMessage(ErrorCode.TooManyRequests));
 			} else if (body.error) {
 				toast.error("Sorry something went wrong");
 			} else {
