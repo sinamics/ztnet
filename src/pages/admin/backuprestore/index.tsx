@@ -26,6 +26,7 @@ const BackupRestore = () => {
 	});
 
 	const [uploadedFile, setUploadedFile] = useState<File | null>(null);
+	const [uploadingBackup, setUploadingBackup] = useState(false);
 
 	const handleApiError = useTrpcApiErrorHandler();
 	const handleApiSuccess = useTrpcApiSuccessHandler();
@@ -207,14 +208,39 @@ const BackupRestore = () => {
 		onError: handleApiError,
 	});
 
-	const { mutate: uploadBackup, isPending: uploadingBackup } =
-		api.admin.uploadBackup.useMutation({
-			onSuccess: handleApiSuccess({
+	const uploadBackup = async (file: File) => {
+		setUploadingBackup(true);
+		try {
+			const body = new FormData();
+			body.append("fileName", file.name);
+			body.append("file", file);
+			const response = await fetch("/api/backup/upload", { method: "POST", body });
+			if (!response.ok) {
+				// A proxy in front of ZTNET can answer with something other than JSON
+				const answer = await response.json().catch(() => null);
+				throw new Error(answer?.error ?? answer?.message ?? `HTTP ${response.status}`);
+			}
+			handleApiSuccess({
 				actions: [refetchBackups],
 				toastMessage: t("restoreFromFile.uploadSuccessToast"),
-			}),
-			onError: handleApiError,
-		});
+			})();
+			return true;
+		} catch (error) {
+			callModal({
+				title: t("restoreFromFile.uploadErrorModal.title"),
+				yesAction: null,
+				description: (
+					<>
+						<p>{t("restoreFromFile.uploadErrorModal.description")}</p>
+						<p className="text-sm text-gray-500">{(error as Error).message}</p>
+					</>
+				),
+			});
+			return false;
+		} finally {
+			setUploadingBackup(false);
+		}
+	};
 
 	const handleCreateBackup = () => {
 		createBackup(createBackupOptions);
@@ -237,15 +263,12 @@ const BackupRestore = () => {
 		});
 	};
 
-	// Helper function to check if file is a valid tar file
-	const isValidTarFile = (fileName: string) => {
-		const validExtensions = [".tar", ".tar.gz", ".tgz", ".tar.bz2", ".tar.xz"];
-		return validExtensions.some((ext) => fileName.toLowerCase().endsWith(ext));
-	};
+	// The only format ZTNET makes and accepts
+	const isBackupFile = (fileName: string) => fileName.endsWith(".tar.gz");
 
 	const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
 		const file = event.target.files?.[0];
-		if (file && isValidTarFile(file.name)) {
+		if (file && isBackupFile(file.name)) {
 			setUploadedFile(file);
 		} else {
 			callModal({
@@ -288,35 +311,10 @@ const BackupRestore = () => {
 				</p>
 			),
 			description,
-			yesAction: () => {
-				try {
-					// Convert file to base64
-					const reader = new FileReader();
-					reader.onload = () => {
-						const base64Data = reader.result as string;
-						// Remove data:application/octet-stream;base64, or similar prefix
-						const base64String = base64Data.split(",")[1];
-
-						// Upload the file first
-						uploadBackup({
-							fileName: uploadedFile.name,
-							fileData: base64String,
-						});
-
-						// Then restore from the uploaded file
-						setTimeout(() => {
-							restoreBackup({
-								fileName: uploadedFile.name,
-								...restoreOptions,
-							});
-						}, 1000); // Small delay to ensure upload completes
-					};
-					reader.readAsDataURL(uploadedFile);
-				} catch (_error) {
-					callModal({
-						title: t("restoreFromFile.uploadErrorModal.title"),
-						description: t("restoreFromFile.uploadErrorModal.description"),
-					});
+			yesAction: async () => {
+				// Restore only once the whole file is on the server
+				if (await uploadBackup(uploadedFile)) {
+					restoreBackup({ fileName: uploadedFile.name, ...restoreOptions });
 				}
 			},
 		});
@@ -578,7 +576,7 @@ const BackupRestore = () => {
 						<input
 							ref={fileInputRef}
 							type="file"
-							accept=".tar,.tar.gz,.tgz,.tar.bz2,.tar.xz"
+							accept=".tar.gz,.gz,application/gzip"
 							className="file-input file-input-bordered w-full file-input-sm"
 							onChange={handleFileUpload}
 						/>

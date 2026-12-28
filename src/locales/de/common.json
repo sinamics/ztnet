@@ -1064,7 +1064,7 @@
 				"restoreSuccessToast": "Die Wiederherstellung wurde erfolgreich abgeschlossen. Bitte starten Sie die Anwendung neu.",
 				"invalidFileModal": {
 					"title": "Ungültige Datei",
-					"description": "Bitte wählen Sie eine gültige .zip-Sicherungsdatei."
+					"description": "Bitte wählen Sie eine gültige .tar.gz-Sicherungsdatei."
 				},
 				"uploadErrorModal": {
 					"title": "Upload fehlgeschlagen",

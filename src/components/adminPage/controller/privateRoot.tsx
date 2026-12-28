@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import toast from "react-hot-toast";
 import { api } from "~/utils/api";
 import { useModalStore } from "~/utils/store";
+import { useTrpcApiErrorHandler } from "~/hooks/useTrpcApiHandler";
 import RootForm from "./rootForm";
 import Link from "next/link";
 import CreatePlanet from "./createPlanet";
@@ -14,11 +15,13 @@ const PrivateRoot = () => {
 	const { data: getPlanet, refetch: refetchPlanet } = api.admin.getPlanet.useQuery();
 
 	const closeForm = () => setOpen(false);
+	const handleApiError = useTrpcApiErrorHandler();
 	const { mutate: resetWorld } = api.admin.resetWorld.useMutation({
 		onSuccess: () => {
 			refetchPlanet();
 			toast.success("Planet file has been restored!");
 		},
+		onError: handleApiError,
 	});
 	async function downloadPlanet() {
 		try {

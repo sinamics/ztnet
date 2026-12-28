@@ -2157,38 +2157,6 @@ export const adminRouter = createTRPCRouter({
 		}),
 
 	// Upload backup file
-	uploadBackup: adminRoleProtectedRoute
-		.input(
-			z.object({
-				fileName: z.string(),
-				fileData: z.string(), // base64 encoded file data
-			}),
-		)
-		.mutation(async ({ input }) => {
-			try {
-				const backupDir = path.join(process.cwd(), "tmp", "backups");
-				fs.mkdirSync(backupDir, { recursive: true });
-
-				if (!input.fileName.endsWith(".tar.gz")) {
-					throwError("Invalid filename");
-				}
-				const filePath = getBackupPath(backupDir, input.fileName);
-
-				// Convert base64 to buffer and save - fix the Buffer type issue
-				const fileBuffer = Buffer.from(input.fileData, "base64");
-				fs.writeFileSync(filePath, new Uint8Array(fileBuffer));
-
-				const stats = fs.statSync(filePath);
-				return {
-					success: true,
-					fileName: input.fileName,
-					size: stats.size,
-					uploaded: new Date().toISOString(),
-				};
-			} catch (error) {
-				throwError(`Upload failed: ${error.message}`);
-			}
-		}),
 	/**
 	 * Every organization on the instance and who owns it. Instance admins are not
 	 * members of all of them, so this returns only what the admin list shows.

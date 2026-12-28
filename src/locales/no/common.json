@@ -1064,7 +1064,7 @@
 				"restoreSuccessToast": "Gjenoppretting fullført vellykket. Vennligst start applikasjonen på nytt.",
 				"invalidFileModal": {
 					"title": "Ugyldig Fil",
-					"description": "Vennligst velg en gyldig .zip sikkerhetskopi-fil."
+					"description": "Vennligst velg en gyldig .tar.gz sikkerhetskopi-fil."
 				},
 				"uploadErrorModal": {
 					"title": "Opplastingsfeil",

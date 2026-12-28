@@ -12,6 +12,7 @@ import HeadSection from "~/components/shared/metaTags";
 import { useModalStore } from "~/utils/store";
 import OrganizationNotificationTemplateEditor from "~/components/organizationPage/admin/organizationNotificationTemplateEditor";
 import EditIcon from "~/icons/edit";
+import { getServerSideProps } from "~/server/getServerSideProps";
 
 const OrganizationNotification = () => {
 	const t = useTranslations();
@@ -427,5 +428,7 @@ const OrganizationNotification = () => {
 OrganizationNotification.getLayout = function getLayout(page: ReactElement) {
 	return <LayoutOrganizationAuthenticated>{page}</LayoutOrganizationAuthenticated>;
 };
+
+export { getServerSideProps };
 
 export default OrganizationNotification;

@@ -1064,7 +1064,7 @@
 				"restoreSuccessToast": "Przywracanie zakończone pomyślnie. Proszę uruchomić ponownie aplikację.",
 				"invalidFileModal": {
 					"title": "Nieprawidłowy plik",
-					"description": "Proszę wybrać prawidłowy plik kopii zapasowej .zip."
+					"description": "Proszę wybrać prawidłowy plik kopii zapasowej .tar.gz."
 				},
 				"uploadErrorModal": {
 					"title": "Błąd przesyłania",

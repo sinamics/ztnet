@@ -7,6 +7,7 @@ import { CentralNetworkTable } from "../../components/networkPage/centralNetwork
 import { useTranslations } from "next-intl";
 import { getServerSideProps } from "~/server/getServerSideProps";
 import useOrganizationWebsocket from "~/hooks/useOrganizationWebsocket";
+import { useTrpcApiErrorHandler } from "~/hooks/useTrpcApiHandler";
 import { useRouter } from "next/router";
 
 const HeadSection = ({ title }: { title: string }) => (
@@ -42,7 +43,10 @@ const CentralNetworks: NextPageWithLayout = ({ orgIds }: IProps) => {
 
 	useOrganizationWebsocket(orgIds);
 
-	const { mutate: createNetwork } = api.network.createNetwork.useMutation();
+	const handleApiError = useTrpcApiErrorHandler();
+	const { mutate: createNetwork } = api.network.createNetwork.useMutation({
+		onError: handleApiError,
+	});
 	const addNewNetwork = () => {
 		createNetwork(
 			{ central: true },

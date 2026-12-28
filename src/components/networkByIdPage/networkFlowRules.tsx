@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { EditorView } from "@codemirror/view";
 import { type CustomBackendError } from "~/types/errorHandling";
 import { useRouter } from "next/router";
+import { useTrpcApiErrorHandler } from "~/hooks/useTrpcApiHandler";
 import {
 	NetworkConfigFieldset,
 	useCanChangeNetworkConfig,
@@ -22,6 +23,7 @@ export const NetworkFlowRules = ({ organizationId }: IProps) => {
 	const { query } = useRouter();
 	const utils = api.useUtils();
 	const canChangeNetworkConfig = useCanChangeNetworkConfig();
+	const handleApiError = useTrpcApiErrorHandler();
 
 	// Local state to store changes to the flow route
 	const {
@@ -43,15 +45,17 @@ export const NetworkFlowRules = ({ organizationId }: IProps) => {
 			});
 			void toast.success("Flow rules updated successfully");
 		},
-		onError: ({ message }) => {
+		onError: (error) => {
+			let invalidRule: CustomBackendError;
 			try {
-				const err = JSON.parse(message) as CustomBackendError;
-				setRuleError({ error: err.error, line: err.line });
-				void toast.error(err.error);
-			} catch (error) {
-				// biome-ignore lint/suspicious/noConsoleLog: <explanation>
-				console.log(error);
+				invalidRule = JSON.parse(error.message) as CustomBackendError;
+			} catch {
+				// Only errors in the rules are sent as JSON
+				handleApiError(error);
+				return;
 			}
+			setRuleError({ error: invalidRule.error, line: invalidRule.line });
+			void toast.error(invalidRule.error);
 		},
 	});
 

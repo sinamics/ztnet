@@ -1064,7 +1064,7 @@
 				"restoreSuccessToast": "恢复成功完成。请重启应用程序。",
 				"invalidFileModal": {
 					"title": "无效文件",
-					"description": "请选择有效的 .zip 备份文件。"
+					"description": "请选择有效的 .tar.gz 备份文件。"
 				},
 				"uploadErrorModal": {
 					"title": "上传错误",

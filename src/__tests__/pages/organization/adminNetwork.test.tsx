@@ -10,6 +10,8 @@ jest.mock("next/router", () => ({
 	useRouter: () => ({ query: { orgid: "org1" } }),
 }));
 
+jest.mock("~/server/getServerSideProps", () => ({ getServerSideProps: jest.fn() }));
+
 jest.mock("~/components/layouts/layout", () => ({
 	LayoutOrganizationAuthenticated: ({ children }) => children,
 }));

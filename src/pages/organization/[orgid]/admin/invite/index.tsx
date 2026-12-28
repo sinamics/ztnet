@@ -11,6 +11,7 @@ import TimeAgo from "react-timeago";
 import cn from "classnames";
 import HeadSection from "~/components/shared/metaTags";
 import MenuSectionDividerWrapper from "~/components/shared/menuSectionDividerWrapper";
+import { useTrpcApiErrorHandler } from "~/hooks/useTrpcApiHandler";
 
 const ExpiryCountdown = ({ date, onExpire }) => {
 	const b = useTranslations("commonButtons");
@@ -49,6 +50,7 @@ const ExpiryCountdown = ({ date, onExpire }) => {
 const InviteCard = ({ invite, organizationId }) => {
 	const [resendable, setResendable] = useState(false);
 	const b = useTranslations("commonButtons");
+	const handleApiError = useTrpcApiErrorHandler();
 	const { refetch: refetchInvites } = api.org.getInvites.useQuery({
 		organizationId,
 	});
@@ -60,12 +62,14 @@ const InviteCard = ({ invite, organizationId }) => {
 				setResendable(false);
 				toast.success("Invitation resent successfully");
 			},
+			onError: handleApiError,
 		});
 
 	const { mutate: deleteInvite } = api.org.deleteInvite.useMutation({
 		onSuccess: () => {
 			refetchInvites();
 		},
+		onError: handleApiError,
 	});
 
 	useEffect(() => {

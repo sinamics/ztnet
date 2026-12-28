@@ -4,6 +4,8 @@ import { api } from "~/utils/api";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/router";
 import MenuSectionDividerWrapper from "~/components/shared/menuSectionDividerWrapper";
+import { useTrpcApiErrorHandler } from "~/hooks/useTrpcApiHandler";
+import { getServerSideProps } from "~/server/getServerSideProps";
 
 const OrganizationNetworkSetting = () => {
 	const router = useRouter();
@@ -11,7 +13,10 @@ const OrganizationNetworkSetting = () => {
 	const t = useTranslations();
 
 	// const t = useTranslations("userSettings");
-	const { mutate: updateSettings } = api.org.updateOrganizationSettings.useMutation();
+	const handleApiError = useTrpcApiErrorHandler();
+	const { mutate: updateSettings } = api.org.updateOrganizationSettings.useMutation({
+		onError: handleApiError,
+	});
 
 	const { data: settings, refetch: refetchSettings } =
 		api.org.getOrganizationSettings.useQuery({
@@ -95,5 +100,7 @@ const OrganizationNetworkSetting = () => {
 OrganizationNetworkSetting.getLayout = function getLayout(page: ReactElement) {
 	return <LayoutOrganizationAuthenticated>{page}</LayoutOrganizationAuthenticated>;
 };
+
+export { getServerSideProps };
 
 export default OrganizationNetworkSetting;
