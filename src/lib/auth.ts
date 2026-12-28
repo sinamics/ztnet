@@ -13,6 +13,7 @@ import {
 import { parseUA, DEVICE_SALT_COOKIE_NAME } from "~/utils/devices";
 import { isAccountUsable } from "~/utils/accountStatus";
 import { normalizeEmail } from "~/utils/email";
+import { CLIENT_ADDRESS_HEADER } from "~/utils/clientAddress";
 import { sendMailWithTemplate } from "~/utils/mail";
 import { MailTemplateKey } from "~/utils/enums";
 import { parse } from "cookie";
@@ -541,6 +542,12 @@ export const auth = betterAuth({
 	// Backward compat: use existing NEXTAUTH_SECRET and NEXTAUTH_URL env vars
 	secret: process.env.NEXTAUTH_SECRET,
 	baseURL: process.env.NEXTAUTH_URL,
+
+	advanced: {
+		// By default Better Auth takes the address from X-Forwarded-For as sent.
+		// The auth route works it out like the other rate limits do instead.
+		ipAddress: { ipAddressHeaders: [CLIENT_ADDRESS_HEADER] },
+	},
 
 	session: {
 		expiresIn:
