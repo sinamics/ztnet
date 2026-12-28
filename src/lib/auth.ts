@@ -5,6 +5,7 @@ import { createAuthMiddleware, APIError } from "better-auth/api";
 import { compare, hash } from "bcryptjs";
 import { authenticator } from "otplib";
 import { prisma } from "~/server/db";
+import { runExclusive } from "~/utils/runExclusive";
 import {
 	decrypt,
 	generateInstanceSecret,
@@ -218,6 +219,13 @@ export async function runBeforeAuthHook(ctx: any): Promise<void> {
 	const email = normalizeEmail(rawEmail);
 	if (!email) return;
 
+	// One at a time per account, so attempts sent together cannot all read the
+	// failure counter before any of them has been counted.
+	await runExclusive(`sign-in:${email}`, () => checkCredentialSignIn(ctx, email));
+}
+
+// biome-ignore lint/suspicious/noExplicitAny: better-auth's MiddlewareContext is internal
+async function checkCredentialSignIn(ctx: any, email: string): Promise<void> {
 	const user = await prisma.user.findFirst({
 		where: { email },
 	});
