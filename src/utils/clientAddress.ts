@@ -21,6 +21,10 @@ export const TRUSTED_PROXY_HOPS_ENV = "RATE_LIMIT_TRUSTED_PROXY_HOPS";
 
 export const UNKNOWN_CLIENT = "unknown";
 
+// Carries the address from getClientAddress to Better Auth. ztnet always sets or
+// removes it, so a value sent by the client is never used.
+export const CLIENT_ADDRESS_HEADER = "x-ztnet-client-address";
+
 // IPv6 clients usually control a whole /64, so the limit applies to the prefix
 const IPV6_CLIENT_PREFIX_BITS = 64;
 
@@ -100,12 +104,8 @@ type RequestLike = {
 	socket?: { remoteAddress?: string } | null;
 };
 
-/**
- * A stable key for the client behind a request: its IPv4 address or IPv6 /64.
- * Requests whose origin cannot be determined share the `unknown` key.
- */
-export const getClientKey = (req: RequestLike | null | undefined): string => {
-	if (!req) return UNKNOWN_CLIENT;
+const resolveClient = (req: RequestLike | null | undefined): ParsedAddress | null => {
+	if (!req) return null;
 
 	const peer = parseAddress(req.socket?.remoteAddress);
 	const hops = configuredHops() ?? (peer && isPrivate(peer) ? 1 : 0);
@@ -115,8 +115,24 @@ export const getClientKey = (req: RequestLike | null | undefined): string => {
 		// fewer entries than proxies: take the oldest one that exists
 		const entry = entries[Math.max(entries.length - hops, 0)];
 		const forwarded = parseAddress(entry);
-		if (forwarded) return toKey(forwarded);
+		if (forwarded) return forwarded;
 	}
 
-	return peer ? toKey(peer) : UNKNOWN_CLIENT;
+	return peer;
+};
+
+/**
+ * A stable key for the client behind a request: its IPv4 address or IPv6 /64.
+ * Requests whose origin cannot be determined share the `unknown` key.
+ */
+export const getClientKey = (req: RequestLike | null | undefined): string => {
+	const client = resolveClient(req);
+	return client ? toKey(client) : UNKNOWN_CLIENT;
+};
+
+/** The address of the client behind a request, or `null` when it is not known. */
+export const getClientAddress = (req: RequestLike | null | undefined): string | null => {
+	const client = resolveClient(req);
+	if (!client) return null;
+	return "v4" in client ? client.v4.correctForm() : client.v6.correctForm();
 };
