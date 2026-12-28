@@ -22,6 +22,7 @@ import { isRunningInDocker } from "~/utils/docker";
 import { globalSiteVersion } from "~/utils/global";
 import { isBackupVersionMismatch } from "~/utils/backupVersion";
 import { removeBackupLeftovers } from "~/utils/backupLeftovers";
+import { getBackupPath } from "~/utils/backupPath";
 import { parseDatabaseUrl } from "~/utils/databaseUrl";
 import { detectServerMajor, resolvePgDumpPath } from "~/utils/pgVersion";
 import { getNetworkClassCIDR } from "~/utils/IPv4gen";
@@ -1592,7 +1593,7 @@ export const adminRouter = createTRPCRouter({
 				const backupName = input.backupName || `ztnet-backup-${versionPart}-${timestamp}`;
 				const backupDir = path.join(process.cwd(), "tmp", "backups");
 				const tempDir = path.join(backupDir, "temp", Date.now().toString());
-				const backupPath = path.join(backupDir, `${backupName}.tar.gz`);
+				const backupPath = getBackupPath(backupDir, `${backupName}.tar.gz`);
 
 				// Ensure backup and temp directories exist
 				fs.mkdirSync(backupDir, { recursive: true });
@@ -1705,8 +1706,9 @@ export const adminRouter = createTRPCRouter({
 
 					// Create tar.gz archive using system tar command
 					try {
-						// Change to temp directory and create archive with relative paths
-						execSync(`cd "${tempDir}" && tar -czf "${backupPath}" .`, {
+						// Run without a shell, so a backup name with special characters
+						// cannot break the command. -C keeps the paths in it relative.
+						execFileSync("tar", ["-czf", backupPath, "-C", tempDir, "."], {
 							stdio: ["pipe", "pipe", "inherit"],
 						});
 					} catch (error) {
@@ -1752,17 +1754,10 @@ export const adminRouter = createTRPCRouter({
 		.mutation(async ({ input }) => {
 			try {
 				const backupDir = path.join(process.cwd(), "tmp", "backups");
-				const filePath = path.join(backupDir, input.fileName);
+				const filePath = getBackupPath(backupDir, input.fileName);
 
 				if (!fs.existsSync(filePath)) {
 					throwError("Backup file not found");
-				}
-
-				// Security check - ensure file is within backup directory
-				const resolvedPath = path.resolve(filePath);
-				const resolvedBackupDir = path.resolve(backupDir);
-				if (!resolvedPath.startsWith(resolvedBackupDir)) {
-					throwError("Invalid file path");
 				}
 
 				const fileBuffer = fs.readFileSync(filePath);
@@ -1816,14 +1811,7 @@ export const adminRouter = createTRPCRouter({
 		.mutation(async ({ input }) => {
 			try {
 				const backupDir = path.join(process.cwd(), "tmp", "backups");
-				const filePath = path.join(backupDir, input.fileName);
-
-				// Security check
-				const resolvedPath = path.resolve(filePath);
-				const resolvedBackupDir = path.resolve(backupDir);
-				if (!resolvedPath.startsWith(resolvedBackupDir)) {
-					throwError("Invalid file path");
-				}
+				const filePath = getBackupPath(backupDir, input.fileName);
 
 				if (fs.existsSync(filePath)) {
 					fs.unlinkSync(filePath);
@@ -1847,15 +1835,8 @@ export const adminRouter = createTRPCRouter({
 		.mutation(async ({ input }) => {
 			try {
 				const backupDir = path.join(process.cwd(), "tmp", "backups");
-				const backupPath = path.join(backupDir, input.fileName);
+				const backupPath = getBackupPath(backupDir, input.fileName);
 				const extractDir = path.join(backupDir, "extract", Date.now().toString());
-
-				// Security check
-				const resolvedPath = path.resolve(backupPath);
-				const resolvedBackupDir = path.resolve(backupDir);
-				if (!resolvedPath.startsWith(resolvedBackupDir)) {
-					throwError("Invalid file path");
-				}
 
 				if (!fs.existsSync(backupPath)) {
 					throwError("Backup file not found");
@@ -1876,7 +1857,7 @@ export const adminRouter = createTRPCRouter({
 						tarOptions = "-xJf";
 					}
 
-					execSync(`tar ${tarOptions} "${backupPath}" -C "${extractDir}"`, {
+					execFileSync("tar", [tarOptions, backupPath, "-C", extractDir], {
 						stdio: ["pipe", "pipe", "inherit"],
 					});
 				} catch (extractError) {
@@ -1940,7 +1921,22 @@ export const adminRouter = createTRPCRouter({
 						try {
 							execFileSync(
 								"psql",
-								["-h", host, "-p", port, "-U", username, "-d", database],
+								[
+									"-h",
+									host,
+									"-p",
+									port,
+									"-U",
+									username,
+									"-d",
+									database,
+									// A dump holds only SQL and COPY data. pg_dump sets the same
+									// mode in the dump itself; older psql versions ignore it.
+									"-c",
+									`\\restrict ${crypto.randomBytes(32).toString("hex")}`,
+									"-f",
+									"-",
+								],
 								{
 									env,
 									stdio: [sqlFd, "pipe", "inherit"],
@@ -2173,16 +2169,10 @@ export const adminRouter = createTRPCRouter({
 				const backupDir = path.join(process.cwd(), "tmp", "backups");
 				fs.mkdirSync(backupDir, { recursive: true });
 
-				const filePath = path.join(backupDir, input.fileName);
-
-				// Security check - ensure filename is safe
-				if (
-					!input.fileName.endsWith(".tar.gz") ||
-					input.fileName.includes("..") ||
-					input.fileName.includes("/")
-				) {
+				if (!input.fileName.endsWith(".tar.gz")) {
 					throwError("Invalid filename");
 				}
+				const filePath = getBackupPath(backupDir, input.fileName);
 
 				// Convert base64 to buffer and save - fix the Buffer type issue
 				const fileBuffer = Buffer.from(input.fileData, "base64");

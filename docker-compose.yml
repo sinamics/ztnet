@@ -16,7 +16,7 @@ services:
       - app-network
 
   zerotier:
-    image: zyclonite/zerotier:1.14.2
+    image: sinamics/zerotier:1.14.2
     hostname: zerotier
     container_name: zerotier
     restart: unless-stopped
@@ -63,9 +63,8 @@ services:
       - postgres
       - zerotier
     # ZTNET runs as root to read the ZeroTier key, but only with the rights it needs:
-    # access to the ZeroTier files (DAC_OVERRIDE) and setting their owner and mode in a restore (CHOWN, FOWNER)
-    security_opt:
-      - no-new-privileges:true
+    # DAC_OVERRIDE lets ZTNET access the ZeroTier files and write .env at startup.
+    # CHOWN and FOWNER let it set the owner and mode of files during restore.
     cap_drop:
       - ALL
     cap_add:

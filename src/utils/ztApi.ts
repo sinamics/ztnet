@@ -31,6 +31,10 @@ import {
 	getStoredControllerOptions,
 } from "~/server/api/services/controllerOptionsService";
 import { pinnedHttpsAgent, resolveCentralApiTarget } from "~/utils/centralApiUrl";
+import {
+	pendingDeauthorization,
+	queueDeauthorization,
+} from "~/utils/deauthorizationQueue";
 import { Agent as HttpAgent } from "node:http";
 import type { Agent } from "node:https";
 
@@ -694,6 +698,24 @@ export const network_update = async ({
 	}
 };
 
+/**
+ * Sends a change of a member to the local controller. A change that takes away
+ * a member's access waits for its turn, see deauthorizationQueue. A member
+ * without access has nothing to lose, so that change is sent right away.
+ */
+const sendMemberChange = async <T>(
+	{ ctx, nwid, memberId }: { ctx: UserContext; nwid: string; memberId: string },
+	takesAccess: boolean,
+	send: () => Promise<T>,
+): Promise<T> => {
+	await pendingDeauthorization(nwid, memberId);
+	if (!takesAccess) return send();
+
+	const member = await member_details(ctx, nwid, memberId).catch(() => null);
+	if (!member?.authorized) return send();
+	return queueDeauthorization(nwid, memberId, send);
+};
+
 // Delete Network Member by ID
 // https://docs.zerotier.com/service/v1/#operation/deleteControllerNetworkMember
 
@@ -709,9 +731,14 @@ export const member_delete = async ({
 		? `${ztCentralApiUrl}/network/${nwid}/member/${memberId}`
 		: `${localControllerUrl}/controller/network/${nwid}/member/${memberId}`;
 
-	try {
+	const send = async () => {
 		const response: AxiosResponse = await axios.delete(addr, withTimeLimits(request));
 		return response.status as MemberDeleteResponse;
+	};
+
+	try {
+		if (central) return await send();
+		return await sendMemberChange({ ctx, nwid, memberId }, true, send);
 	} catch (error) {
 		const prefix = central ? "[CENTRAL] " : "";
 		const message = `${prefix} ${error} (member_delete)`;
@@ -725,6 +752,8 @@ type memberUpdate = {
 	memberId: string;
 	updateParams: Partial<MemberEntity> | Partial<CentralMemberConfig>;
 	central?: boolean;
+	/** Sends a deauthorization right away, also when others were just sent. */
+	immediate?: boolean;
 };
 
 // Update Network Member by ID
@@ -735,6 +764,7 @@ export const member_update = async ({
 	memberId,
 	updateParams: payload,
 	central = false,
+	immediate = false,
 }: memberUpdate) => {
 	// get headers based on local or central api
 	const { request, ztCentralApiUrl, localControllerUrl } = await getOptions(ctx, central);
@@ -742,8 +772,12 @@ export const member_update = async ({
 		? `${ztCentralApiUrl}/network/${nwid}/member/${memberId}`
 		: `${localControllerUrl}/controller/network/${nwid}/member/${memberId}`;
 
+	const send = () => postData<MemberEntity>(addr, request, payload);
+
 	try {
-		return await postData<MemberEntity>(addr, request, payload);
+		if (central || immediate) return await send();
+		const takesAccess = "authorized" in payload && payload.authorized === false;
+		return await sendMemberChange({ ctx, nwid, memberId }, takesAccess, send);
 	} catch (error) {
 		const prefix = central ? "[CENTRAL] " : "";
 		const message = `${prefix} ${error} (member_update)`;

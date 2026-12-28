@@ -1,7 +1,7 @@
 import classNames from "classnames";
 import { type JSX, useState } from "react";
 import { toast } from "react-hot-toast";
-import { ErrorCode } from "~/utils/errorCode";
+import { ErrorCode, getErrorMessage } from "~/utils/errorCode";
 import { useModalStore } from "~/utils/store";
 import TwoFactAuthDigits from "./totpDigits";
 import { api } from "~/utils/api";
@@ -102,6 +102,8 @@ const TOTPSetup: React.FC<TOTPSetupProps> = ({ onCompleted }) => {
 
 			if (body.error === ErrorCode.IncorrectPassword) {
 				toast.error("Incorrect Password");
+			} else if (body.error === ErrorCode.TooManyRequests) {
+				toast.error(getErrorMessage(ErrorCode.TooManyRequests));
 			} else if (body.error) {
 				toast.error("Sorry something went wrong");
 			}
