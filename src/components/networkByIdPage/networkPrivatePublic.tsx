@@ -91,7 +91,7 @@ export const NetworkPrivatePublic = ({ central = false, organizationId }: IProp)
 		);
 	};
 	const { network } = networkByIdQuery || {};
-	if (isLoading) return <div>Loading</div>;
+	if (isLoading) return <div>{t("networkById.loading")}</div>;
 
 	return (
 		<div className="flex gap-3">

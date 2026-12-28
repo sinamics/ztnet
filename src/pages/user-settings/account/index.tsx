@@ -51,7 +51,7 @@ const Account = () => {
 		api.auth.sendVerificationEmail.useMutation({
 			onError: handleApiError,
 			onSuccess: () => {
-				toast.success("Check your email for the verification link");
+				toast.success(t("userSettings.account.accountSettings.verificationSent"));
 			},
 		});
 
@@ -113,7 +113,7 @@ const Account = () => {
 					toolTip={
 						meLoading || sendMailLoading
 							? {
-									text: "loading",
+									text: t("networkById.loading"),
 								}
 							: me?.emailVerified
 								? {
@@ -122,7 +122,7 @@ const Account = () => {
 										isVerified: true,
 									}
 								: {
-										text: "Not verified, click to resend",
+										text: t("userSettings.account.accountSettings.notVerifiedResend"),
 										className: "tooltip-primary",
 										onClick: sendVerificationEmail,
 									}
@@ -158,14 +158,17 @@ const Account = () => {
 				</div>
 			</MenuSectionDividerWrapper>
 
-			<MenuSectionDividerWrapper title="SECURITY" className="space-y-5">
+			<MenuSectionDividerWrapper
+				title={t("userSettings.account.accountSettings.security")}
+				className="space-y-5"
+			>
 				<InputField
 					isLoading={meLoading}
 					label={t("userSettings.account.accountSettings.passwordLabel")}
 					placeholder="******"
 					size="sm"
 					rootFormClassName="space-y-3 pt-2 w-6/6 sm:w-3/6"
-					description="Ensure your account is using a long, random password to stay secure."
+					description={t("userSettings.account.accountSettings.passwordDescription")}
 					fields={[
 						{
 							name: "password",
@@ -274,7 +277,7 @@ const Account = () => {
 					})}
 				</p>
 				<InputField
-					label="Zerotier Central API Key"
+					label={t("userSettings.account.zerotierCentral.apiKeyLabel")}
 					placeholder="******"
 					size="sm"
 					rootFormClassName="space-y-3 pt-2 w-6/6 sm:w-3/6"
@@ -282,7 +285,7 @@ const Account = () => {
 						{
 							name: "ztCentralApiKey",
 							type: "text",
-							placeholder: "api key",
+							placeholder: t("userSettings.account.zerotierCentral.apiKeyLabel"),
 							value: me?.options?.ztCentralApiKey,
 						},
 					]}

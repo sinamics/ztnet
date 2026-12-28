@@ -63,7 +63,7 @@ export const OrganizationUserTable = ({ organizationId }: Iprops) => {
 		() => [
 			columnHelper.accessor("name", {
 				cell: (info) => <span className="truncate">{info.getValue()}</span>,
-				header: () => <span>{t("header.name")}</span>,
+				header: () => <span>{t("header.personName")}</span>,
 			}),
 			columnHelper.accessor("email", {
 				cell: (info) => <span className="truncate">{info.getValue()}</span>,
@@ -87,7 +87,7 @@ export const OrganizationUserTable = ({ organizationId }: Iprops) => {
 										title: (
 											<p>
 												<span>
-													User action{" "}
+													{cb("userActions")}{" "}
 													<span className="text-primary">{original?.name}</span>
 												</span>
 											</p>
@@ -110,7 +110,7 @@ export const OrganizationUserTable = ({ organizationId }: Iprops) => {
 				},
 			}),
 		],
-		[],
+		[t, cb, organizationId],
 	);
 
 	// Save to localStorage whenever sorting changes

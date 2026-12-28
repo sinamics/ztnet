@@ -36,7 +36,7 @@ const ForgotPasswordForm: React.FC = () => {
 			onSuccess: () => {
 				setLoading(false);
 				setFormData({ email: "" });
-				toast.success("Password reset link sent to your email if the account exist!", {
+				toast.success(t("authPages.toast.passwordResetLinkSent"), {
 					duration: 10000,
 				});
 			},

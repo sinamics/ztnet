@@ -1,3 +1,4 @@
+import type { useTranslations } from "next-intl";
 import { createColumnHelper } from "@tanstack/react-table";
 import { RoutesEntity } from "~/types/local/network";
 
@@ -6,20 +7,21 @@ const columnHelper = createColumnHelper<RoutesEntity>();
 export const networkRoutesColumns = (
 	deleteRoute: (route: RoutesEntity) => void,
 	isUpdating: boolean,
+	t: ReturnType<typeof useTranslations>,
 ) => [
 	columnHelper.accessor("id", {
 		cell: (info) => info.getValue(),
 	}),
 	columnHelper.accessor("target", {
-		header: "Destination",
+		header: t("networkById.networkRoutes.table.destination"),
 		cell: (info) => info.getValue(),
 	}),
 	columnHelper.accessor("via", {
-		header: "Via",
+		header: t("networkById.networkRoutes.table.via"),
 	}),
 	columnHelper.display({
 		id: "nodeName",
-		header: "Node Name",
+		header: t("networkById.networkRoutes.table.nodeName"),
 		cell: (info) => {
 			// Read the member list live from table meta at render time, so the Node
 			// Name resolves as soon as the members query loads — without depending on
@@ -33,7 +35,7 @@ export const networkRoutesColumns = (
 		},
 	}),
 	columnHelper.accessor("notes", {
-		header: "Notes",
+		header: t("networkById.networkRoutes.table.notes"),
 	}),
 	columnHelper.display({
 		id: "actions",

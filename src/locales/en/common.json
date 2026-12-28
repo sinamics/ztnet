@@ -58,7 +58,11 @@
 		"next": "Next",
 		"back": "Back",
 		"notification": "Notifications",
-		"changeTemplate": "Change Template"
+		"changeTemplate": "Change Template",
+		"reset": "Reset",
+		"saveChanges": "Save Changes",
+		"selectAll": "Select All",
+		"clearSelection": "Clear selection"
 	},
 	"commonTable": {
 		"header": {
@@ -94,9 +98,15 @@
 				"directLan": "Direct LAN connection established",
 				"directWan": "Direct WAN connection established",
 				"direct": "DIRECT{version}",
-				"offline": "offline"
+				"offline": "offline",
+				"online": "ONLINE",
+				"controller": "CONTROLLER",
+				"userOffline": "User is offline",
+				"userOnline": "User is online"
 			},
-			"status": "Status"
+			"status": "Status",
+			"personName": "Name",
+			"notations": "Notations"
 		},
 		"search": {
 			"networkSearchPlaceholder": "Search for a network",
@@ -105,7 +115,12 @@
 		"tableFooter": {
 			"show": "Show",
 			"page": "Page",
-			"of": "of"
+			"of": "of",
+			"all": "All",
+			"firstPage": "First page",
+			"previousPage": "Previous page",
+			"nextPage": "Next page",
+			"lastPage": "Last page"
 		},
 		"cell": {
 			"Options": "Options"
@@ -121,7 +136,8 @@
 		"copyToClipboard": {
 			"title": "copy to clipboard",
 			"success": "{element} copied to clipboard"
-		}
+		},
+		"tokenCopied": "Token copied"
 	},
 	"sidebar": {
 		"navigation": "Home",
@@ -164,7 +180,9 @@
 			"invitationCodePlaceholder": "Enter your invitation code",
 			"sendMail": "Send Mail",
 			"mfaRecoveryCode": "Recovery Code",
-			"mfaRecoveryCodePlaceholder": "Enter your recovery code"
+			"mfaRecoveryCodePlaceholder": "Enter your recovery code",
+			"codeSixDigits": "Code must be exactly 6 digits",
+			"goToLogin": "Go to login"
 		},
 		"signin": {
 			"signInToAccount": "Sign in to your account",
@@ -220,6 +238,14 @@
 		"twoFactorRequired": {
 			"title": "Set up two factor authentication",
 			"description": "Your administrator requires two factor authentication. Set it up to continue."
+		},
+		"toast": {
+			"passwordResetLinkSent": "If the account exists, a password reset link has been sent to your email",
+			"mfaResetSent": "If the account exists, the 2FA reset procedure has been sent to your email",
+			"passwordReset": "Password reset successfully",
+			"tooManyRequests": "Too many requests, please try again later",
+			"incorrectCode": "Incorrect code. Please try again",
+			"incorrectPassword": "Incorrect Password"
 		}
 	},
 	"networks": {
@@ -243,8 +269,11 @@
 				"title": "Delete network",
 				"description": "Deleting a network will permanently remove it along with all its associated data.",
 				"warningText": "<strong>Warning:</strong> This action will irreversibly delete the network and all related members, settings, and data. This process cannot be undone. Please ensure you have backed up any necessary information before proceeding with deletion."
-			}
-		}
+			},
+			"listOfOrganizations": "List of Organizations",
+			"selectOrganization": "Select Organization"
+		},
+		"centralTitle": "ZT Central Networks"
 	},
 	"networkById": {
 		"loading": "Loading...",
@@ -329,7 +358,8 @@
 				"addConfirmation": {
 					"title": "Add IP Assignment",
 					"description": "Are you sure you want to add this IP range? This will add a new IP range to your network."
-				}
+				},
+				"changeTo": "Change to: {cidr}"
 			},
 			"mtu": {
 				"title": "MTU (Maximum Transmission Unit)",
@@ -406,7 +436,9 @@
 				"viewStashedMembers": "View stashed members",
 				"viewPermanentlyDeletedMembers": "View permanently deleted members",
 				"deleteAll": "Delete All Stashed ({count})",
-				"remove": "Remove"
+				"remove": "Remove",
+				"reactivate": "Re-Activate",
+				"forceDelete": "Force Delete"
 			},
 			"bulkDelete": {
 				"modalTitle": "Delete All Stashed Members?",
@@ -416,6 +448,14 @@
 			"remove": {
 				"modalTitle": "Remove {id} for good?",
 				"modalDescription": "The member is removed from the ZeroTier controller and the database, together with its notes. If the device still tries to join the network, it comes back as a new join request."
+			},
+			"status": {
+				"stashed": "stashed",
+				"deleted": "deleted"
+			},
+			"forceDelete": {
+				"modalTitle": "Force delete {id}?",
+				"modalDescription": "By performing this action, the member will be hidden and will not reappear as a new join request. You can re-activate it later from the permanently deleted members list."
 			}
 		},
 		"inviteMemberByMail": {
@@ -508,6 +548,13 @@
 			"dnsPushText3": "On macOS, iOS, Windows, and Android, ZeroTier can automatically add DNS servers for a specific domain. It does not set up or host a DNS server. You must host your own.",
 			"dnsPushText4": "If you configure zt.example.com as your search domain, and 10.147.20.1 as a server address, then your computer will ask 10.147.20.1 to look up IP addresses for hostnames ending in zt.example.com.",
 			"dnsPushText5": "This must be enabled on each client with the allowDNS option. There is a checkbox in the UI in each network's details, near the Allow Managed checkbox."
+		},
+		"memberNotInDatabase": "Member does not exist in the database, please authorize it first",
+		"deleteAnnotation": "Delete annotation",
+		"deauthorizeConfirmation": "Are you sure you want to deauthorize this member?",
+		"flags": "Flags",
+		"networkMtu": {
+			"placeholder": "Default {value}"
 		}
 	},
 	"memberStatusLog": {
@@ -569,11 +616,16 @@
 				"title": "Application",
 				"description": "Customize the application's appearance and behavior to better align with your brand",
 				"enablePersonalNetworks": "Enable personal networks",
-				"enablePersonalNetworksDescription": "Allow users to create networks outside an organization. Existing personal networks keep working when this is off."
+				"enablePersonalNetworksDescription": "Allow users to create networks outside an organization. Existing personal networks keep working when this is off.",
+				"siteName": "Site name"
 			},
 			"publicPages": {
 				"sectionTitle": "Public Pages",
-				"description": "Customize the text displayed on your login and registration pages to better align with your brand or provide specific instructions to your users."
+				"description": "Customize the text displayed on your login and registration pages to better align with your brand or provide specific instructions to your users.",
+				"titleLabel": "Title",
+				"titlePlaceholder": "Write a cool title ....",
+				"contentLabel": "Content",
+				"contentPlaceholder": "Write something ...."
 			},
 			"memberStatusLog": {
 				"title": "Member status log",
@@ -617,7 +669,8 @@
 					"description": "This deletes every stored status change for all networks. It cannot be undone."
 				},
 				"cleared": "{count} events deleted"
-			}
+			},
+			"maxCharacters": "Max {count} characters"
 		},
 		"mail": {
 			"mailSMTP": "Mail SMTP",
@@ -688,7 +741,8 @@
 				"errorFields": "Please fill all fields",
 				"successToastMailSent": "Mail sent",
 				"successToastTemplateSaved": "Template saved"
-			}
+			},
+			"actionRequired": "Action Required"
 		},
 		"users": {
 			"authentication": {
@@ -731,7 +785,9 @@
 						"clickToCopyLabel": "click to copy",
 						"linkCopiedToast": "link copied to clipboard",
 						"deleteButton": "Delete"
-					}
+					},
+					"usesCount": "{used}/{max} uses",
+					"groupOption": "{name} (Max {max} Networks)"
 				}
 			},
 			"users": {
@@ -820,8 +876,14 @@
 					"toast": {
 						"createUserSuccess": "User created successfully",
 						"copySuccess": "User information copied to clipboard!",
-						"copyError": "Failed to copy to clipboard"
-					}
+						"copyError": "Failed to copy to clipboard",
+						"fieldRequired": "{field} is required"
+					},
+					"subtitle": "Fill in the details below to create a new user account",
+					"basicInformation": "Basic Information",
+					"basicInformationDescription": "Personal details and credentials",
+					"permissions": "Permissions & Organization",
+					"permissionsDescription": "Access levels and group assignments"
 				},
 				"table": {
 					"searchPlaceholder": "search users",
@@ -842,7 +904,8 @@
 					},
 					"values": {
 						"never": "Never"
-					}
+					},
+					"emailVerified": "Email verification completed"
 				}
 			},
 			"groups": {
@@ -872,7 +935,9 @@
 				"existingGroups": {
 					"title": "Existing Groups",
 					"description": "Click on any group card to edit its settings, or use the delete button to remove it."
-				}
+				},
+				"userCount": "{count, plural, one {# user} other {# users}}",
+				"defaultGroup": "Default Group"
 			}
 		},
 		"notification": {
@@ -899,8 +964,10 @@
 					"assignModal": {
 						"title": "Are you sure you want to assign user {user} to network {network}?",
 						"description": "This action cannot be undone"
-					}
-				}
+					},
+					"assignUser": "Assign User"
+				},
+				"assignedIps": "Assigned Network IPs"
 			},
 			"management": {
 				"title": "Management",
@@ -956,10 +1023,20 @@
 					"restartContainerInstructions": "You will need to restart zerotier container to load the new configuration:<br></br><br></br><span>docker restart zerotier</span>",
 					"restoreOriginalPlanetTitle": "Restore Original Planet",
 					"restoreOriginalPlanetContent": "Are you sure you want to restore the original planet file? Make sure to backup your current planet file if you want to keep the current keys"
-				}
+				},
+				"planetRestored": "Planet file has been restored!",
+				"rootNumber": "Root #{number}",
+				"fields": {
+					"comments": "Comments",
+					"endpoints": "Endpoints",
+					"identity": "Identity"
+				},
+				"addRootServer": "Add Root Server",
+				"addRootServerDescription": "Expand your network by adding an additional root server. Click here to register a new server to your system."
 			},
 			"yes": "Yes",
-			"no": "No"
+			"no": "No",
+			"debug": "Debug"
 		},
 		"organization": {
 			"addOrganization": {
@@ -1158,7 +1235,11 @@
 				"passwordChangeRequired": {
 					"title": "Password Change Required",
 					"description": "You must change your password before accessing other parts of the application. Please update your password in the Security section below."
-				}
+				},
+				"verificationSent": "Check your email for the verification link",
+				"notVerifiedResend": "Not verified, click to resend",
+				"security": "Security",
+				"passwordDescription": "Ensure your account is using a long, random password to stay secure."
 			},
 			"totp": {
 				"title": "Two Factor Authentication",
@@ -1191,6 +1272,14 @@
 						"description": "Verify your TOTP setup",
 						"enterCode": "Enter the code from your authenticator app to verify and enable TOTP."
 					}
+				},
+				"disableDescription": "Enter your current 2FA code to confirm and disable Multifactor Authentication",
+				"enabled": "Successfully enabled 2FA",
+				"disabled": "Successfully disabled 2FA",
+				"recoveryCodes": {
+					"title": "Recovery Codes",
+					"description": "Store these recovery codes in a safe place. You can use them to regain access to your account if you lose your 2FA device.",
+					"download": "Download Recovery Codes"
 				}
 			},
 			"userDevices": {
@@ -1339,7 +1428,8 @@
 		"leaveOrganization": {
 			"confirmationTitle": "Leave Organization?",
 			"confirmationMessage": "Are you sure you want to leave the organization?",
-			"note": "Note: If you decide to rejoin this organization in the future, an admin will need to send you a new invitation."
+			"note": "Note: If you decide to rejoin this organization in the future, an admin will need to send you a new invitation.",
+			"description": "Leaving this organization will remove you from all networks and organizations associated with it. This cannot be undone."
 		},
 		"chatSidebar": {
 			"toggleChatLabel": "MSG",
@@ -1490,7 +1580,8 @@
 				"lastDelivery": "Last Delivery",
 				"events": "Events"
 			}
-		}
+		},
+		"kickUserPlaceholder": "Type the name of the user to confirm"
 	},
 	"errorPages": {
 		"404": {
@@ -1499,5 +1590,29 @@
 			"description": "Oops! The page you're looking for doesn't exist. It might have been moved or deleted.",
 			"goHome": "Go Home"
 		}
+	},
+	"common": {
+		"none": "None",
+		"no": "No",
+		"warning": "Warning",
+		"error": "Error",
+		"expired": "Expired",
+		"working": "Working...",
+		"selectedCount": "({count} selected)",
+		"moreInfo": "More Info",
+		"redirectingToPasswordChange": "Redirecting to password change...",
+		"allRightsReserved": "All rights reserved",
+		"online": "Online",
+		"flowRules": "Flow Rules",
+		"expires": "Expires",
+		"neverSeen": "Never"
+	},
+	"dashboard": {
+		"welcome": "Welcome to {siteName}",
+		"members": "Connect team members from anywhere in the world on any device. ZeroTier creates secure networks between on-premise, cloud, desktop, and mobile devices.",
+		"everywhereTitle": "Everywhere",
+		"everywhere": "Connect Everywhere, Securely: ZeroTier, Your Global Network Solution",
+		"possibilitiesTitle": "Infinite Possibilities",
+		"possibilities": "Empowering Seamless Connections, Anywhere and Everywhere"
 	}
 }

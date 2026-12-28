@@ -63,7 +63,7 @@ const TableFooter = ({
 					className="btn btn-primary btn-outline btn-sm"
 					onClick={() => table.setPageIndex(0)}
 					disabled={!table.getCanPreviousPage()}
-					title="First page"
+					title={t("tableFooter.firstPage")}
 				>
 					{"<<"}
 				</button>
@@ -71,7 +71,7 @@ const TableFooter = ({
 					className="btn btn-primary btn-outline btn-sm"
 					onClick={() => table.previousPage()}
 					disabled={!table.getCanPreviousPage()}
-					title="Previous page"
+					title={t("tableFooter.previousPage")}
 				>
 					{"<"}
 				</button>
@@ -91,7 +91,9 @@ const TableFooter = ({
 							{t("tableFooter.show")} {pageSize}
 						</option>
 					))}
-					<option value="all">{t("tableFooter.show")} All</option>
+					<option value="all">
+						{t("tableFooter.show")} {t("tableFooter.all")}
+					</option>
 				</select>
 
 				<span className="flex items-center gap-1 text-xs text-base-content/70">
@@ -109,7 +111,7 @@ const TableFooter = ({
 					className="btn btn-primary btn-outline btn-sm"
 					onClick={() => table.nextPage()}
 					disabled={!table.getCanNextPage()}
-					title="Next page"
+					title={t("tableFooter.nextPage")}
 				>
 					{">"}
 				</button>
@@ -117,7 +119,7 @@ const TableFooter = ({
 					className="btn btn-primary btn-outline btn-sm"
 					onClick={() => table.setPageIndex(table.getPageCount() - 1)}
 					disabled={!table.getCanNextPage()}
-					title="Last page"
+					title={t("tableFooter.lastPage")}
 				>
 					{">>"}
 				</button>

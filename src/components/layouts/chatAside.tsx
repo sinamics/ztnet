@@ -2,11 +2,10 @@ import { useRouter } from "next/router";
 import { useEffect, useRef, useState } from "react";
 import { api } from "~/utils/api";
 import { useAsideChatStore, useSocketStore } from "~/utils/store";
-import TimeAgo from "react-timeago";
+import { RelativeTime } from "~/components/shared/relativeTime";
 import { stringToColor } from "~/utils/randomColor";
 import { useTranslations } from "next-intl";
 import { useTrpcApiErrorHandler } from "~/hooks/useTrpcApiHandler";
-import { timeAgoFormatter } from "~/utils/time";
 
 const MessagesList = ({ messages }) => {
 	// Generate a color for the user
@@ -29,7 +28,7 @@ const MessagesList = ({ messages }) => {
 				<div className="flex justify-between items-center">
 					<p className="text-sm font-medium truncate">{messages.user.name}</p>
 					<p className="text-xs text-gray-400 ml-2 whitespace-nowrap">
-						<TimeAgo date={messages.createdAt} formatter={timeAgoFormatter} />
+						<RelativeTime date={messages.createdAt} style="short" />
 					</p>
 				</div>
 				<p className="text-xs text-gray-400">{messages.content}</p>

@@ -11,6 +11,7 @@ import { useModalStore } from "~/utils/store";
 
 const BackupRestore = () => {
 	const t = useTranslations("admin.backupRestore");
+	const c = useTranslations("common");
 	const fileInputRef = useRef<HTMLInputElement>(null);
 	const callModal = useModalStore((state) => state.callModal);
 
@@ -530,7 +531,7 @@ const BackupRestore = () => {
 							/>
 						</svg>
 						<span>
-							<strong>Warning:</strong> {t("restoreFromFile.warning")}
+							<strong>{c("warning")}:</strong> {t("restoreFromFile.warning")}
 						</span>
 					</div>
 

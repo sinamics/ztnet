@@ -11,6 +11,8 @@ import { AuthorizationType } from "~/types/apiTypes";
 
 const ApiLables = ({ tokens }) => {
 	const t = useTranslations("userSettings");
+	const m = useTranslations("commonToast");
+	const c = useTranslations();
 
 	const { refetch } = api.auth.getApiToken.useQuery();
 
@@ -25,11 +27,11 @@ const ApiLables = ({ tokens }) => {
 			} else if (error.message) {
 				toast.error(error.message);
 			} else {
-				toast.error("An unknown error occurred");
+				toast.error(m("errorOccurred"));
 			}
 		},
 		onSuccess: () => {
-			toast.success("Token deleted successfully");
+			toast.success(m("deletedSuccessfully"));
 			refetch();
 		},
 	});
@@ -77,13 +79,13 @@ const ApiLables = ({ tokens }) => {
 												</span>
 												{token.expiresAt
 													? new Date(token.expiresAt).toLocaleString()
-													: "Never"}
+													: t("account.restapi.generateToken.tokenExpireAt.values.never")}
 											</div>
 											<div className="flex justify-between w-5/6">
 												<span className="text-sm text-gray-500">
 													{t("account.restapi.viewToken.isActive")}:
 												</span>
-												{token.isActive ? "True" : "False"}
+												{token.isActive ? c("commonButtons.yes") : c("common.no")}
 											</div>
 										</div>
 									),
@@ -91,7 +93,9 @@ const ApiLables = ({ tokens }) => {
 							}}
 							className="cursor-pointer"
 						>
-							<p>{!token.isActive ? `Expired: ${token.name}` : token.name}</p>
+							<p>
+								{!token.isActive ? `${c("common.expired")}: ${token.name}` : token.name}
+							</p>
 						</div>
 
 						<div>
@@ -131,6 +135,7 @@ const ApiToken = () => {
 	const callModal = useModalStore((state) => state.callModal);
 
 	const t = useTranslations("userSettings");
+	const m = useTranslations("commonToast");
 	const { data: apiTokens, refetch } = api.auth.getApiToken.useQuery();
 
 	const { mutate: addToken } = api.auth.addApiToken.useMutation({
@@ -143,11 +148,11 @@ const ApiToken = () => {
 			} else if (error.message) {
 				toast.error(error.message);
 			} else {
-				toast.error("An unknown error occurred");
+				toast.error(m("errorOccurred"));
 			}
 		},
 		onSuccess: () => {
-			toast.success("API Token created successfully");
+			toast.success(m("addedSuccessfully"));
 			refetch();
 		},
 	});
@@ -226,8 +231,8 @@ const ApiToken = () => {
 										content: (
 											<CopyToClipboard
 												text={response.token}
-												onCopy={() => toast.success("Token copied")}
-												title="Copied to clipboard"
+												onCopy={() => toast.success(m("tokenCopied"))}
+												title={m("copyToClipboard.title")}
 											>
 												<div className="flex flex-col items-center space-y-2 max-w-3/6">
 													<p className="text-sm text-gray-300">

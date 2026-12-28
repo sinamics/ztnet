@@ -58,7 +58,11 @@
 		"next": "Neste",
 		"back": "Tilbake",
 		"notification": "Varsler",
-		"changeTemplate": "Endre Mal"
+		"changeTemplate": "Endre Mal",
+		"reset": "Tilbakestill",
+		"saveChanges": "Lagre endringer",
+		"selectAll": "Velg alle",
+		"clearSelection": "Fjern valg"
 	},
 	"commonTable": {
 		"header": {
@@ -94,9 +98,15 @@
 				"directLan": "Direkte LAN-forbindelse etablert",
 				"directWan": "Direkte WAN-forbindelse etablert",
 				"direct": "DIREKTE{version}",
-				"offline": "frakoblet"
+				"offline": "frakoblet",
+				"online": "PÅLOGGET",
+				"controller": "KONTROLLER",
+				"userOffline": "Brukeren er frakoblet",
+				"userOnline": "Brukeren er pålogget"
 			},
-			"status": "Status"
+			"status": "Status",
+			"personName": "Navn",
+			"notations": "Merknader"
 		},
 		"search": {
 			"networkSearchPlaceholder": "Søk etter et nettverk",
@@ -105,7 +115,12 @@
 		"tableFooter": {
 			"show": "Vis",
 			"page": "Side",
-			"of": "av"
+			"of": "av",
+			"all": "Alle",
+			"firstPage": "Første side",
+			"previousPage": "Forrige side",
+			"nextPage": "Neste side",
+			"lastPage": "Siste side"
 		},
 		"cell": {
 			"Options": "Aksjon"
@@ -121,7 +136,8 @@
 		"copyToClipboard": {
 			"title": "kopier til utklippstavlen",
 			"success": "{element} kopiert til utklippstavlen"
-		}
+		},
+		"tokenCopied": "Token kopiert"
 	},
 	"sidebar": {
 		"navigation": "Hjem",
@@ -164,7 +180,9 @@
 			"invitationCodePlaceholder": "Skriv inn invitasjonskoden din",
 			"sendMail": "Send e-post",
 			"mfaRecoveryCode": "Gjenopprettingskode",
-			"mfaRecoveryCodePlaceholder": "Skriv inn gjenopprettingskoden din"
+			"mfaRecoveryCodePlaceholder": "Skriv inn gjenopprettingskoden din",
+			"codeSixDigits": "Koden må ha nøyaktig 6 sifre",
+			"goToLogin": "Gå til innlogging"
 		},
 		"signin": {
 			"signInToAccount": "Logg inn på kontoen din",
@@ -220,6 +238,14 @@
 		"twoFactorRequired": {
 			"title": "Sett opp tofaktorautentisering",
 			"description": "Administratoren krever tofaktorautentisering. Sett det opp for å fortsette."
+		},
+		"toast": {
+			"passwordResetLinkSent": "Hvis kontoen finnes, er en lenke for tilbakestilling av passord sendt til e-posten din",
+			"mfaResetSent": "Hvis kontoen finnes, er veiledningen for tilbakestilling av 2FA sendt til e-posten din",
+			"passwordReset": "Passordet er tilbakestilt",
+			"tooManyRequests": "For mange forespørsler, prøv igjen senere",
+			"incorrectCode": "Feil kode. Prøv igjen",
+			"incorrectPassword": "Feil passord"
 		}
 	},
 	"networks": {
@@ -243,8 +269,11 @@
 				"title": "Slett nettverk",
 				"description": "Å slette et nettverk vil permanent fjerne det sammen med all tilknyttet data.",
 				"warningText": "<strong>Advarsel:</strong> Denne handlingen vil ugjenkallelig slette nettverket og alle relaterte medlemmer, innstillinger og data. Denne prosessen kan ikke angres. Sørg for at du har sikkerhetskopiert all nødvendig informasjon før du fortsetter med slettingen."
-			}
-		}
+			},
+			"listOfOrganizations": "Liste over organisasjoner",
+			"selectOrganization": "Velg organisasjon"
+		},
+		"centralTitle": "ZT Central-nettverk"
 	},
 	"networkById": {
 		"loading": "Laster...",
@@ -329,7 +358,8 @@
 				"addConfirmation": {
 					"title": "Legg til IP-tilordning",
 					"description": "Er du sikker på at du vil legge til dette IP-området? Dette vil legge til et nytt IP-område i nettverket ditt."
-				}
+				},
+				"changeTo": "Endre til: {cidr}"
 			},
 			"mtu": {
 				"title": "MTU (Maksimal Transmisjonsenhet)",
@@ -406,7 +436,9 @@
 				"viewStashedMembers": "Se lagrede medlemmer",
 				"viewPermanentlyDeletedMembers": "Se permanent slettede medlemmer",
 				"deleteAll": "Slett Alle Lagrede ({count})",
-				"remove": "Fjern"
+				"remove": "Fjern",
+				"reactivate": "Reaktiver",
+				"forceDelete": "Tving sletting"
 			},
 			"bulkDelete": {
 				"modalTitle": "Slett Alle Lagrede Medlemmer?",
@@ -416,6 +448,14 @@
 			"remove": {
 				"modalTitle": "Fjerne {id} for godt?",
 				"modalDescription": "Medlemmet fjernes fra ZeroTier-kontrolleren og databasen, sammen med notatene. Hvis enheten fortsatt prøver å bli med i nettverket, kommer den tilbake som en ny forespørsel om å bli med."
+			},
+			"status": {
+				"stashed": "lagret",
+				"deleted": "slettet"
+			},
+			"forceDelete": {
+				"modalTitle": "Tvinge sletting av {id}?",
+				"modalDescription": "Når du gjør dette, skjules medlemmet og vises ikke igjen som en ny forespørsel om å bli med. Du kan reaktivere det senere fra listen over permanent slettede medlemmer."
 			}
 		},
 		"inviteMemberByMail": {
@@ -508,6 +548,13 @@
 			"dnsPushText3": "På macOS, iOS, Windows og Android kan ZeroTier automatisk legge til DNS-servere for et spesifikt domene. Det setter ikke opp eller hoster en DNS-server. Du må hoste din egen.",
 			"dnsPushText4": "Hvis du konfigurerer zt.example.com som søkedomenet ditt, og 10.147.20.1 som en serveradresse, vil datamaskinen din spørre 10.147.20.1 for å slå opp IP-adresser for vertsnavn som slutter på zt.example.com.",
 			"dnsPushText5": "Dette må aktiveres på hver klient med alternativet allowDNS. Det er en avkrysningsboks i brukergrensesnittet i hver nettverksdetaljer, nær avkrysningsboksen Tillat Administrert."
+		},
+		"memberNotInDatabase": "Medlemmet finnes ikke i databasen. Autoriser det først",
+		"deleteAnnotation": "Slett merknad",
+		"deauthorizeConfirmation": "Er du sikker på at du vil fjerne autorisasjonen for dette medlemmet?",
+		"flags": "Flagg",
+		"networkMtu": {
+			"placeholder": "Standard: {value}"
 		}
 	},
 	"memberStatusLog": {
@@ -569,11 +616,16 @@
 				"title": "Applikasjon",
 				"description": "Tilpass applikasjonens utseende og oppførsel for å bedre tilpasse den til merkevaren din",
 				"enablePersonalNetworks": "Aktiver personlige nettverk",
-				"enablePersonalNetworksDescription": "La brukere opprette nettverk utenfor en organisasjon. Eksisterende personlige nettverk fortsetter å fungere når dette er av."
+				"enablePersonalNetworksDescription": "La brukere opprette nettverk utenfor en organisasjon. Eksisterende personlige nettverk fortsetter å fungere når dette er av.",
+				"siteName": "Nettstedsnavn"
 			},
 			"publicPages": {
 				"sectionTitle": "Offentlige Sider",
-				"description": "Tilpass teksten som vises på innloggings- og registreringssidene dine for å bedre samsvare med merkevaren din eller gi spesifikke instruksjoner til brukerne dine."
+				"description": "Tilpass teksten som vises på innloggings- og registreringssidene dine for å bedre samsvare med merkevaren din eller gi spesifikke instruksjoner til brukerne dine.",
+				"titleLabel": "Tittel",
+				"titlePlaceholder": "Skriv en kul tittel...",
+				"contentLabel": "Innhold",
+				"contentPlaceholder": "Skriv noe..."
 			},
 			"memberStatusLog": {
 				"title": "Statuslogg for medlemmer",
@@ -617,7 +669,8 @@
 					"description": "Dette sletter alle lagrede statusendringer for alle nettverk. Det kan ikke angres."
 				},
 				"cleared": "{count} hendelser slettet"
-			}
+			},
+			"maxCharacters": "Maks. {count} tegn"
 		},
 		"mail": {
 			"mailSMTP": "Mail SMTP",
@@ -688,7 +741,8 @@
 				"errorFields": "Vennligst fyll ut alle feltene",
 				"successToastMailSent": "E-post sendt",
 				"successToastTemplateSaved": "Mal lagret"
-			}
+			},
+			"actionRequired": "Handling kreves"
 		},
 		"users": {
 			"authentication": {
@@ -731,7 +785,9 @@
 						"clickToCopyLabel": "klikk for å kopiere",
 						"linkCopiedToast": "lenke kopiert til utklippstavle",
 						"deleteButton": "Slett"
-					}
+					},
+					"usesCount": "{used}/{max} brukt",
+					"groupOption": "{name} (maks. {max} nettverk)"
 				}
 			},
 			"users": {
@@ -820,8 +876,14 @@
 					"toast": {
 						"createUserSuccess": "Bruker opprettet vellykket",
 						"copySuccess": "Brukerinformasjon kopiert til utklippstavle!",
-						"copyError": "Kunne ikke kopiere til utklippstavle"
-					}
+						"copyError": "Kunne ikke kopiere til utklippstavle",
+						"fieldRequired": "Obligatorisk felt: {field}"
+					},
+					"subtitle": "Fyll ut detaljene nedenfor for å opprette en ny brukerkonto",
+					"basicInformation": "Grunnleggende informasjon",
+					"basicInformationDescription": "Personopplysninger og påloggingsinformasjon",
+					"permissions": "Tillatelser og organisasjon",
+					"permissionsDescription": "Tilgangsnivåer og gruppetildelinger"
 				},
 				"table": {
 					"searchPlaceholder": "søk brukere",
@@ -842,7 +904,8 @@
 					},
 					"values": {
 						"never": "Aldri"
-					}
+					},
+					"emailVerified": "E-postadressen er bekreftet"
 				}
 			},
 			"groups": {
@@ -872,7 +935,9 @@
 				"existingGroups": {
 					"title": "Eksisterende Grupper",
 					"description": "Klikk på ethvert gruppekort for å redigere innstillingene, eller bruk slett-knappen for å fjerne det."
-				}
+				},
+				"userCount": "{count, plural, one {# bruker} other {# brukere}}",
+				"defaultGroup": "Standardgruppe"
 			}
 		},
 		"notification": {
@@ -899,8 +964,10 @@
 					"assignModal": {
 						"title": "Er du sikker på at du vil tilordne bruker {user} til nettverk {network}?",
 						"description": "Denne handlingen kan ikke angres"
-					}
-				}
+					},
+					"assignUser": "Tildel bruker"
+				},
+				"assignedIps": "Tildelte nettverks-IP-er"
 			},
 			"management": {
 				"title": "Styring",
@@ -956,10 +1023,20 @@
 					"restartContainerInstructions": "Du må starte zerotier-containeren på nytt for å laste inn den nye konfigurasjonen:<br></br><br></br><span>docker restart zerotier</span>",
 					"restoreOriginalPlanetTitle": "Gjenopprett Opprinnelig Planet",
 					"restoreOriginalPlanetContent": "Er du sikker på at du vil gjenopprette den opprinnelige planetfilen? Pass på å ta en sikkerhetskopi av din nåværende planetfil hvis du vil beholde de nåværende nøklene"
-				}
+				},
+				"planetRestored": "Planet-filen er gjenopprettet!",
+				"rootNumber": "Root #{number}",
+				"fields": {
+					"comments": "Kommentarer",
+					"endpoints": "Endepunkter",
+					"identity": "Identitet"
+				},
+				"addRootServer": "Legg til rotserver",
+				"addRootServerDescription": "Utvid nettverket med en ekstra rotserver. Klikk her for å registrere en ny server i systemet."
 			},
 			"yes": "Ja",
-			"no": "Nei"
+			"no": "Nei",
+			"debug": "Feilsøking"
 		},
 		"organization": {
 			"addOrganization": {
@@ -1158,7 +1235,11 @@
 				"passwordChangeRequired": {
 					"title": "Passordendring Påkrevd",
 					"description": "Du må endre passordet ditt før du får tilgang til andre deler av applikasjonen. Vennligst oppdater passordet ditt i Sikkerhet-seksjonen nedenfor."
-				}
+				},
+				"verificationSent": "Sjekk e-posten din for bekreftelseslenken",
+				"notVerifiedResend": "Ikke bekreftet, klikk for å sende på nytt",
+				"security": "Sikkerhet",
+				"passwordDescription": "Bruk et langt, tilfeldig passord for å holde kontoen sikker."
 			},
 			"totp": {
 				"title": "Tofaktorautentisering",
@@ -1191,6 +1272,14 @@
 						"description": "Bekreft TOTP-oppsettet ditt",
 						"enterCode": "Skriv inn koden fra autentiseringsappen din for å bekrefte og aktivere TOTP."
 					}
+				},
+				"disableDescription": "Skriv inn gjeldende 2FA-kode for å bekrefte og deaktivere multifaktorautentisering",
+				"enabled": "2FA er aktivert",
+				"disabled": "2FA er deaktivert",
+				"recoveryCodes": {
+					"title": "Gjenopprettingskoder",
+					"description": "Oppbevar disse gjenopprettingskodene på et trygt sted. Du kan bruke dem til å få tilgang til kontoen igjen hvis du mister 2FA-enheten.",
+					"download": "Last ned gjenopprettingskoder"
 				}
 			},
 			"userDevices": {
@@ -1339,7 +1428,8 @@
 		"leaveOrganization": {
 			"confirmationTitle": "Forlate organisasjonen?",
 			"confirmationMessage": "Er du sikker på at du vil forlate organisasjonen?",
-			"note": "Merk: Hvis du bestemmer deg for å bli med i organisasjonen igjen senere, må en administrator sende deg en ny invitasjon."
+			"note": "Merk: Hvis du bestemmer deg for å bli med i organisasjonen igjen senere, må en administrator sende deg en ny invitasjon.",
+			"description": "Hvis du forlater denne organisasjonen, fjernes du fra alle nettverk og organisasjoner som er knyttet til den. Dette kan ikke angres."
 		},
 		"chatSidebar": {
 			"toggleChatLabel": "MSG",
@@ -1490,7 +1580,8 @@
 				"lastDelivery": "Siste Levering",
 				"events": "Hendelser"
 			}
-		}
+		},
+		"kickUserPlaceholder": "Skriv navnet på brukeren for å bekrefte"
 	},
 	"errorPages": {
 		"404": {
@@ -1499,5 +1590,29 @@
 			"description": "Oops! Siden du leter etter eksisterer ikke. Den kan ha blitt flyttet eller slettet.",
 			"goHome": "Gå til hjem"
 		}
+	},
+	"common": {
+		"none": "Ingen",
+		"no": "Nei",
+		"warning": "Advarsel",
+		"error": "Feil",
+		"expired": "Utløpt",
+		"working": "Arbeider...",
+		"selectedCount": "({count} valgt)",
+		"moreInfo": "Mer informasjon",
+		"redirectingToPasswordChange": "Videresender til passordendring...",
+		"allRightsReserved": "Alle rettigheter forbeholdt",
+		"online": "Pålogget",
+		"flowRules": "Flytregler",
+		"expires": "Utløper",
+		"neverSeen": "Aldri"
+	},
+	"dashboard": {
+		"welcome": "Velkommen til {siteName}",
+		"members": "Koble sammen teammedlemmer fra hele verden på alle enheter. ZeroTier lager sikre nettverk mellom lokale enheter, skyen, stasjonære og mobile enheter.",
+		"everywhereTitle": "Overalt",
+		"everywhere": "Koble til overalt, sikkert: ZeroTier, din globale nettverksløsning",
+		"possibilitiesTitle": "Uendelige muligheter",
+		"possibilities": "Sømløse tilkoblinger, hvor som helst og overalt"
 	}
 }

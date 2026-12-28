@@ -48,7 +48,7 @@ const OrganizationSettings = ({ user }) => {
 	});
 	const { mutate: updateOrg, isPending: loadingUpdate } = api.org.updateMeta.useMutation({
 		onSuccess: () => {
-			toast.success("Organization updated successfully");
+			toast.success(t("commonToast.updatedSuccessfully"));
 			refecthAllOrg();
 			refecthOrgById();
 			closeModal();
@@ -62,7 +62,7 @@ const OrganizationSettings = ({ user }) => {
 			} else if (error.message) {
 				toast.error(error.message);
 			} else {
-				toast.error("An unknown error occurred");
+				toast.error(t("commonToast.errorOccurred"));
 			}
 		},
 	});
@@ -143,7 +143,9 @@ const OrganizationSettings = ({ user }) => {
 			</MenuSectionDividerWrapper>
 			<div>
 				<div className="pb-10 border-t border-b border-red-600/25 rounded-md p-2">
-					<p className="text-sm text-error uppercase">danger zone</p>
+					<p className="text-sm text-error uppercase">
+						{t("admin.controller.controllerConfig.danger_zone")}
+					</p>
 					<div className="divider mt-0 p-0 text-error"></div>
 
 					<div className="space-y-5">
@@ -173,8 +175,7 @@ const OrganizationSettings = ({ user }) => {
 							</div>
 						) : null}
 						<p className="text-sm text-gray-500">
-							Leaving this organization will remove you from all networks and
-							organizations associated with it. This cannot be undone.
+							{t("organization.leaveOrganization.description")}
 						</p>
 						<button
 							onClick={() =>

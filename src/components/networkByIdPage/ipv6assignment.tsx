@@ -168,7 +168,9 @@ export const Ipv6assignment = ({ central = false, organizationId }: IProp) => {
 				/>
 			</label>
 			<label className="label cursor-pointer">
-				<span className="label-text">Auto-Assign from Range</span>
+				<span className="label-text">
+					{t("networkIpAssignments.ipv4.auto_assign_from_range")}
+				</span>
 				<input
 					type="checkbox"
 					name="6plane"

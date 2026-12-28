@@ -58,7 +58,11 @@
 		"next": "Weiter",
 		"back": "Zurück",
 		"notification": "Benachrichtigungen",
-		"changeTemplate": "Vorlage ändern"
+		"changeTemplate": "Vorlage ändern",
+		"reset": "Zurücksetzen",
+		"saveChanges": "Änderungen speichern",
+		"selectAll": "Alle auswählen",
+		"clearSelection": "Auswahl aufheben"
 	},
 	"commonTable": {
 		"header": {
@@ -94,9 +98,15 @@
 				"directLan": "Direkte LAN-Verbindung hergestellt",
 				"directWan": "Direkte WAN-Verbindung hergestellt",
 				"direct": "DIRECT{version}",
-				"offline": "offline"
+				"offline": "offline",
+				"online": "ONLINE",
+				"controller": "CONTROLLER",
+				"userOffline": "Benutzer ist offline",
+				"userOnline": "Benutzer ist online"
 			},
-			"status": "Status"
+			"status": "Status",
+			"personName": "Name",
+			"notations": "Anmerkungen"
 		},
 		"search": {
 			"networkSearchPlaceholder": "Netzwerk suchen",
@@ -105,7 +115,12 @@
 		"tableFooter": {
 			"show": "Anzeigen",
 			"page": "Seite",
-			"of": "von"
+			"of": "von",
+			"all": "Alle",
+			"firstPage": "Erste Seite",
+			"previousPage": "Vorherige Seite",
+			"nextPage": "Nächste Seite",
+			"lastPage": "Letzte Seite"
 		},
 		"cell": {
 			"Options": "Optionen"
@@ -121,7 +136,8 @@
 		"copyToClipboard": {
 			"title": "Kopie in Zwischenablage",
 			"success": "{element} in die Zwischenablage kopiert"
-		}
+		},
+		"tokenCopied": "Token kopiert"
 	},
 	"sidebar": {
 		"navigation": "Home",
@@ -164,7 +180,9 @@
 			"invitationCodePlaceholder": "Einladungscode eingeben",
 			"sendMail": "E-Mail versenden",
 			"mfaRecoveryCode": "Wiederherstellungscode",
-			"mfaRecoveryCodePlaceholder": "Wiederherstellungscode eingeben"
+			"mfaRecoveryCodePlaceholder": "Wiederherstellungscode eingeben",
+			"codeSixDigits": "Der Code muss genau 6 Ziffern haben",
+			"goToLogin": "Zur Anmeldung"
 		},
 		"signin": {
 			"signInToAccount": "Bei Ihrem Konto anmelden",
@@ -220,6 +238,14 @@
 		"twoFactorRequired": {
 			"title": "Zwei-Faktor-Authentifizierung einrichten",
 			"description": "Ihr Administrator verlangt die Zwei-Faktor-Authentifizierung. Richten Sie sie ein, um fortzufahren."
+		},
+		"toast": {
+			"passwordResetLinkSent": "Falls das Konto existiert, wurde ein Link zum Zurücksetzen des Passworts an Ihre E-Mail gesendet",
+			"mfaResetSent": "Falls das Konto existiert, wurde die Anleitung zum Zurücksetzen der 2FA an Ihre E-Mail gesendet",
+			"passwordReset": "Passwort erfolgreich zurückgesetzt",
+			"tooManyRequests": "Zu viele Anfragen, bitte versuchen Sie es später erneut",
+			"incorrectCode": "Falscher Code. Bitte versuchen Sie es erneut",
+			"incorrectPassword": "Falsches Passwort"
 		}
 	},
 	"networks": {
@@ -243,8 +269,11 @@
 				"title": "Netzwerk löschen",
 				"description": "Das gelöschte Netzwerk wird inklusive aller Daten permanent entfernt.",
 				"warningText": "<strong>Warnung:</strong> Durch diese Aktion werden das Netzwerk und alle zugehörigen Mitglieder, Einstellungen und Daten unwiderruflich gelöscht. Dieser Vorgang kann nicht rückgängig gemacht werden. Bitte stellen Sie sicher, dass Sie alle erforderlichen Informationen gesichert haben, bevor Sie mit der Löschung fortfahren."
-			}
-		}
+			},
+			"listOfOrganizations": "Liste der Organisationen",
+			"selectOrganization": "Organisation auswählen"
+		},
+		"centralTitle": "ZT Central-Netzwerke"
 	},
 	"networkById": {
 		"loading": "Laden...",
@@ -329,7 +358,8 @@
 				"addConfirmation": {
 					"title": "IP-Adresszuweisung hinzufügen",
 					"description": "Möchten Sie diesen IP-Bereich wirklich hinzufügen? Dadurch wird Ihrem Netzwerk ein neuer IP-Bereich hinzugefügt."
-				}
+				},
+				"changeTo": "Ändern zu: {cidr}"
 			},
 			"mtu": {
 				"title": "MTU (Maximum Transmission Unit)",
@@ -406,7 +436,9 @@
 				"viewStashedMembers": "Versteckte Mitglieder anzeigen",
 				"viewPermanentlyDeletedMembers": "Endgültig gelöschte Mitglieder anzeigen",
 				"deleteAll": "Alle Versteckten löschen ({count})",
-				"remove": "Entfernen"
+				"remove": "Entfernen",
+				"reactivate": "Reaktivieren",
+				"forceDelete": "Löschen erzwingen"
 			},
 			"bulkDelete": {
 				"modalTitle": "Alle versteckten Mitglieder löschen?",
@@ -416,6 +448,14 @@
 			"remove": {
 				"modalTitle": "{id} endgültig entfernen?",
 				"modalDescription": "Das Mitglied wird zusammen mit seinen Notizen aus dem ZeroTier-Controller und der Datenbank entfernt. Wenn das Gerät weiterhin versucht, dem Netzwerk beizutreten, erscheint es wieder als neue Beitrittsanfrage."
+			},
+			"status": {
+				"stashed": "versteckt",
+				"deleted": "gelöscht"
+			},
+			"forceDelete": {
+				"modalTitle": "Löschen von {id} erzwingen?",
+				"modalDescription": "Durch diese Aktion wird das Mitglied ausgeblendet und erscheint nicht erneut als neue Beitrittsanfrage. Sie können es später über die Liste der endgültig gelöschten Mitglieder reaktivieren."
 			}
 		},
 		"inviteMemberByMail": {
@@ -508,6 +548,13 @@
 			"dnsPushText3": "Unter macOS, iOS, Windows und Android kann ZeroTier automatisch DNS-Server für eine bestimmte Domain hinzufügen. Es richtet jedoch keinen DNS-Server ein und hostet auch keinen. Sie müssen Ihren eigenen Server hosten.",
 			"dnsPushText4": "Wenn Sie zt.example.com als Suchdomäne und 10.147.20.1 als Serveradresse konfigurieren, fragt Ihr Computer 10.147.20.1 nach den IP-Adressen für Hostnamen, die auf zt.example.com enden.",
 			"dnsPushText5": "Dies muss auf jedem Client mit der Option „allowDNS“ aktiviert werden. Verwenden Sie in der Benutzeroberfläche in den Details eines Netzwerks das Kontrollkästchen „Managed zulassen“."
+		},
+		"memberNotInDatabase": "Das Mitglied ist nicht in der Datenbank. Bitte autorisieren Sie es zuerst",
+		"deleteAnnotation": "Anmerkung löschen",
+		"deauthorizeConfirmation": "Möchten Sie die Autorisierung dieses Mitglieds wirklich aufheben?",
+		"flags": "Flags",
+		"networkMtu": {
+			"placeholder": "Standard: {value}"
 		}
 	},
 	"memberStatusLog": {
@@ -569,11 +616,16 @@
 				"title": "Applikation",
 				"description": "Passen Sie das Erscheinungsbild und Verhalten der Anwendung an, um sie besser an Ihre Bedürfnisse anzupassen",
 				"enablePersonalNetworks": "Persönliche Netzwerke aktivieren",
-				"enablePersonalNetworksDescription": "Benutzern erlauben, Netzwerke außerhalb einer Organisation zu erstellen. Bestehende persönliche Netzwerke funktionieren weiter, wenn dies deaktiviert ist."
+				"enablePersonalNetworksDescription": "Benutzern erlauben, Netzwerke außerhalb einer Organisation zu erstellen. Bestehende persönliche Netzwerke funktionieren weiter, wenn dies deaktiviert ist.",
+				"siteName": "Seitenname"
 			},
 			"publicPages": {
 				"sectionTitle": "Öffentliche Seiten",
-				"description": "Passen Sie den Text auf Ihren Anmelde- und Registrierungsseiten an, um ihn besser an anzupassen oder Ihren Benutzern spezifische Anweisungen zu geben."
+				"description": "Passen Sie den Text auf Ihren Anmelde- und Registrierungsseiten an, um ihn besser an anzupassen oder Ihren Benutzern spezifische Anweisungen zu geben.",
+				"titleLabel": "Titel",
+				"titlePlaceholder": "Schreiben Sie einen tollen Titel...",
+				"contentLabel": "Inhalt",
+				"contentPlaceholder": "Schreiben Sie etwas..."
 			},
 			"memberStatusLog": {
 				"title": "Statusprotokoll der Mitglieder",
@@ -617,7 +669,8 @@
 					"description": "Damit werden alle gespeicherten Statusänderungen aller Netzwerke gelöscht. Das kann nicht rückgängig gemacht werden."
 				},
 				"cleared": "{count} Ereignisse gelöscht"
-			}
+			},
+			"maxCharacters": "Max. {count} Zeichen"
 		},
 		"mail": {
 			"mailSMTP": "Mail SMTP",
@@ -688,7 +741,8 @@
 				"errorFields": "Bitte alle Felder ausfüllen",
 				"successToastMailSent": "E-Mail versendet",
 				"successToastTemplateSaved": "Vorlage gespeichert"
-			}
+			},
+			"actionRequired": "Aktion erforderlich"
 		},
 		"users": {
 			"authentication": {
@@ -731,7 +785,9 @@
 						"clickToCopyLabel": "Klicken zum Kopieren",
 						"linkCopiedToast": "Link in die Zwischenablage kopiert",
 						"deleteButton": "Löschen"
-					}
+					},
+					"usesCount": "{used}/{max} verwendet",
+					"groupOption": "{name} (max. {max} Netzwerke)"
 				}
 			},
 			"users": {
@@ -820,8 +876,14 @@
 					"toast": {
 						"createUserSuccess": "Benutzer erfolgreich angelegt",
 						"copySuccess": "Information in die Zwischenablage kopiert!",
-						"copyError": "Fehler beim Kopieren in die Zwischenablage"
-					}
+						"copyError": "Fehler beim Kopieren in die Zwischenablage",
+						"fieldRequired": "Pflichtfeld: {field}"
+					},
+					"subtitle": "Füllen Sie die folgenden Angaben aus, um ein neues Benutzerkonto zu erstellen",
+					"basicInformation": "Grundlegende Informationen",
+					"basicInformationDescription": "Persönliche Daten und Zugangsdaten",
+					"permissions": "Berechtigungen & Organisation",
+					"permissionsDescription": "Zugriffsebenen und Gruppenzuordnungen"
 				},
 				"table": {
 					"searchPlaceholder": "Benutzer suchen",
@@ -842,7 +904,8 @@
 					},
 					"values": {
 						"never": "Nie"
-					}
+					},
+					"emailVerified": "E-Mail-Verifizierung abgeschlossen"
 				}
 			},
 			"groups": {
@@ -872,7 +935,9 @@
 				"existingGroups": {
 					"title": "Vorhandene Gruppen",
 					"description": "Klicken Sie auf eine beliebige Gruppenkarte, um deren Einstellungen zu bearbeiten, oder verwenden Sie den Löschen-Button, um sie zu entfernen."
-				}
+				},
+				"userCount": "{count} Benutzer",
+				"defaultGroup": "Standardgruppe"
 			}
 		},
 		"notification": {
@@ -899,8 +964,10 @@
 					"assignModal": {
 						"title": "Sind Sie sicher, dass Sie den Benutzer {user} dem Netzwerk {network} zuweisen möchten?",
 						"description": "Diese Aktion kann nicht rückgängig gemacht werden"
-					}
-				}
+					},
+					"assignUser": "Benutzer zuweisen"
+				},
+				"assignedIps": "Zugewiesene Netzwerk-IPs"
 			},
 			"management": {
 				"title": "Verwaltung",
@@ -956,10 +1023,20 @@
 					"restartContainerInstructions": "Sie müssen den Zerotier-Container neu starten, um die neue Konfiguration zu laden:<br></br><br></br><span>docker restart zerotier</span>",
 					"restoreOriginalPlanetTitle": "Original-Planet wiederherstellen",
 					"restoreOriginalPlanetContent": "Möchten Sie wirklich die ursprüngliche Planeten-Datei wiederherstellen? Sichern Sie Ihre aktuelle Planet-Datei, wenn Sie die Schlüssel behalten möchten"
-				}
+				},
+				"planetRestored": "Die Planet-Datei wurde wiederhergestellt!",
+				"rootNumber": "Root #{number}",
+				"fields": {
+					"comments": "Kommentare",
+					"endpoints": "Endpunkte",
+					"identity": "Identität"
+				},
+				"addRootServer": "Root-Server hinzufügen",
+				"addRootServerDescription": "Erweitern Sie Ihr Netzwerk um einen zusätzlichen Root-Server. Klicken Sie hier, um einen neuen Server in Ihrem System zu registrieren."
 			},
 			"yes": "Ja",
-			"no": "Nein"
+			"no": "Nein",
+			"debug": "Debug"
 		},
 		"organization": {
 			"addOrganization": {
@@ -1158,7 +1235,11 @@
 				"passwordChangeRequired": {
 					"title": "Passwortänderung benötigt",
 					"description": "Sie müssen Ihr Passwort ändern, bevor Sie auf andere Bereiche der Anwendung zugreifen können. Bitte aktualisieren Sie Ihr Passwort im Abschnitt Sicherheit weiter unten."
-				}
+				},
+				"verificationSent": "Der Bestätigungslink wurde an Ihre E-Mail gesendet",
+				"notVerifiedResend": "Nicht verifiziert, zum erneuten Senden klicken",
+				"security": "Sicherheit",
+				"passwordDescription": "Verwenden Sie zur Sicherheit ein langes, zufälliges Passwort für Ihr Konto."
 			},
 			"totp": {
 				"title": "Zwei-Faktor-Authentifizierung",
@@ -1191,6 +1272,14 @@
 						"description": "Überprüfen Sie Ihre TOTP-Einstellungen",
 						"enterCode": "Geben Sie den Code aus Ihrer Authentifizierungs-App ein, um TOTP zu verifizieren und zu aktivieren."
 					}
+				},
+				"disableDescription": "Geben Sie Ihren aktuellen 2FA-Code ein, um die Deaktivierung der Multi-Faktor-Authentifizierung zu bestätigen",
+				"enabled": "2FA erfolgreich aktiviert",
+				"disabled": "2FA erfolgreich deaktiviert",
+				"recoveryCodes": {
+					"title": "Wiederherstellungscodes",
+					"description": "Bewahren Sie diese Wiederherstellungscodes an einem sicheren Ort auf. Damit erhalten Sie wieder Zugriff auf Ihr Konto, falls Sie Ihr 2FA-Gerät verlieren.",
+					"download": "Wiederherstellungscodes herunterladen"
 				}
 			},
 			"userDevices": {
@@ -1339,7 +1428,8 @@
 		"leaveOrganization": {
 			"confirmationTitle": "Organisation verlassen?",
 			"confirmationMessage": "Sind Sie sicher, dass Sie die Organisation verlassen möchten?",
-			"note": "Hinweis: Wenn Sie dieser Organisation in Zukunft erneut beitreten, muss Ihnen ein Administrator eine neue Einladung senden."
+			"note": "Hinweis: Wenn Sie dieser Organisation in Zukunft erneut beitreten, muss Ihnen ein Administrator eine neue Einladung senden.",
+			"description": "Wenn Sie diese Organisation verlassen, werden Sie aus allen damit verbundenen Netzwerken und Organisationen entfernt. Dies kann nicht rückgängig gemacht werden."
 		},
 		"chatSidebar": {
 			"toggleChatLabel": "MSG",
@@ -1490,7 +1580,8 @@
 				"lastDelivery": "Letzte Sendung",
 				"events": "Ereignisse"
 			}
-		}
+		},
+		"kickUserPlaceholder": "Zur Bestätigung den Namen des Benutzers eingeben"
 	},
 	"errorPages": {
 		"404": {
@@ -1499,5 +1590,29 @@
 			"description": "Hoppla! Die Seite, die Sie suchen, existiert nicht. Sie wurde möglicherweise verschoben oder gelöscht.",
 			"goHome": "Zur Startseite"
 		}
+	},
+	"common": {
+		"none": "Keine",
+		"no": "Nein",
+		"warning": "Warnung",
+		"error": "Fehler",
+		"expired": "Abgelaufen",
+		"working": "Wird verarbeitet...",
+		"selectedCount": "({count} ausgewählt)",
+		"moreInfo": "Weitere Informationen",
+		"redirectingToPasswordChange": "Weiterleitung zur Passwortänderung...",
+		"allRightsReserved": "Alle Rechte vorbehalten",
+		"online": "Online",
+		"flowRules": "Flow-Regeln",
+		"expires": "Läuft ab",
+		"neverSeen": "Nie"
+	},
+	"dashboard": {
+		"welcome": "Willkommen bei {siteName}",
+		"members": "Verbinden Sie Teammitglieder überall auf der Welt und auf jedem Gerät. ZeroTier schafft sichere Netzwerke zwischen lokalen, Cloud-, Desktop- und Mobilgeräten.",
+		"everywhereTitle": "Überall",
+		"everywhere": "Überall sicher verbunden: ZeroTier, Ihre globale Netzwerklösung",
+		"possibilitiesTitle": "Unendliche Möglichkeiten",
+		"possibilities": "Nahtlose Verbindungen, überall und jederzeit"
 	}
 }

@@ -110,7 +110,7 @@ const NetworkDescription = ({ central = false, organizationId }: IProp) => {
 				nwid: query.id as string,
 				central,
 			});
-			toast.success("Description updated successfully");
+			toast.success(t("commonToast.updatedSuccessfully"));
 		},
 		onError: handleApiError,
 	});

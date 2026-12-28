@@ -38,12 +38,12 @@ const VerifyEmail = () => {
 				void router.push("/auth/login");
 				break;
 			case ErrorCode.TooManyRequests:
-				toast.error("Too many requests, please try again later");
+				toast.error(t("authPages.toast.tooManyRequests"));
 				break;
 			default:
 				toast.error(tokenData.error);
 		}
-	}, [tokenData, router.push]);
+	}, [tokenData, router.push, t]);
 
 	useEffect(() => {
 		if (validateTokenError) toast.error(validateTokenError.message);
@@ -79,7 +79,9 @@ const VerifyEmail = () => {
 				<div className="w-100 mx-auto rounded-2xl border border-1 border-primary p-12">
 					<div className="mb-4">
 						<h3 className="text-2xl font-semibold text-center mb-4">
-							{tokenData.error ? "Error" : t("authPages.emailVerification.emailVerified")}
+							{tokenData.error
+								? t("common.error")
+								: t("authPages.emailVerification.emailVerified")}
 						</h3>
 						<p className="text-gray-500 text-center">
 							{tokenData.error

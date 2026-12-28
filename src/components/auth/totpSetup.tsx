@@ -1,7 +1,7 @@
 import classNames from "classnames";
 import { type JSX, useState } from "react";
 import { toast } from "react-hot-toast";
-import { ErrorCode, getErrorMessage } from "~/utils/errorCode";
+import { ErrorCode } from "~/utils/errorCode";
 import { useModalStore } from "~/utils/store";
 import TwoFactAuthDigits from "./totpDigits";
 import { api } from "~/utils/api";
@@ -101,14 +101,14 @@ const TOTPSetup: React.FC<TOTPSetupProps> = ({ onCompleted }) => {
 			}
 
 			if (body.error === ErrorCode.IncorrectPassword) {
-				toast.error("Incorrect Password");
+				toast.error(t("authPages.toast.incorrectPassword"));
 			} else if (body.error === ErrorCode.TooManyRequests) {
-				toast.error(getErrorMessage(ErrorCode.TooManyRequests));
+				toast.error(t("authPages.toast.tooManyRequests"));
 			} else if (body.error) {
-				toast.error("Sorry something went wrong");
+				toast.error(t("commonToast.errorOccurred"));
 			}
 		} catch (error) {
-			toast.error("Sorry something went wrong");
+			toast.error(t("commonToast.errorOccurred"));
 			console.error(error);
 		} finally {
 			setIsSubmitting(false);
@@ -130,16 +130,16 @@ const TOTPSetup: React.FC<TOTPSetupProps> = ({ onCompleted }) => {
 			});
 			const body = await response.json();
 			if (body.error === ErrorCode.IncorrectTwoFactorCode) {
-				toast.error("Incorrect code. Please try again");
+				toast.error(t("authPages.toast.incorrectCode"));
 			} else if (body.error) {
-				toast.error("Sorry something went wrong");
+				toast.error(t("commonToast.errorOccurred"));
 			} else {
-				toast.success("Successfully enabled 2FA");
+				toast.success(t("userSettings.account.totp.enabled"));
 				setState((prev) => ({ ...prev, recoveryCodes: body.recoveryCodes }));
 				setStep(SetupStep.StoreRecoveryCodes);
 			}
 		} catch (error) {
-			toast.error("Sorry something went wrong");
+			toast.error(t("commonToast.errorOccurred"));
 			console.error(error);
 		} finally {
 			setIsSubmitting(false);
@@ -168,7 +168,7 @@ const TOTPSetup: React.FC<TOTPSetupProps> = ({ onCompleted }) => {
 								value={state.password}
 								onChange={(e) => setState({ ...state, password: e.target.value })}
 								className="input input-bordered input-sm rounded border"
-								placeholder="Password"
+								placeholder={t("authPages.form.password")}
 							/>
 						</div>
 					</section>
@@ -298,10 +298,11 @@ const TOTPSetup: React.FC<TOTPSetupProps> = ({ onCompleted }) => {
 				<form className="mt-4">
 					<div className="mt-4 space-y-10">
 						<div className="grid grid-cols-1 text-center">
-							<h3 className="text-lg font-semibold mb-4">Recovery Codes</h3>
+							<h3 className="text-lg font-semibold mb-4">
+								{t("userSettings.account.totp.recoveryCodes.title")}
+							</h3>
 							<p className="text-sm mb-4">
-								Store these recovery codes in a safe place. You can use them to regain
-								access to your account if you lose your 2FA device.
+								{t("userSettings.account.totp.recoveryCodes.description")}
 							</p>
 							<div className="p-4 rounded-lg shadow-inner border">
 								<ul className="grid grid-cols-2 gap-2">
@@ -326,7 +327,7 @@ const TOTPSetup: React.FC<TOTPSetupProps> = ({ onCompleted }) => {
 								)
 							}
 						>
-							Download Recovery Codes
+							{t("userSettings.account.totp.recoveryCodes.download")}
 						</button>
 						<footer className="flex justify-end ">
 							<button

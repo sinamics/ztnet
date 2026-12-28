@@ -9,7 +9,7 @@ import MultiSelectDropdown from "~/components/elements/multiSelect";
 import { LayoutOrganizationAuthenticated } from "~/components/layouts/layout";
 import { getServerSideProps } from "~/server/getServerSideProps";
 import { useRouter } from "next/router";
-import TimeAgo from "react-timeago";
+import { RelativeTime } from "~/components/shared/relativeTime";
 import HeadSection from "~/components/shared/metaTags";
 import {
 	useTrpcApiErrorHandler,
@@ -57,7 +57,7 @@ const ListWebHooks = ({ organizationId }) => {
 						<div className="text-sm text-gray-600 dark:text-gray-400 flex justify-between">
 							<span>{t("organization.webhook.listWebhooks.lastDelivery")}:</span>
 							<span className="font-medium">
-								<TimeAgo date={hook.lastDelivery} />
+								<RelativeTime date={hook.lastDelivery} />
 							</span>
 						</div>
 						<div className="text-sm text-gray-600 dark:text-gray-400">
@@ -151,7 +151,7 @@ const OrganizationWebhook = () => {
 				},
 			);
 		} catch (_err) {
-			toast.error("Error adding webhook");
+			toast.error(t("commonToast.errorOccurred"));
 		}
 	};
 
@@ -181,7 +181,7 @@ const OrganizationWebhook = () => {
 							</label>
 							<Input
 								type="text"
-								placeholder="Name"
+								placeholder={t("commonTable.header.name")}
 								value={input?.webhookName}
 								onChange={inputHandler}
 								name="webhookName"
@@ -202,7 +202,7 @@ const OrganizationWebhook = () => {
 									value={input?.hookType}
 									// name="hookType"
 									onChange={selectHandler}
-									prompt="Select Webhook Actions"
+									prompt={t("organization.webhook.createWebhook.selectWebhookActions")}
 								/>
 							</div>
 						</div>

@@ -17,7 +17,6 @@ const EDITABLE_COLUMNS: EditableColumnConfig[] = [
 	{
 		id: "notes",
 		updateParam: "note",
-		placeholder: "Click to add notes",
 	},
 	{
 		id: "via",
@@ -31,6 +30,7 @@ interface useEditableColumnProps {
 }
 
 export const useEditableColumn = ({ refetchNetworkById }: useEditableColumnProps) => {
+	const m = useTranslations("commonToast");
 	const utils = api.useUtils();
 	const { query } = useRouter();
 
@@ -40,11 +40,11 @@ export const useEditableColumn = ({ refetchNetworkById }: useEditableColumnProps
 				nwid: query.id as string,
 				central: false,
 			});
-			toast.success("Route updated successfully");
+			toast.success(m("updatedSuccessfully"));
 			void refetchNetworkById();
 		},
 		onError: (error) => {
-			toast.error(error.message || "Failed to update route");
+			toast.error(error.message || m("errorOccurred"));
 			// Refetch to reset the input values
 			void refetchNetworkById();
 		},

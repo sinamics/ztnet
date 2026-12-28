@@ -33,6 +33,10 @@ const fontSizeOptions = {
 	"Extra Large": "text-[1.5rem]",
 };
 
+// Kept outside the component: a new function on every render would give every
+// useTranslations() a new identity and rebuild the tables that depend on it.
+const warnOnIntlError = (error: Error) => console.warn(error);
+
 const App: AppType<{ session: unknown }> = ({
 	Component,
 	pageProps: { messages, ...pageProps },
@@ -101,7 +105,7 @@ const App: AppType<{ session: unknown }> = ({
 			<ThemeProvider defaultTheme="system">
 				<NextIntlClientProvider
 					locale={locale}
-					onError={(err) => console.warn(err)}
+					onError={warnOnIntlError}
 					messages={messages}
 				>
 					<ReactQueryDevtools initialIsOpen={false} />

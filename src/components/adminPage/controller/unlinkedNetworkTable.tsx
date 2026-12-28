@@ -12,7 +12,7 @@ import {
 import { api } from "~/utils/api";
 import { useModalStore } from "~/utils/store";
 import { useTranslations } from "next-intl";
-import TimeAgo from "react-timeago";
+import { RelativeTime } from "~/components/shared/relativeTime";
 import type { NetworkEntity } from "~/types/local/network";
 import { getLocalStorageItem, setLocalStorageItem } from "~/utils/localstorage";
 import {
@@ -91,7 +91,7 @@ export const UnlinkedNetwork = () => {
 				id: "creationTime",
 				cell: ({ getValue }) => {
 					const creationTime = getValue();
-					return <TimeAgo date={creationTime} />;
+					return <RelativeTime date={creationTime} />;
 				},
 			}),
 			columnHelper.accessor("memberCount", {
@@ -112,8 +112,7 @@ export const UnlinkedNetwork = () => {
 				id: "role",
 			}),
 		],
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-		[],
+		[t],
 	);
 
 	// Create an editable cell renderer
@@ -164,7 +163,7 @@ export const UnlinkedNetwork = () => {
 						defaultValue="defaultOption"
 					>
 						<option disabled value="defaultOption">
-							Assign User
+							{t("controller.networkMembers.unlinkedNetworks.assignUser")}
 						</option>
 						{adminUsers?.map((user) => (
 							<option key={user.id} value={user.id} data-username={user.name}>

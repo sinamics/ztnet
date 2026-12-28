@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import React, { useCallback, useMemo, useState } from "react";
 import {
 	useReactTable,
@@ -93,6 +94,7 @@ TableHeader.displayName = "TableHeader";
 
 export const NetworkRoutesTable = React.memo(
 	({ central = false, organizationId }: IProp) => {
+		const t = useTranslations();
 		const [sorting, setSorting] = useState<SortingState>([{ id: "id", desc: false }]);
 
 		const handleApiError = useTrpcApiErrorHandler();
@@ -161,8 +163,8 @@ export const NetworkRoutesTable = React.memo(
 		// Stable columns. The Node Name cell reads the member list live from table
 		// `meta` (below), so columns don't need to rebuild when members load.
 		const columns = useMemo(
-			() => networkRoutesColumns(deleteRoute, isUpdating),
-			[deleteRoute, isUpdating],
+			() => networkRoutesColumns(deleteRoute, isUpdating, t),
+			[deleteRoute, isUpdating, t],
 		);
 
 		const table = useReactTable({

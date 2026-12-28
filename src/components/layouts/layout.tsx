@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { type JSX, type ReactNode } from "react";
 import FourOhFour from "~/pages/404";
 import Header from "./header";
@@ -40,6 +41,7 @@ export const LayoutPublic = ({ children }: Props): JSX.Element => {
 
 export const LayoutAuthenticated = ({ children }: Props): JSX.Element => {
 	const { open } = useSidebarStore();
+	const c = useTranslations("common");
 	const { fontSize } = useFontSizeStore();
 	const headerRef = useDynamicViewportHeight([fontSize]);
 
@@ -55,7 +57,7 @@ export const LayoutAuthenticated = ({ children }: Props): JSX.Element => {
 				<div className="flex items-center justify-center min-h-[50vh]">
 					<div className="text-center">
 						<div className="loading loading-spinner loading-lg"></div>
-						<p className="mt-4 text-gray-600">Redirecting to password change...</p>
+						<p className="mt-4 text-gray-600">{c("redirectingToPasswordChange")}</p>
 					</div>
 				</div>
 			</div>
@@ -84,6 +86,7 @@ export const LayoutAuthenticated = ({ children }: Props): JSX.Element => {
 export const LayoutAdminAuthenticated = ({ children, props }: Props): JSX.Element => {
 	const { open } = useSidebarStore();
 	const isAdmin = props?.user?.role === "ADMIN";
+	const c = useTranslations("common");
 	const { fontSize } = useFontSizeStore();
 	const headerRef = useDynamicViewportHeight([fontSize]);
 
@@ -103,7 +106,7 @@ export const LayoutAdminAuthenticated = ({ children, props }: Props): JSX.Elemen
 				<div className="flex items-center justify-center min-h-[50vh]">
 					<div className="text-center">
 						<div className="loading loading-spinner loading-lg"></div>
-						<p className="mt-4 text-gray-600">Redirecting to password change...</p>
+						<p className="mt-4 text-gray-600">{c("redirectingToPasswordChange")}</p>
 					</div>
 				</div>
 			</div>
