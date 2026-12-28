@@ -12,9 +12,12 @@ jest.mock("~/server/db", () => ({
 	},
 }));
 
-const ctx = { session: { user: { id: "alice" } } } as unknown as UserContext;
-const NET_A = "8056c2e21c000001";
-const NET_B = "8056c2e21c000002";
+const contextOf = (id: string) =>
+	({ session: { user: { id } } }) as unknown as UserContext;
+const ctx = contextOf("alice");
+const NET_A = "8056c2e21c00000a";
+const NET_B = "8056c2e21c00000b";
+const NET_C = "8056c2e21c00000c";
 const ENV_BACKUP = { ZT_ADDR: process.env.ZT_ADDR, ZT_SECRET: process.env.ZT_SECRET };
 
 let ztApi: typeof import("~/utils/ztApi");
@@ -30,7 +33,7 @@ beforeAll(async () => {
 		let body = "";
 		for await (const chunk of req) body += chunk;
 		const [, , , nwid, , memberId] = req.url.split("/");
-		const key = `${nwid === NET_A ? "a" : "b"}:${memberId}`;
+		const key = `${nwid.slice(-1)}:${memberId}`;
 		res.setHeader("Content-Type", "application/json");
 		if (req.method !== "GET") {
 			const change = req.method === "DELETE" ? "delete" : JSON.parse(body).authorized;
@@ -68,8 +71,13 @@ beforeEach(async () => {
 	failNext = false;
 });
 
-const set = (nwid: string, memberId: string, value: boolean) =>
-	ztApi.member_update({ ctx, nwid, memberId, updateParams: { authorized: value } });
+const set = (nwid: string, memberId: string, value: boolean, user = ctx) =>
+	ztApi.member_update({
+		ctx: user,
+		nwid,
+		memberId,
+		updateParams: { authorized: value },
+	});
 const order = () => sent.map(({ what }) => what);
 
 describe("deauthorizing members", () => {
@@ -97,6 +105,48 @@ describe("deauthorizing members", () => {
 		expect(order().indexOf("b:m1 false")).toBeLessThan(order().indexOf("a:m3 false"));
 	});
 
+	it("lets users take turns, however many networks they have", async () => {
+		const alice = [set(NET_A, "m1", false), set(NET_B, "m1", false)];
+		alice.push(set(NET_A, "m2", false));
+		await new Promise((resolve) => setTimeout(resolve, 200));
+		await Promise.all([...alice, set(NET_C, "m1", false, contextOf("bob"))]);
+
+		// After the one being sent and at most one more of the other user.
+		expect(order().indexOf("c:m1 false")).toBeLessThanOrEqual(2);
+		for (let i = 1; i < sent.length; i++) {
+			expect(sent[i].at - sent[i - 1].at).toBeGreaterThanOrEqual(
+				queue.DEAUTHORIZATION_INTERVAL_MS - 20,
+			);
+		}
+	});
+
+	it("takes one turn for repeated requests for one member", async () => {
+		const started = Date.now();
+		await Promise.all([
+			set(NET_A, "m1", false),
+			set(NET_A, "m1", false),
+			set(NET_A, "m1", false),
+			ztApi.member_delete({ ctx, nwid: NET_A, memberId: "m1", central: false }),
+		]);
+
+		// Every request is still sent, so the deletion is not lost.
+		expect(order()).toEqual(["a:m1 false", "a:m1 false", "a:m1 false", "a:m1 delete"]);
+		expect(Date.now() - started).toBeLessThan(queue.DEAUTHORIZATION_INTERVAL_MS);
+	});
+
+	it("waits for a new turn when the first request for a member failed", async () => {
+		failNext = true;
+		const results = await Promise.allSettled([
+			set(NET_A, "m1", false),
+			set(NET_A, "m1", false),
+		]);
+
+		expect(results.map(({ status }) => status)).toEqual(["rejected", "fulfilled"]);
+		expect(sent[1].at - sent[0].at).toBeGreaterThanOrEqual(
+			queue.DEAUTHORIZATION_INTERVAL_MS - 20,
+		);
+	});
+
 	it("does not hold up other changes or members without access", async () => {
 		authorized = { "a:m2": false, "a:m3": false };
 		const started = Date.now();
@@ -118,6 +168,17 @@ describe("deauthorizing members", () => {
 		await Promise.all([off, set(NET_A, "m2", true)]);
 
 		expect(order()).toEqual(["a:m1 false", "a:m2 false", "a:m2 true"]);
+	});
+
+	it("keeps the order of changes that arrive together", async () => {
+		await Promise.all([
+			set(NET_A, "m1", false),
+			set(NET_A, "m1", true),
+			set(NET_A, "m1", false),
+			set(NET_A, "m1", true),
+		]);
+
+		expect(order()).toEqual(["a:m1 false", "a:m1 true", "a:m1 false", "a:m1 true"]);
 	});
 
 	it("continues after a failed request, and reports the failure", async () => {
