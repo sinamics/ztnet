@@ -62,6 +62,18 @@ const invitationRateLimit = rateLimit({
 	interval: RATE_LIMIT_WINDOW_MS,
 });
 
+// Invitation mails are bounded per account by one shared budget covering both
+// new invitations and resends: RATE_LIMIT_MAX_REQUESTS sends per
+// RATE_LIMIT_WINDOW minutes, 60 in 10 by default. The general (not the short)
+// limit is used because an admin legitimately invites a whole team at once.
+// Without this the mails are unbounded: the per-email "already has a pending
+// invitation" check only blocks a repeat to the same address (and is sidestepped
+// by deleting and re-inviting), and resendInvite only throttles each single
+// invitation to once a minute.
+const INVITE_MAIL_LIMIT =
+	Number.parseInt(process.env.RATE_LIMIT_MAX_REQUESTS || "60", 10) || 60;
+const INVITE_MAIL_TOKEN = (userId: string) => `ORG_INVITE_MAIL:${userId}`;
+
 // Tracks in-flight background reconciliations per organization so that opening
 // the org page repeatedly does not pile up overlapping controller syncs.
 const orgReconcileInFlight = new Set<string>();
@@ -1449,6 +1461,20 @@ export const organizationRouter = createTRPCRouter({
 				minimumRequiredRole: Role.ADMIN,
 			});
 
+			// Count resends against the same per-account budget as new invitations,
+			// so the per-invitation one-minute throttle cannot be turned into an
+			// unbounded flood across many invitations.
+			try {
+				await invitationRateLimit.check(
+					{},
+					ctx.res,
+					INVITE_MAIL_LIMIT,
+					INVITE_MAIL_TOKEN(ctx.session.user.id),
+				);
+			} catch {
+				throwError("Rate limit exceeded, try again later.", "TOO_MANY_REQUESTS");
+			}
+
 			try {
 				// create invitation link
 				const invitationLink = `${process.env.NEXTAUTH_URL}/locale-redirect?organizationInvite=${orgInvite.invitation.token}`;
@@ -1552,6 +1578,24 @@ export const organizationRouter = createTRPCRouter({
 
 			if (existingInvitation) {
 				throw new Error("User already has a pending invitation.");
+			}
+
+			// Bound how many invitation mails one account can send, so a flood of
+			// invitations to many different addresses is cut off. The budget is
+			// shared with resendInvite (same token), so deleting and re-inviting, or
+			// resending, cannot get around it. An empty request object keeps the
+			// client address out of the key, so the budget is the same whichever
+			// client the calls come from, and it is counted before anything is
+			// logged or sent.
+			try {
+				await invitationRateLimit.check(
+					{},
+					ctx.res,
+					INVITE_MAIL_LIMIT,
+					INVITE_MAIL_TOKEN(ctx.session.user.id),
+				);
+			} catch {
+				throwError("Rate limit exceeded, try again later.", "TOO_MANY_REQUESTS");
 			}
 
 			try {
