@@ -38,7 +38,10 @@ import {
 import { DEVICE_SALT_COOKIE_NAME } from "~/utils/devices";
 import { normalizeEmail } from "~/utils/email";
 import { endUserSessions } from "~/server/api/services/sessionService";
-import { checkAccountPassword } from "~/server/api/services/accountPasswordService";
+import {
+	checkAccountPassword,
+	takePasswordAttempt,
+} from "~/server/api/services/accountPasswordService";
 
 // Rate limit configuration from environment variables
 // RATE_LIMIT_WINDOW: Time window in minutes (default: 10 minutes)
@@ -503,14 +506,15 @@ export const authRouter = createTRPCRouter({
 			const changesEmail =
 				!!input.email && normalizeEmail(input.email) !== normalizeEmail(user.email);
 
+			const tooManyAttempts = () =>
+				new TRPCError({
+					code: "TOO_MANY_REQUESTS",
+					message: getErrorMessage(ErrorCode.TooManyRequests),
+				});
+
 			const verifyCurrentPassword = async () => {
 				const result = await checkAccountPassword(user, input.password, ctx.res);
-				if (result === "too-many-attempts") {
-					throw new TRPCError({
-						code: "TOO_MANY_REQUESTS",
-						message: getErrorMessage(ErrorCode.TooManyRequests),
-					});
-				}
+				if (result === "too-many-attempts") throw tooManyAttempts();
 				if (result === "incorrect") {
 					throw new TRPCError({
 						code: "BAD_REQUEST",
@@ -554,6 +558,11 @@ export const authRouter = createTRPCRouter({
 						// optional: pass the original error to retain stack trace
 						// cause: theError,
 					});
+				}
+
+				// Setting a first password uses the same budget as changing one.
+				if (isOAuthUser && !(await takePasswordAttempt(user.id, ctx.res))) {
+					throw tooManyAttempts();
 				}
 			} else if (changesEmail && !isOAuthUser) {
 				if (!input.password) {
