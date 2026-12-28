@@ -32,6 +32,11 @@ describe("LocaleRedirect", () => {
 		expect(replace).toHaveBeenCalledWith("/no/auth/register?organizationInvite=abc");
 	});
 
+	it("redirects a Latvian browser to the Latvian locale", () => {
+		const replace = renderWithQuery({ invite: "abc" }, "lv-LV");
+		expect(replace).toHaveBeenCalledWith("/lv/auth/register?invite=abc");
+	});
+
 	it("keeps an internal target and merges the remaining parameters", () => {
 		const replace = renderWithQuery({ target: "/auth/login?a=1#top", invite: "abc" });
 		expect(replace).toHaveBeenCalledWith("/auth/login?a=1&invite=abc#top");
