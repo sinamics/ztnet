@@ -20,13 +20,22 @@ END $$`;
 /**
  * Prepares the lines of a dump outside its COPY data:
  * - pg_dump's own \restrict is removed, because the restore sets it already
- * - owners, privileges, extensions and settings may name a role or a parameter
- *   that this server does not have. They give a warning and do not stop the restore.
+ * - owners, privileges, extensions, schema comments and settings may name a role or a
+ *   parameter that this server does not have, or need rights that the user does not have.
+ *   They give a warning and do not stop the restore.
  */
 const PREPARE_DUMP = String.raw`/^COPY .* FROM stdin;$/,/^\\\.$/!{
 /^\\(un)?restrict /d
-s/^((ALTER .* OWNER TO|ALTER DEFAULT PRIVILEGES|GRANT|REVOKE|(CREATE|DROP|COMMENT ON) EXTENSION|SET transaction_timeout) .*;)$/DO $ztnet$ BEGIN \1 EXCEPTION WHEN undefined_object OR insufficient_privilege THEN RAISE WARNING '%', SQLERRM; END $ztnet$;/
+s/^((ALTER .* OWNER TO|ALTER DEFAULT PRIVILEGES|GRANT|REVOKE|(CREATE|DROP|COMMENT ON) EXTENSION|COMMENT ON SCHEMA|SET transaction_timeout) .*;)$/DO $ztnet$ BEGIN \1 EXCEPTION WHEN undefined_object OR insufficient_privilege THEN RAISE WARNING '%', SQLERRM; END $ztnet$;/
 }`;
+
+/** psql has \restrict since the minor releases of August 2025. */
+function supportsRestrict(): boolean {
+	const help = execFileSync("psql", ["--help=commands"], {
+		stdio: ["ignore", "pipe", "ignore"],
+	});
+	return help.toString().includes("\\restrict");
+}
 
 /**
  * Replace the current database with the content of a pg_dump file. It runs in one
@@ -35,6 +44,9 @@ s/^((ALTER .* OWNER TO|ALTER DEFAULT PRIVILEGES|GRANT|REVOKE|(CREATE|DROP|COMMEN
 export function restoreDatabaseDump(dumpPath: string, databaseUrl: string): void {
 	const { host, port, username, password, database } = parseDatabaseUrl(databaseUrl);
 	const preparedPath = `${dumpPath}.prepared`;
+	const restrict = supportsRestrict()
+		? ["-c", `\\restrict ${crypto.randomBytes(32).toString("hex")}`]
+		: [];
 
 	const preparedFd = fs.openSync(preparedPath, "w");
 	try {
@@ -64,17 +76,21 @@ export function restoreDatabaseDump(dumpPath: string, databaseUrl: string): void
 				database,
 				"-v",
 				"ON_ERROR_STOP=1",
-				"--single-transaction",
+				// Not --single-transaction: with it, older psql versions (seen with 14.2) also
+				// commit after an error of their own. Here they stop before the COMMIT.
+				"-c",
+				"BEGIN",
 				"-c",
 				DROP_CURRENT_TABLES,
-				// A dump holds only SQL and COPY data
-				"-c",
-				`\\restrict ${crypto.randomBytes(32).toString("hex")}`,
+				// A dump holds only SQL and COPY data. Older psql versions cannot enforce it.
+				...restrict,
 				"-f",
 				"-",
 				// Fails, and so keeps the current data, when the file was not a ZTNET dump
 				"-c",
 				'SELECT 1 FROM public."User" LIMIT 1',
+				"-c",
+				"COMMIT",
 			],
 			{
 				env: { ...process.env, PGPASSWORD: password },
