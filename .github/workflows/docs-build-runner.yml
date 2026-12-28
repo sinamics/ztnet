@@ -11,8 +11,13 @@ on:
 permissions:
   contents: read
 
+# Every run uses the same folders on the server, so only one may run at a time
+concurrency:
+  group: docs-deploy
+  cancel-in-progress: false
+
 jobs:
-  build:
+  build-and-deploy:
     runs-on: [self-hosted, ztnet.network]
     defaults:
       run:
@@ -32,26 +37,19 @@ jobs:
     - name: Build website
       run: npm run build
 
-  deploy:
-    runs-on: [self-hosted, ztnet.network]
-    defaults:
-      run:
-        working-directory: docs
-    needs: build
-    steps:
-      - name: Move Website to Temporary Directory
-        run: |
-          # Define a directory within the user's home for the build
-          BUILD_DIR=~/ztnet_docs
+    # Same job as the build, so no other run can change the workspace in between
+    - name: Replace the website
+      run: |
+        # Stop here if there is no new build, so the current website stays in place
+        test -f build/index.html
 
-          # Remove any existing build directory
-          rm -rf $BUILD_DIR
+        rm -rf ~/ztnet_docs.new ~/ztnet_docs.old
+        mkdir ~/ztnet_docs.new
+        mv build ~/ztnet_docs.new/build
 
-          # Create a new build directory
-          mkdir -p $BUILD_DIR
+        if [ -d ~/ztnet_docs ]; then mv ~/ztnet_docs ~/ztnet_docs.old; fi
+        mv ~/ztnet_docs.new ~/ztnet_docs
+        rm -rf ~/ztnet_docs.old
 
-          # Move the new build to the directory
-          mv build $BUILD_DIR
-
-      - name: Restart Server
-        run: pm2 restart ecosystem.config.js
+    - name: Restart Server
+      run: pm2 restart ecosystem.config.js
