@@ -7,14 +7,16 @@ import os from "node:os";
 import path from "node:path";
 
 const mockPsql = jest.fn();
+let mockHelp: string;
 jest.mock("node:child_process", () => {
 	const actual = jest.requireActual("node:child_process");
 	return {
 		...actual,
-		execFileSync: (file: string, args: string[], options: { stdio: number[] }) =>
-			file === "psql"
-				? mockPsql(args, jest.requireActual("node:fs").readFileSync(options.stdio[0]))
-				: actual.execFileSync(file, args, options),
+		execFileSync: (file: string, args: string[], options: { stdio: number[] }) => {
+			if (file !== "psql") return actual.execFileSync(file, args, options);
+			if (args[0] === "--help=commands") return Buffer.from(mockHelp);
+			return mockPsql(args, jest.requireActual("node:fs").readFileSync(options.stdio[0]));
+		},
 	};
 });
 
@@ -34,6 +36,7 @@ const restore = (dump: string | Buffer) => {
 beforeEach(() => {
 	dir = fs.mkdtempSync(path.join(os.tmpdir(), "ztnet-db-restore-"));
 	mockPsql.mockReset();
+	mockHelp = "  \\restrict RESTRICT_KEY\n";
 });
 
 afterEach(() => {
@@ -45,8 +48,20 @@ describe("restoreDatabaseDump", () => {
 	it("stops at the first error and restores all or nothing", () => {
 		const { args } = restore("SELECT 1;\n");
 
-		expect(args).toContain("--single-transaction");
 		expect(args[args.indexOf("ON_ERROR_STOP=1") - 1]).toBe("-v");
+		const commands = args.filter((_, i) => args[i - 1] === "-c");
+		expect(commands[0]).toBe("BEGIN");
+		expect(commands.at(-1)).toBe("COMMIT");
+		// Older psql versions commit after some errors with this option
+		expect(args).not.toContain("--single-transaction");
+	});
+
+	it("restores with a psql that does not know restrict", () => {
+		mockHelp = "  \\q  quit psql\n";
+		const { args } = restore("SELECT 1;\n");
+
+		expect(args.some((arg) => arg.includes("restrict"))).toBe(false);
+		expect(args).toContain("COMMIT");
 	});
 
 	it("drops the current tables, then restricts psql, then reads the dump", () => {
@@ -67,6 +82,7 @@ describe("restoreDatabaseDump", () => {
 			'ALTER TABLE public."User" OWNER TO old_owner;',
 			"GRANT ALL ON SCHEMA public TO old_owner;",
 			"COMMENT ON EXTENSION pgcrypto IS 'cryptographic functions';",
+			"COMMENT ON SCHEMA public IS '';",
 			"SET transaction_timeout = 0;",
 		];
 		const required = 'CREATE TABLE public."User" (';
@@ -79,7 +95,7 @@ describe("restoreDatabaseDump", () => {
 				`DO $ztnet$ BEGIN ${statement} EXCEPTION WHEN undefined_object OR insufficient_privilege THEN RAISE WARNING '%', SQLERRM; END $ztnet$;`,
 			);
 		});
-		expect(lines[4]).toBe(required);
+		expect(lines[optional.length]).toBe(required);
 	});
 
 	it("removes the restrict lines of the dump and leaves the data as it is", () => {
