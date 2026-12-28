@@ -215,6 +215,8 @@ If you replace your `docker-compose.yml` with the current version and your insta
 
 These commands do not change the PostgreSQL version, because its image tag is fixed. To get its security fixes on an existing install, [create a backup](/usage/backup-restore), set the `postgres` image in your `docker-compose.yml` to the version shown above and run the same two commands. Stay on version 15: a newer major version cannot start with the existing data folder.
 
+The ZeroTier image is now `sinamics/zerotier:1.14.2`. It has the same ZeroTier version as `zyclonite/zerotier:1.14.2`, on an Alpine release that still gets security updates. If your `docker-compose.yml` uses the old image, change the `image` line of the `zerotier` service to `sinamics/zerotier:1.14.2` and run the same two commands. Your networks and devices are kept.
+
 Keep your existing `POSTGRES_PASSWORD` too. If you replace your `docker-compose.yml` with the current version, first add the password from your old file to `.env`, for example `POSTGRES_PASSWORD=postgres` if you never changed it. A different value does not change the database password, it only stops ZTNET from connecting.
 
 ### Change the database password
