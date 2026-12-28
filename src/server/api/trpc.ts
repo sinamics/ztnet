@@ -223,6 +223,20 @@ const enforceTwoFactorSetup = t.middleware(({ ctx, next }) => {
 });
 
 /**
+ * Blocks a session whose user still has to replace the password an admin gave
+ * them. As above, the redirect in the UI is only convenience.
+ */
+const enforcePasswordChange = t.middleware(({ ctx, next }) => {
+	if (ctx.session?.user?.requestChangePassword) {
+		throw new TRPCError({
+			code: "FORBIDDEN",
+			message: getErrorMessage(ErrorCode.PasswordChangeRequired),
+		});
+	}
+	return next();
+});
+
+/**
  * After any successful mutation carrying a network id, push a live "changed"
  * event to that network's Socket.IO room so every open tab refetches at once —
  * without this, other tabs only catch up via the (browser-throttled, ~1/min in
@@ -259,7 +273,16 @@ const emitNetworkChangeOnMutation = t.middleware(
 export const protectedProcedure = baseProcedure
 	.use(enforceUserIsAuthed)
 	.use(enforceTwoFactorSetup)
+	.use(enforcePasswordChange)
 	.use(emitNetworkChangeOnMutation);
+
+/**
+ * Like protectedProcedure, but also open to a user who still has to change their
+ * password. Only for the change itself.
+ */
+export const passwordChangeProcedure = baseProcedure
+	.use(enforceUserIsAuthed)
+	.use(enforceTwoFactorSetup);
 
 /**
  * Like protectedProcedure, but also open to a user who still has to set up a
@@ -275,4 +298,5 @@ export const twoFactorSetupProcedure = baseProcedure.use(enforceUserIsAuthed);
  */
 export const adminRoleProtectedRoute = baseProcedure
 	.use(enforceUserIsAdmin)
-	.use(enforceTwoFactorSetup);
+	.use(enforceTwoFactorSetup)
+	.use(enforcePasswordChange);

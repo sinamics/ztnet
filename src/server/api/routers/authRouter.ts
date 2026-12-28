@@ -4,6 +4,7 @@ import {
 	createTRPCRouter,
 	protectedProcedure,
 	twoFactorSetupProcedure,
+	passwordChangeProcedure,
 	publicProcedure,
 	//   protectedProcedure,
 } from "~/server/api/trpc";
@@ -431,7 +432,7 @@ export const authRouter = createTRPCRouter({
 
 		return user;
 	}),
-	update: protectedProcedure
+	update: passwordChangeProcedure
 		.input(
 			z.object({
 				email: emailSchema().optional(),
@@ -450,6 +451,14 @@ export const authRouter = createTRPCRouter({
 			}),
 		)
 		.mutation(async ({ ctx, input }) => {
+			// Until a required password change is done, nothing else can be updated.
+			if (ctx.session.user.requestChangePassword && !input.newPassword) {
+				throw new TRPCError({
+					code: "FORBIDDEN",
+					message: getErrorMessage(ErrorCode.PasswordChangeRequired),
+				});
+			}
+
 			const user = await ctx.prisma.user.findFirst({
 				where: {
 					id: ctx.session.user.id,

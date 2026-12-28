@@ -19,6 +19,11 @@ export function withAuth(gssp: GetServerSideProps): GetServerSideProps {
 				redirect: { statusCode: 302, destination: "/auth/two-factor-required" },
 			};
 		}
+		if (user.requestChangePassword) {
+			return {
+				redirect: { statusCode: 302, destination: "/auth/password-change-required" },
+			};
+		}
 		// ssp (server side props)
 		const gsspData = await gssp(context);
 
