@@ -31,10 +31,7 @@ import {
 	getStoredControllerOptions,
 } from "~/server/api/services/controllerOptionsService";
 import { pinnedHttpsAgent, resolveCentralApiTarget } from "~/utils/centralApiUrl";
-import {
-	pendingDeauthorization,
-	queueDeauthorization,
-} from "~/utils/deauthorizationQueue";
+import { inMemberOrder, queueDeauthorization } from "~/utils/deauthorizationQueue";
 import { Agent as HttpAgent } from "node:http";
 import type { Agent } from "node:https";
 
@@ -703,18 +700,18 @@ export const network_update = async ({
  * a member's access waits for its turn, see deauthorizationQueue. A member
  * without access has nothing to lose, so that change is sent right away.
  */
-const sendMemberChange = async <T>(
+const sendMemberChange = <T>(
 	{ ctx, nwid, memberId }: { ctx: UserContext; nwid: string; memberId: string },
 	takesAccess: boolean,
 	send: () => Promise<T>,
-): Promise<T> => {
-	await pendingDeauthorization(nwid, memberId);
-	if (!takesAccess) return send();
+): Promise<T> =>
+	inMemberOrder(nwid, memberId, async () => {
+		if (!takesAccess) return send();
 
-	const member = await member_details(ctx, nwid, memberId).catch(() => null);
-	if (!member?.authorized) return send();
-	return queueDeauthorization(nwid, memberId, send);
-};
+		const member = await member_details(ctx, nwid, memberId).catch(() => null);
+		if (!member?.authorized) return send();
+		return queueDeauthorization(ctx.session.user.id, nwid, send);
+	});
 
 // Delete Network Member by ID
 // https://docs.zerotier.com/service/v1/#operation/deleteControllerNetworkMember
