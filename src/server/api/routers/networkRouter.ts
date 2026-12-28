@@ -315,7 +315,7 @@ export const networkRouter = createTRPCRouter({
 				const controllerNetwork = await ztController
 					.get_network(ctx, networkFromDatabase.nwid)
 					.catch((err: APIError) => {
-						throwError(`${err.message}`);
+						throwError(`${err.message}`, "BAD_REQUEST", err);
 					});
 
 				if (!controllerNetwork) return throwError("Failed to get network details!");

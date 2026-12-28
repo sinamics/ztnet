@@ -14,6 +14,7 @@ import { appRouter } from "../../root";
 import { type PartialDeep } from "type-fest";
 import { TRPCError } from "@trpc/server";
 import * as ztController from "~/utils/ztApi";
+import { APIError } from "~/server/helpers/errorHandler";
 
 const prisma = new PrismaClient();
 const mockSession: PartialDeep<Session> = {
@@ -46,6 +47,26 @@ it("should throw an error if the user is not the author of the network", async (
 		expect(error.message).toBe("Network not found!");
 		expect(error.code).toBe("BAD_REQUEST");
 	}
+});
+
+it("keeps the controller error as the cause, so the REST API can hide its text", async () => {
+	const cause = new APIError("fetching data from http://controller.example:9993 failed");
+	(ztController.get_network as jest.Mock).mockRejectedValueOnce(cause);
+	prisma.network.findUnique = jest
+		.fn()
+		.mockResolvedValue({ nwid: "nw1", authorId: "userid" });
+
+	const caller = appRouter.createCaller({
+		session: mockSession as Session,
+		wss: null,
+		prisma: prisma,
+		res: null,
+		req: null,
+	});
+	await expect(caller.network.getNetworkById({ nwid: "nw1" })).rejects.toMatchObject({
+		code: "BAD_REQUEST",
+		cause,
+	});
 });
 
 describe("stashed and permanently deleted members", () => {
