@@ -160,6 +160,8 @@ export const removeNetworkFromController = async (
 			nwid,
 			central,
 			memberId,
+			// The whole network goes away. Waiting between members would take minutes.
+			immediate: true,
 			updateParams: { authorized: false },
 		});
 	}

@@ -7,6 +7,7 @@ export enum ErrorCode {
 	TwoFactorDisabled = "two-factor-disabled",
 	TwoFactorAlreadyEnabled = "two-factor-already-enabled",
 	TwoFactorSetupRequired = "two-factor-setup-required",
+	PasswordChangeRequired = "password-change-required",
 	InvalidToken = "invalid-token",
 	TokenRequired = "token-required",
 	SecondFactorRequired = "second-factor-required",
@@ -57,6 +58,9 @@ export const ErrorMessages: Record<ErrorCode, ErrorDetails> = {
 	[ErrorCode.TwoFactorSetupRequired]: {
 		message: "Two-factor authentication setup is required.",
 		action: "Please set up two-factor authentication for your account.",
+	},
+	[ErrorCode.PasswordChangeRequired]: {
+		message: "You must change your password first.",
 	},
 	[ErrorCode.InvalidToken]: {
 		message: "Invalid token provided.",

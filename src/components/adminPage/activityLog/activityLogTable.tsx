@@ -3,6 +3,7 @@ import { useTranslations } from "next-intl";
 import toast from "react-hot-toast";
 import { DebouncedInput } from "~/components/elements/debouncedInput";
 import EditableField from "~/components/elements/inputField";
+import MenuSectionDividerWrapper from "~/components/shared/menuSectionDividerWrapper";
 import {
 	useTrpcApiErrorHandler,
 	useTrpcApiSuccessHandler,
@@ -28,7 +29,7 @@ const dayAfter = (date: string) => {
 };
 
 /** How long rows are kept. Empty keeps every row. */
-const RetentionSetting = () => {
+const RetentionField = () => {
 	const t = useTranslations("admin.activityLog.retention");
 	const handleApiError = useTrpcApiErrorHandler();
 	const handleApiSuccess = useTrpcApiSuccessHandler();
@@ -85,23 +86,42 @@ const RetentionSetting = () => {
 	);
 };
 
+const RetentionSetting = () => {
+	const b = useTranslations("commonButtons");
+	return (
+		<MenuSectionDividerWrapper title={b("settings")} className="space-y-5">
+			<RetentionField />
+		</MenuSectionDividerWrapper>
+	);
+};
+
+const NO_FILTERS = {
+	scope: "",
+	userId: "",
+	actionType: "",
+	from: "",
+	to: "",
+	search: "",
+};
+
 /** Every activity log row on the instance, for admins. */
 const ActivityLogTable = () => {
 	const t = useTranslations("admin.activityLog");
 	const p = useTranslations("memberStatusLog.pagination");
+	const mail = useTranslations("admin.mail.templates");
+	const sidebar = useTranslations("sidebar");
 
-	const [filters, setFilters] = useState({
-		scope: "",
-		userId: "",
-		actionType: "",
-		from: "",
-		to: "",
-		search: "",
-	});
+	const [filters, setFilters] = useState(NO_FILTERS);
+	const [resets, setResets] = useState(0);
 	const paging = useEventPaging();
 	const setFilter = (key: keyof typeof filters, value: string) => {
 		if (filters[key] === value) return;
 		setFilters((previous) => ({ ...previous, [key]: value }));
+		paging.reset();
+	};
+	const resetFilters = () => {
+		setFilters(NO_FILTERS);
+		setResets((count) => count + 1);
 		paging.reset();
 	};
 	const { scope, userId, actionType, from, to, search } = filters;
@@ -131,15 +151,58 @@ const ActivityLogTable = () => {
 	return (
 		<div className="space-y-4 p-5 sm:p-3">
 			<RetentionSetting />
-			<p className="text-sm text-gray-500">{t("description")}</p>
-			<div className="flex flex-wrap items-end gap-3">
+			<MenuSectionDividerWrapper
+				title={sidebar("activityLog")}
+				className="space-y-5 pt-6"
+			>
+				<p className="text-sm text-gray-500">{t("description")}</p>
+			</MenuSectionDividerWrapper>
+			<div className="!mb-8 grid grid-cols-2 gap-3 rounded-lg border border-base-300 bg-base-200 p-4 lg:grid-cols-3 2xl:grid-cols-[9.5rem_9.5rem_minmax(0,1fr)_minmax(0,1fr)_auto_minmax(13.5rem,1fr)]">
 				<label className="form-control">
+					<span className="label-text text-xs text-gray-500">{t("filters.from")}</span>
+					<input
+						type="date"
+						aria-label={t("filters.from")}
+						className="input input-bordered input-sm w-full"
+						value={from}
+						max={to || undefined}
+						onChange={(e) => setFilter("from", e.target.value)}
+					/>
+				</label>
+				<label className="form-control">
+					<span className="label-text text-xs text-gray-500">{t("filters.to")}</span>
+					<input
+						type="date"
+						aria-label={t("filters.to")}
+						className="input input-bordered input-sm w-full"
+						value={to}
+						min={from || undefined}
+						onChange={(e) => setFilter("to", e.target.value)}
+					/>
+				</label>
+				<label className="form-control col-span-2 sm:col-span-1">
+					<span className="label-text text-xs text-gray-500">{t("filters.user")}</span>
+					<select
+						aria-label={t("filters.user")}
+						className="select select-bordered select-sm w-full truncate"
+						value={userId}
+						onChange={(e) => setFilter("userId", e.target.value)}
+					>
+						<option value="">{t("filters.all")}</option>
+						{users?.map((user) => (
+							<option key={user.id} value={user.id}>
+								{user.name} ({user.email})
+							</option>
+						))}
+					</select>
+				</label>
+				<label className="form-control col-span-2 sm:col-span-1">
 					<span className="label-text text-xs text-gray-500">
 						{t("filters.organization")}
 					</span>
 					<select
 						aria-label={t("filters.organization")}
-						className="select select-bordered select-sm max-w-xs"
+						className="select select-bordered select-sm w-full truncate"
 						value={scope}
 						onChange={(e) => setFilter("scope", e.target.value)}
 					>
@@ -152,29 +215,13 @@ const ActivityLogTable = () => {
 						))}
 					</select>
 				</label>
-				<label className="form-control">
-					<span className="label-text text-xs text-gray-500">{t("filters.user")}</span>
-					<select
-						aria-label={t("filters.user")}
-						className="select select-bordered select-sm max-w-xs"
-						value={userId}
-						onChange={(e) => setFilter("userId", e.target.value)}
-					>
-						<option value="">{t("filters.all")}</option>
-						{users?.map((user) => (
-							<option key={user.id} value={user.id}>
-								{user.name} ({user.email})
-							</option>
-						))}
-					</select>
-				</label>
-				<label className="form-control">
+				<label className="form-control col-span-2 lg:col-span-1">
 					<span className="label-text text-xs text-gray-500">
 						{t("filters.actionType")}
 					</span>
 					<select
 						aria-label={t("filters.actionType")}
-						className="select select-bordered select-sm"
+						className="select select-bordered select-sm w-full"
 						value={actionType}
 						onChange={(e) => setFilter("actionType", e.target.value)}
 					>
@@ -186,38 +233,31 @@ const ActivityLogTable = () => {
 						))}
 					</select>
 				</label>
-				<label className="form-control">
-					<span className="label-text text-xs text-gray-500">{t("filters.from")}</span>
-					<input
-						type="date"
-						aria-label={t("filters.from")}
-						className="input input-bordered input-sm"
-						value={from}
-						max={to || undefined}
-						onChange={(e) => setFilter("from", e.target.value)}
-					/>
-				</label>
-				<label className="form-control">
-					<span className="label-text text-xs text-gray-500">{t("filters.to")}</span>
-					<input
-						type="date"
-						aria-label={t("filters.to")}
-						className="input input-bordered input-sm"
-						value={to}
-						min={from || undefined}
-						onChange={(e) => setFilter("to", e.target.value)}
-					/>
-				</label>
-				<label className="form-control">
-					<span className="label-text text-xs text-gray-500">{t("filters.search")}</span>
-					<DebouncedInput
-						aria-label={t("filters.search")}
-						placeholder={t("filters.searchPlaceholder")}
-						maxLength={100}
-						value={search}
-						onChange={(value) => setFilter("search", String(value).trim())}
-					/>
-				</label>
+				<div className="relative col-span-2 lg:col-span-1">
+					<label className="form-control [&>input]:max-w-none">
+						<span className="label-text text-xs text-gray-500">
+							{t("filters.search")}
+						</span>
+						<DebouncedInput
+							// a new key also drops text that is still waiting to be applied
+							key={resets}
+							aria-label={t("filters.search")}
+							placeholder={t("filters.searchPlaceholder")}
+							maxLength={100}
+							value={search}
+							onChange={(value) => setFilter("search", String(value).trim())}
+						/>
+					</label>
+					{filtered ? (
+						<button
+							type="button"
+							className="btn btn-ghost btn-xs absolute -top-2 right-0"
+							onClick={resetFilters}
+						>
+							{mail("resetButton")}
+						</button>
+					) : null}
+				</div>
 			</div>
 			{isPending ? (
 				<div className="flex justify-center py-6">
@@ -240,7 +280,7 @@ const ActivityLogTable = () => {
 						</thead>
 						<tbody className="whitespace-pre-line">
 							{logs.map((log) => (
-								<tr key={log.id} className="hover">
+								<tr key={log.id} className="hover [&>td]:align-top">
 									<td className="whitespace-nowrap">
 										{new Date(log.createdAt).toLocaleString()}
 									</td>

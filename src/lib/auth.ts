@@ -5,6 +5,7 @@ import { createAuthMiddleware, APIError } from "better-auth/api";
 import { compare, hash } from "bcryptjs";
 import { authenticator } from "otplib";
 import { prisma } from "~/server/db";
+import { runExclusive } from "~/utils/runExclusive";
 import {
 	decrypt,
 	generateInstanceSecret,
@@ -13,6 +14,7 @@ import {
 import { parseUA, DEVICE_SALT_COOKIE_NAME } from "~/utils/devices";
 import { isAccountUsable } from "~/utils/accountStatus";
 import { normalizeEmail } from "~/utils/email";
+import { CLIENT_ADDRESS_HEADER } from "~/utils/clientAddress";
 import { sendMailWithTemplate } from "~/utils/mail";
 import { MailTemplateKey } from "~/utils/enums";
 import { parse } from "cookie";
@@ -218,6 +220,13 @@ export async function runBeforeAuthHook(ctx: any): Promise<void> {
 	const email = normalizeEmail(rawEmail);
 	if (!email) return;
 
+	// One at a time per account, so attempts sent together cannot all read the
+	// failure counter before any of them has been counted.
+	await runExclusive(`sign-in:${email}`, () => checkCredentialSignIn(ctx, email));
+}
+
+// biome-ignore lint/suspicious/noExplicitAny: better-auth's MiddlewareContext is internal
+async function checkCredentialSignIn(ctx: any, email: string): Promise<void> {
 	const user = await prisma.user.findFirst({
 		where: { email },
 	});
@@ -541,6 +550,12 @@ export const auth = betterAuth({
 	// Backward compat: use existing NEXTAUTH_SECRET and NEXTAUTH_URL env vars
 	secret: process.env.NEXTAUTH_SECRET,
 	baseURL: process.env.NEXTAUTH_URL,
+
+	advanced: {
+		// By default Better Auth takes the address from X-Forwarded-For as sent.
+		// The auth route works it out like the other rate limits do instead.
+		ipAddress: { ipAddressHeaders: [CLIENT_ADDRESS_HEADER] },
+	},
 
 	session: {
 		expiresIn:

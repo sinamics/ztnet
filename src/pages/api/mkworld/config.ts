@@ -6,7 +6,6 @@ import formidable from "formidable";
 import { promises as fsPromises } from "fs";
 import { prisma } from "~/server/db";
 import unzipper from "unzipper";
-import { PassThrough } from "stream";
 import { execSync } from "child_process";
 import { updateLocalConf } from "~/utils/planet";
 import { ZT_FOLDER } from "~/utils/ztApi";
@@ -35,6 +34,11 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
 	}
 	if (await isTwoFactorSetupRequired(session.user.id)) {
 		res.status(403).json({ message: "Two factor authentication setup is required" });
+		return;
+	}
+
+	if (session.user.requestChangePassword) {
+		res.status(403).json({ message: "Password change is required" });
 		return;
 	}
 
@@ -83,7 +87,7 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
 	}
 
 	if (req.method === "POST") {
-		return new Promise<void>((resolve, reject) => {
+		return new Promise<void>((resolve) => {
 			const mkworldDir = `${ZT_FOLDER}/zt-mkworld`;
 			const ztmkworldBinPath = "/usr/local/bin/ztmkworld";
 			const planetPath = `${ZT_FOLDER}/planet`;
@@ -120,7 +124,6 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
 				try {
 					const requiredFiles = ["mkworld.config.json"];
 					const optionalFiles = ["current.c25519", "previous.c25519", "planet.custom"];
-					const foundFiles = [];
 
 					// Check the archive listing before extracting, so an incomplete
 					// zip can't overwrite the keys or planet file on disk.
@@ -138,181 +141,107 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
 						return resolve();
 					}
 
+					const extracted = new Map<string, Buffer>();
+					for (const file of directory.files) {
+						if (requiredFiles.includes(file.path) || optionalFiles.includes(file.path)) {
+							extracted.set(file.path, await file.buffer());
+						}
+					}
+
+					let worldConfig: WorldConfig;
+					let portNumbers: number[];
+					try {
+						const parsedContent = JSON.parse(
+							extracted.get("mkworld.config.json").toString("utf8"),
+						);
+						worldConfig = {
+							rootNodes: parsedContent.rootNodes.map((node) => ({
+								comments: node.comments || "ztnet.network",
+								identity: node.identity,
+								endpoints: node.endpoints,
+							})),
+							signing: ["previous.c25519", "current.c25519"],
+							output: "planet.custom",
+							plID: parsedContent.plID || 0,
+							plBirth: parsedContent.plBirth || 0,
+							plRecommend: parsedContent.plRecommend,
+						};
+
+						// Extract the port numbers from the first endpoint string
+						portNumbers = worldConfig.rootNodes[0].endpoints[0]
+							.split(",")
+							.map((endpoint) => Number.parseInt(endpoint.split("/").pop() || "", 10));
+					} catch (e) {
+						console.error("Error parsing mkworld.config.json:", e);
+						res.status(400).json({ error: "Error parsing mkworld.config.json" });
+						return resolve();
+					}
+
+					// ztmkworld reads these files, so all of them must be complete on disk
+					// before it runs. With a missing key it would sign with a new one.
 					await fsPromises.mkdir(mkworldDir, { recursive: true });
+					for (const [fileName, content] of extracted) {
+						await fsPromises.writeFile(path.join(mkworldDir, fileName), content);
+					}
 
-					fs.createReadStream(resolvedUploadPath)
-						.pipe(unzipper.Parse())
-						.on("entry", (entry) => {
-							const fileName = entry.path;
-							let jsonContent = "";
+					try {
+						// Backup existing planet file if it exists
+						if (fs.existsSync(planetPath)) {
+							// we only backup the orginal planet file once
+							if (!fs.existsSync(backupDir)) {
+								fs.mkdirSync(backupDir);
 
-							if (requiredFiles.includes(fileName) || optionalFiles.includes(fileName)) {
-								foundFiles.push(fileName);
-								if (fileName === "mkworld.config.json") {
-									const pass = new PassThrough();
-
-									entry
-										.pipe(pass)
-										.on("data", (chunk) => {
-											jsonContent += chunk;
-										})
-										.on("end", async () => {
-											try {
-												/*
-												 *
-												 * parse json content from the uploaded file
-												 *
-												 */
-												const parsedContent = JSON.parse(jsonContent);
-
-												/*
-												 *
-												 * Mock the mkworld.config.json file and write it to the file system
-												 *
-												 */
-												const config: WorldConfig = {
-													rootNodes: parsedContent?.rootNodes.map((node) => ({
-														comments: node.comments || "ztnet.network",
-														identity: node.identity,
-														endpoints: node.endpoints,
-													})),
-													signing: ["previous.c25519", "current.c25519"],
-													output: "planet.custom",
-													plID: parsedContent?.plID || 0,
-													plBirth: parsedContent?.plBirth || 0,
-													plRecommend: parsedContent?.plRecommend,
-												};
-
-												/*
-												 *
-												 * Update DB with the new planet config
-												 *
-												 */
-												await prisma.planet.upsert({
-													where: {
-														id: 1,
-													},
-													update: {
-														globalOptions: {
-															connect: {
-																id: 1,
-															},
-														},
-														// Data for updating an existing Planet
-														plBirth: parsedContent?.plBirth || 0,
-														plID: parsedContent?.plID || 0,
-														rootNodes: {
-															deleteMany: {},
-															create: config.rootNodes,
-														},
-													},
-													create: {
-														globalOptions: {
-															connect: {
-																id: 1,
-															},
-														},
-														// Data for creating a new Planet
-														plBirth: config.plBirth || 0,
-														plID: config.plID || 0,
-														rootNodes: {
-															create: config.rootNodes,
-														},
-													},
-												});
-
-												/*
-												 *
-												 * Update local.conf file with the new port number
-												 *
-												 */
-
-												// Extract the port number from the endpoint string
-												const portNumbers = parsedContent?.rootNodes[0].endpoints[0]
-													.split(",")
-													.map((endpoint) =>
-														parseInt(endpoint.split("/").pop() || "", 10),
-													);
-
-												try {
-													await updateLocalConf(portNumbers);
-												} catch (_error) {
-													res.status(400).json({
-														error: "Error parsing mkworld.config.json",
-													});
-												}
-
-												prisma.$disconnect();
-											} catch (e) {
-												console.error("Error parsing mkworld.config.json:", e);
-												res.status(400).json({
-													error: "Error parsing mkworld.config.json",
-												});
-											}
-										});
-
-									pass.pipe(
-										fs.createWriteStream(path.join(mkworldDir, path.basename(fileName))),
-									);
-								} else {
-									// Extract other files to the target directory
-									entry.pipe(
-										fs.createWriteStream(path.join(mkworldDir, path.basename(fileName))),
-									);
-								}
-							} else {
-								entry.autodrain();
+								const timestamp = new Date().toISOString().replace(/[^a-zA-Z0-9]/g, "_");
+								fs.copyFileSync(planetPath, `${backupDir}/planet.bak.${timestamp}`);
 							}
-						})
-						.on("close", async () => {
-							if (requiredFiles.every((file) => foundFiles.includes(file))) {
-								try {
-									// Backup existing planet file if it exists
-									if (fs.existsSync(planetPath)) {
-										// we only backup the orginal planet file once
-										if (!fs.existsSync(backupDir)) {
-											fs.mkdirSync(backupDir);
+						}
+						execSync(
+							`cd ${mkworldDir} && ${ztmkworldBinPath} -c ${mkworldDir}/mkworld.config.json`,
+						);
+					} catch (e) {
+						console.error("Error running ztmkworld:", e);
+						res.status(400).json({ error: "Error running ztmkworld" });
+						return resolve();
+					}
 
-											const timestamp = new Date()
-												.toISOString()
-												.replace(/[^a-zA-Z0-9]/g, "_");
-											fs.copyFileSync(planetPath, `${backupDir}/planet.bak.${timestamp}`);
-										}
-									}
-									execSync(
-										`cd ${mkworldDir} && ${ztmkworldBinPath} -c ${mkworldDir}/mkworld.config.json`,
-									);
+					// Update local.conf file with the new port number
+					try {
+						await updateLocalConf(portNumbers);
+					} catch (e) {
+						console.error("Error updating local.conf:", e);
+						res.status(400).json({ error: "Error parsing mkworld.config.json" });
+						return resolve();
+					}
 
-									// Copy generated planet file
-									fs.copyFileSync(`${mkworldDir}/planet.custom`, planetPath);
-								} catch (e) {
-									console.error("Error running ztmkworld:", e);
-									res.status(400).json({
-										error: "Error running ztmkworld",
-									});
-									return resolve();
-								}
+					// Copy generated planet file
+					fs.copyFileSync(`${mkworldDir}/planet.custom`, planetPath);
 
-								res.status(200).json({
-									message: "File uploaded and extracted successfully.",
-								});
-								resolve();
-							} else {
-								const missingFiles = requiredFiles.filter(
-									(file) => !foundFiles.includes(file),
-								);
-								console.error("Missing required files in the zip:", missingFiles);
-								res.status(400).json({
-									error: "Missing required files in the zip.",
-									files: missingFiles,
-								});
-								resolve();
-							}
-						});
+					// Update DB with the new planet config
+					const planetData = {
+						globalOptions: { connect: { id: 1 } },
+						plBirth: worldConfig.plBirth,
+						plID: worldConfig.plID,
+					};
+					await prisma.planet.upsert({
+						where: { id: 1 },
+						update: {
+							...planetData,
+							rootNodes: { deleteMany: {}, create: worldConfig.rootNodes },
+						},
+						create: {
+							...planetData,
+							rootNodes: { create: worldConfig.rootNodes },
+						},
+					});
+
+					res.status(200).json({
+						message: "File uploaded and extracted successfully.",
+					});
+					resolve();
 				} catch (error) {
 					console.error("Error processing the uploaded file:", error);
 					res.status(500).json({ error: "Internal Server Error." });
-					reject();
+					resolve();
 				}
 			});
 		});

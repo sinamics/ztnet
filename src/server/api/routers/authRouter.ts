@@ -4,6 +4,7 @@ import {
 	createTRPCRouter,
 	protectedProcedure,
 	twoFactorSetupProcedure,
+	passwordChangeProcedure,
 	publicProcedure,
 	//   protectedProcedure,
 } from "~/server/api/trpc";
@@ -21,7 +22,7 @@ import {
 import { Invitation, User, UserDevice, UserOptions } from "@prisma/client";
 import { validateOrganizationToken } from "../services/organizationAuthService";
 import rateLimit from "~/utils/rateLimit";
-import { ErrorCode } from "~/utils/errorCode";
+import { ErrorCode, getErrorMessage } from "~/utils/errorCode";
 import { MailTemplateKey } from "~/utils/enums";
 import { emailSchema, mediumPassword, passwordSchema } from "./_schema";
 import { upsertCredentialAccount } from "~/server/api/services/credentialAccountService";
@@ -37,6 +38,7 @@ import {
 import { DEVICE_SALT_COOKIE_NAME } from "~/utils/devices";
 import { normalizeEmail } from "~/utils/email";
 import { endUserSessions } from "~/server/api/services/sessionService";
+import { checkAccountPassword } from "~/server/api/services/accountPasswordService";
 
 // Rate limit configuration from environment variables
 // RATE_LIMIT_WINDOW: Time window in minutes (default: 10 minutes)
@@ -154,16 +156,6 @@ export const authRouter = createTRPCRouter({
 							message: "Invitation has expired or is invalid",
 						});
 					}
-
-					await ctx.prisma.invitation.update({
-						where: { token: token.trim() },
-						data: {
-							used: invitation.timesUsed + 1 >= invitation.timesCanUse,
-							timesUsed: {
-								increment: 1,
-							},
-						},
-					});
 
 					return true;
 				})());
@@ -291,36 +283,64 @@ export const authRouter = createTRPCRouter({
 					},
 				});
 
-			// An organization invitation is consumed in the same transaction that
-			// creates the account and its membership. If it was used or revoked in
-			// the meantime nothing is written.
-			const newUser = decryptedOrgToken
-				? await ctx.prisma.$transaction(async (tx) => {
-						const consumed = await tx.invitation.deleteMany({
-							where: { id: decryptedOrgToken.invitation.id },
-						});
-						if (consumed.count !== 1) {
-							throw new TRPCError({
-								code: "BAD_REQUEST",
-								message: "Invalid token data!",
-							});
-						}
-						// any other pending invitation of this user to the organization
-						// is void now as well
-						await tx.invitation.deleteMany({
-							where: {
-								email: {
-									equals: decryptedOrgToken.invitation.email ?? email,
-									mode: "insensitive",
-								},
-								organizations: {
-									some: { organizationId: decryptedOrgToken.organizationId },
-								},
-							},
-						});
-						return createUser(tx);
-					})
-				: await createUser(ctx.prisma);
+			type Transaction = Parameters<Parameters<typeof ctx.prisma.$transaction>[0]>[0];
+
+			// Counts one use. The limit is part of the update itself, so requests
+			// sent together cannot use the invitation more often than allowed.
+			const useInvitation = async (tx: Transaction) => {
+				const { id, timesCanUse } = invitation;
+				const claimed = await tx.invitation.updateMany({
+					where: { id, used: false, timesUsed: { lt: timesCanUse } },
+					data: { timesUsed: { increment: 1 } },
+				});
+				if (claimed.count !== 1) {
+					throw new TRPCError({
+						code: "BAD_REQUEST",
+						message: "Code has already been used",
+					});
+				}
+				await tx.invitation.updateMany({
+					where: { id, timesUsed: { gte: timesCanUse } },
+					data: { used: true },
+				});
+			};
+
+			const consumeOrganizationInvitation = async (tx: Transaction) => {
+				const consumed = await tx.invitation.deleteMany({
+					where: { id: decryptedOrgToken.invitation.id },
+				});
+				if (consumed.count !== 1) {
+					throw new TRPCError({
+						code: "BAD_REQUEST",
+						message: "Invalid token data!",
+					});
+				}
+				// any other pending invitation of this user to the organization
+				// is void now as well
+				await tx.invitation.deleteMany({
+					where: {
+						email: {
+							equals: decryptedOrgToken.invitation.email ?? email,
+							mode: "insensitive",
+						},
+						organizations: {
+							some: { organizationId: decryptedOrgToken.organizationId },
+						},
+					},
+				});
+			};
+
+			// An invitation is consumed in the same transaction that creates the
+			// account. If it was used up or revoked in the meantime nothing is
+			// written, and a registration that fails does not use it up.
+			const newUser =
+				invitation || decryptedOrgToken
+					? await ctx.prisma.$transaction(async (tx) => {
+							if (invitation) await useInvitation(tx);
+							if (decryptedOrgToken) await consumeOrganizationInvitation(tx);
+							return createUser(tx);
+						})
+					: await createUser(ctx.prisma);
 
 			// Mirror the password into the better-auth credential Account row so the
 			// user can immediately sign in via `authClient.signIn.email`.
@@ -430,7 +450,7 @@ export const authRouter = createTRPCRouter({
 
 		return user;
 	}),
-	update: protectedProcedure
+	update: passwordChangeProcedure
 		.input(
 			z.object({
 				email: emailSchema().optional(),
@@ -449,6 +469,14 @@ export const authRouter = createTRPCRouter({
 			}),
 		)
 		.mutation(async ({ ctx, input }) => {
+			// Until a required password change is done, nothing else can be updated.
+			if (ctx.session.user.requestChangePassword && !input.newPassword) {
+				throw new TRPCError({
+					code: "FORBIDDEN",
+					message: getErrorMessage(ErrorCode.PasswordChangeRequired),
+				});
+			}
+
 			const user = await ctx.prisma.user.findFirst({
 				where: {
 					id: ctx.session.user.id,
@@ -466,14 +494,35 @@ export const authRouter = createTRPCRouter({
 				});
 			}
 
-			if (input.newPassword || input.repeatNewPassword || input.password) {
-				// User authenticates exclusively via OAuth when they have no local
-				// password hash. We check `user.hash` directly — the previous form
-				// (`user.accounts && !user.hash`) was always-truthy on the LHS because
-				// `accounts` is an array, so the OAuth path was never gated on whether
-				// the user actually had any OAuth account rows.
-				const isOAuthUser = !user.hash;
+			// User authenticates exclusively via OAuth when they have no local
+			// password hash. We check `user.hash` directly — the previous form
+			// (`user.accounts && !user.hash`) was always-truthy on the LHS because
+			// `accounts` is an array, so the OAuth path was never gated on whether
+			// the user actually had any OAuth account rows.
+			const isOAuthUser = !user.hash;
+			const changesEmail =
+				!!input.email && normalizeEmail(input.email) !== normalizeEmail(user.email);
 
+			const verifyCurrentPassword = async () => {
+				const result = await checkAccountPassword(user, input.password, ctx.res);
+				if (result === "too-many-attempts") {
+					throw new TRPCError({
+						code: "TOO_MANY_REQUESTS",
+						message: getErrorMessage(ErrorCode.TooManyRequests),
+					});
+				}
+				if (result === "incorrect") {
+					throw new TRPCError({
+						code: "BAD_REQUEST",
+						message: "Old password is incorrect!",
+					});
+				}
+			};
+
+			// The email form sends the current password along with the address.
+			const changesPassword =
+				input.newPassword || input.repeatNewPassword || (input.password && !input.email);
+			if (changesPassword) {
 				// For setting new password, all fields are required
 				if (
 					!input.newPassword ||
@@ -495,14 +544,8 @@ export const authRouter = createTRPCRouter({
 					});
 
 				// check if old password is correct
-				if (!isOAuthUser && !bcrypt.compareSync(input.password, user.hash)) {
-					throw new TRPCError({
-						code: "BAD_REQUEST",
-						message: "Old password is incorrect!",
-						// optional: pass the original error to retain stack trace
-						// cause: theError,
-					});
-				}
+				if (!isOAuthUser) await verifyCurrentPassword();
+
 				// make sure both new passwords are the same
 				if (input.newPassword !== input.repeatNewPassword) {
 					throw new TRPCError({
@@ -512,6 +555,14 @@ export const authRouter = createTRPCRouter({
 						// cause: theError,
 					});
 				}
+			} else if (changesEmail && !isOAuthUser) {
+				if (!input.password) {
+					throw new TRPCError({
+						code: "BAD_REQUEST",
+						message: "Enter your current password to change the email address.",
+					});
+				}
+				await verifyCurrentPassword();
 			}
 
 			const newHash = input.newPassword ? bcrypt.hashSync(input.newPassword, 10) : null;

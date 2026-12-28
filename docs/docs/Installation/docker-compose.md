@@ -40,6 +40,9 @@ Change the **NEXTAUTH_URL** environment variable to the canonical URL or IP of y
 **Example:**
 - If your server's IP address is 192.168.1.100, set NEXTAUTH_URL to `http://192.168.1.100:3000`.
 - If you have a domain name, use it in place of the IP address.
+- If you access ZTNET directly on a custom published port, include that port in `NEXTAUTH_URL`.
+  For example, with `ZTNET_LISTEN=8080`, use `http://localhost:8080` when signing in from the host.
+  A port mismatch can cause an `Invalid origin` error.
 - If you are using the HTTPS reverse proxy (Caddy) section below, **NEXTAUTH_URL must use `https://`**
   (e.g. `https://<YOUR-PUBLIC-HOST-NAME>`, no port), matching the scheme your browser actually connects with.
   A scheme mismatch (`http://` vs `https://`) will cause Better Auth to reject login requests with an
@@ -84,7 +87,7 @@ services:
       - app-network
 
   zerotier:
-    image: zyclonite/zerotier:1.14.2
+    image: sinamics/zerotier:1.14.2
     hostname: zerotier
     container_name: zerotier
     restart: unless-stopped
@@ -227,6 +230,8 @@ Keep your existing `NEXTAUTH_SECRET` when updating. Changing it signs every user
 If you replace your `docker-compose.yml` with the current version and your install used the old example value, add `NEXTAUTH_SECRET=random_secret` to `.env` so it keeps working. Moving to a unique secret is still recommended once you can accept users signing in again and setting up two factor authentication and API tokens again.
 
 These commands do not change the PostgreSQL version, because its image tag is fixed. To get its security fixes on an existing install, [create a backup](/usage/backup-restore), set the `postgres` image in your `docker-compose.yml` to the version shown above and run the same two commands. Stay on version 15: a newer major version cannot start with the existing data folder.
+
+The ZeroTier image is now `sinamics/zerotier:1.14.2`. It has the same ZeroTier version as `zyclonite/zerotier:1.14.2`, on an Alpine release that still gets security updates. If your `docker-compose.yml` uses the old image, change the `image` line of the `zerotier` service to `sinamics/zerotier:1.14.2` and run the same two commands. Your networks and devices are kept.
 
 Keep your existing `POSTGRES_PASSWORD` too. If you replace your `docker-compose.yml` with the current version, first add the password from your old file to `.env`, for example `POSTGRES_PASSWORD=postgres` if you never changed it. A different value does not change the database password, it only stops ZTNET from connecting.
 
