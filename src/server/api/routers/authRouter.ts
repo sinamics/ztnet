@@ -21,7 +21,7 @@ import {
 import { Invitation, User, UserDevice, UserOptions } from "@prisma/client";
 import { validateOrganizationToken } from "../services/organizationAuthService";
 import rateLimit from "~/utils/rateLimit";
-import { ErrorCode } from "~/utils/errorCode";
+import { ErrorCode, getErrorMessage } from "~/utils/errorCode";
 import { MailTemplateKey } from "~/utils/enums";
 import { emailSchema, mediumPassword, passwordSchema } from "./_schema";
 import { upsertCredentialAccount } from "~/server/api/services/credentialAccountService";
@@ -37,6 +37,7 @@ import {
 import { DEVICE_SALT_COOKIE_NAME } from "~/utils/devices";
 import { normalizeEmail } from "~/utils/email";
 import { endUserSessions } from "~/server/api/services/sessionService";
+import { checkAccountPassword } from "~/server/api/services/accountPasswordService";
 
 // Rate limit configuration from environment variables
 // RATE_LIMIT_WINDOW: Time window in minutes (default: 10 minutes)
@@ -466,14 +467,35 @@ export const authRouter = createTRPCRouter({
 				});
 			}
 
-			if (input.newPassword || input.repeatNewPassword || input.password) {
-				// User authenticates exclusively via OAuth when they have no local
-				// password hash. We check `user.hash` directly — the previous form
-				// (`user.accounts && !user.hash`) was always-truthy on the LHS because
-				// `accounts` is an array, so the OAuth path was never gated on whether
-				// the user actually had any OAuth account rows.
-				const isOAuthUser = !user.hash;
+			// User authenticates exclusively via OAuth when they have no local
+			// password hash. We check `user.hash` directly — the previous form
+			// (`user.accounts && !user.hash`) was always-truthy on the LHS because
+			// `accounts` is an array, so the OAuth path was never gated on whether
+			// the user actually had any OAuth account rows.
+			const isOAuthUser = !user.hash;
+			const changesEmail =
+				!!input.email && normalizeEmail(input.email) !== normalizeEmail(user.email);
 
+			const verifyCurrentPassword = async () => {
+				const result = await checkAccountPassword(user, input.password, ctx.res);
+				if (result === "too-many-attempts") {
+					throw new TRPCError({
+						code: "TOO_MANY_REQUESTS",
+						message: getErrorMessage(ErrorCode.TooManyRequests),
+					});
+				}
+				if (result === "incorrect") {
+					throw new TRPCError({
+						code: "BAD_REQUEST",
+						message: "Old password is incorrect!",
+					});
+				}
+			};
+
+			// The email form sends the current password along with the address.
+			const changesPassword =
+				input.newPassword || input.repeatNewPassword || (input.password && !input.email);
+			if (changesPassword) {
 				// For setting new password, all fields are required
 				if (
 					!input.newPassword ||
@@ -495,14 +517,8 @@ export const authRouter = createTRPCRouter({
 					});
 
 				// check if old password is correct
-				if (!isOAuthUser && !bcrypt.compareSync(input.password, user.hash)) {
-					throw new TRPCError({
-						code: "BAD_REQUEST",
-						message: "Old password is incorrect!",
-						// optional: pass the original error to retain stack trace
-						// cause: theError,
-					});
-				}
+				if (!isOAuthUser) await verifyCurrentPassword();
+
 				// make sure both new passwords are the same
 				if (input.newPassword !== input.repeatNewPassword) {
 					throw new TRPCError({
@@ -512,6 +528,14 @@ export const authRouter = createTRPCRouter({
 						// cause: theError,
 					});
 				}
+			} else if (changesEmail && !isOAuthUser) {
+				if (!input.password) {
+					throw new TRPCError({
+						code: "BAD_REQUEST",
+						message: "Enter your current password to change the email address.",
+					});
+				}
+				await verifyCurrentPassword();
 			}
 
 			const newHash = input.newPassword ? bcrypt.hashSync(input.newPassword, 10) : null;
