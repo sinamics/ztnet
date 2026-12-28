@@ -145,7 +145,7 @@ trap 'cleanup; exit' SIGINT
 trap 'rm -rf "$TEMP_INSTALL_DIR"' EXIT
 
 # Remove directories and then recreate the target directory
-rm -rf "$TEMP_INSTALL_DIR" "$TARGET_DIR/.next" "$TARGET_DIR/prisma" "$TARGET_DIR/src" "$TARGET_DIR/public"
+rm -rf "$TARGET_DIR/.next" "$TARGET_DIR/prisma" "$TARGET_DIR/src" "$TARGET_DIR/public"
 mkdir -p "$TARGET_DIR"
 # Tighten an existing .env left world-readable by an older installer
 [ -f "$TARGET_DIR/.env" ] && chmod 600 "$TARGET_DIR/.env"
@@ -155,9 +155,7 @@ command_exists() {
   command -v "$1" >/dev/null 2>&1
 }
 
-# Create a temporary directory for the installation
-mkdir -p -m 700 "$TEMP_INSTALL_DIR"
-# The temp dir is 0700, which the postgres user cannot enter, so stay at /
+# The temp dir from mktemp is 0700, which the postgres user cannot enter, so stay at /
 cd /
 
 # Function to ask a Yes/No question
