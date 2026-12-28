@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
 	useReactTable,
@@ -53,6 +54,7 @@ const SERVER_SORTABLE = new Set([
 ]);
 
 export const NetworkMembersTable = ({ nwid, central = false, organizationId }: IProp) => {
+	const t = useTranslations("networkById");
 	const { query } = useRouter();
 	// Live updates: server pushes a "changed" event over Socket.IO and we refetch.
 	// When the socket is connected we only need a slow safety poll; when it isn't
@@ -198,7 +200,7 @@ export const NetworkMembersTable = ({ nwid, central = false, organizationId }: I
 		},
 	});
 
-	if (isLoading && data.length === 0) return <div>Loading</div>;
+	if (isLoading && data.length === 0) return <div>{t("loading")}</div>;
 
 	const useNotationBg = !central && me?.options?.useNotationColorAsBg;
 

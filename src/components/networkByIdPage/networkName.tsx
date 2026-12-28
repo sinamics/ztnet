@@ -48,6 +48,7 @@ const updateCache = ({
 
 const NetworkName = ({ central = false, organizationId }: IProp) => {
 	const t = useTranslations("networkById");
+	const m = useTranslations("commonToast");
 
 	const handleApiError = useTrpcApiErrorHandler();
 	const utils = api.useUtils();
@@ -104,7 +105,7 @@ const NetworkName = ({ central = false, organizationId }: IProp) => {
 				onSuccess: () => {
 					void refetchNetworkById();
 					setState({ ...state, editNetworkName: false });
-					toast.success("Network Name updated successfully");
+					toast.success(m("updatedSuccessfully"));
 				},
 			},
 		);

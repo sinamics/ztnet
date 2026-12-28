@@ -44,7 +44,7 @@ const ForgotPassword = () => {
 			},
 			{
 				onSuccess: () => {
-					toast.success("Password reset successfully");
+					toast.success(t("authPages.toast.passwordReset"));
 					void router.push("/");
 				},
 				onError: (error) => {
@@ -63,7 +63,7 @@ const ForgotPassword = () => {
 					} else if (error.message) {
 						toast.error(error.message);
 					} else {
-						toast.error("An unknown error occurred");
+						toast.error(t("commonToast.errorOccurred"));
 					}
 				},
 			},

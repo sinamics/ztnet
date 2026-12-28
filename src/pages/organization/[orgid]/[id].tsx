@@ -92,7 +92,7 @@ const OrganizationNetworkById = ({ orgIds }: IProps) => {
 						<li>{t("networkById.errorSteps.step2")}</li>
 					</ul>
 					<div className="w-5/5 divider mx-auto flex  py-4 text-sm sm:w-4/5 md:text-base">
-						Network Actions
+						{t("networkById.networkActions")}
 					</div>
 					<div className="w-5/5 mx-auto  py-4 text-sm sm:w-4/5 md:flex-row md:text-base">
 						<div className="flex items-end md:justify-end">
@@ -100,8 +100,7 @@ const OrganizationNetworkById = ({ orgIds }: IProps) => {
 								onClick={() =>
 									callModal({
 										title: `${t("commonButtons.deleteNetwork")}: ${query.id as string}`,
-										description:
-											"Are you sure you want to delete this network? This cannot be undone and all members will be deleted from this network",
+										description: t("networkById.deleteNetwork.description"),
 										yesAction: () => {
 											deleteNetwork(
 												{ nwid: query.id as string },
@@ -447,7 +446,7 @@ const OrganizationNetworkById = ({ orgIds }: IProps) => {
 				<NetworkHelpText />
 			</div>
 			<div className="w-5/5 divider mx-auto flex  py-4 text-sm md:text-base">
-				Network Actions
+				{t("networkById.networkActions")}
 			</div>
 			<div className="w-5/5 mx-auto  py-4 text-sm md:flex-row md:text-base">
 				<div className="flex items-end md:justify-end">
@@ -455,8 +454,7 @@ const OrganizationNetworkById = ({ orgIds }: IProps) => {
 						onClick={() =>
 							callModal({
 								title: `${t("commonButtons.deleteNetwork")}: ${network.name}`,
-								description:
-									"Are you sure you want to delete this network? This cannot be undone and all members will be deleted from this network",
+								description: t("networkById.deleteNetwork.description"),
 								yesAction: () => {
 									deleteNetwork(
 										{ nwid: network.nwid, organizationId },

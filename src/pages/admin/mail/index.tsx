@@ -183,7 +183,7 @@ const Mail = () => {
 			{options?.error ? (
 				<div className="alert alert-warning alert-sm">
 					<div className="flex-1">
-						<label className="font-medium">Action Required</label>
+						<label className="font-medium">{t("mail.actionRequired")}</label>
 						<p className="text-sm">{options?.message}</p>
 					</div>
 				</div>

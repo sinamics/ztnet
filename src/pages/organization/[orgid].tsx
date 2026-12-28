@@ -6,7 +6,7 @@ import { OrganizationNetworkTable } from "~/components/organization/networkTable
 import { OrganizationNotesButton } from "~/components/notes/organizationNotes";
 import { stringToColor } from "~/utils/randomColor";
 import { useModalStore } from "~/utils/store";
-import TimeAgo from "react-timeago";
+import { RelativeTime } from "~/components/shared/relativeTime";
 import EditOrganizationUserModal from "~/components/organization/editUserModal";
 import { useTranslations } from "next-intl";
 import { getServerSideProps } from "~/server/getServerSideProps";
@@ -200,7 +200,7 @@ const OrganizationById = ({ user, orgIds }) => {
 							<li className="flex justify-between">
 								<span className="font-medium">{t("informationSection.created")}</span>
 								<span>
-									<TimeAgo date={orgData?.createdAt} />
+									<RelativeTime date={orgData?.createdAt} />
 								</span>
 							</li>
 							<li className="flex justify-between">

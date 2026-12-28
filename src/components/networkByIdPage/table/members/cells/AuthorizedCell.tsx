@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { useModalStore } from "~/utils/store";
 
 interface Props {
@@ -17,13 +18,14 @@ export const AuthorizedCell = ({
 	deAuthorizeWarning,
 	onAuthorize,
 }: Props) => {
+	const t = useTranslations();
 	const callModal = useModalStore((state) => state.callModal);
 
 	const handleChange = (authorized: boolean) => {
 		if (deAuthorizeWarning && !authorized) {
 			callModal({
-				title: "Warning",
-				description: "Are you sure you want to deauthorize this member?",
+				title: t("common.warning"),
+				description: t("networkById.deauthorizeConfirmation"),
 				yesAction: () => onAuthorize(authorized),
 			});
 			return;

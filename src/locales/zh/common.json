@@ -58,7 +58,11 @@
 		"next": "下一步",
 		"back": "返回",
 		"notification": "通知",
-		"changeTemplate": "更改模板"
+		"changeTemplate": "更改模板",
+		"reset": "重置",
+		"saveChanges": "保存更改",
+		"selectAll": "全选",
+		"clearSelection": "清除选择"
 	},
 	"commonTable": {
 		"header": {
@@ -94,9 +98,15 @@
 				"directLan": "已建立直接LAN连接",
 				"directWan": "已建立直接WAN连接",
 				"direct": "直接连接{version}",
-				"offline": "离线"
+				"offline": "离线",
+				"online": "在线",
+				"controller": "控制器",
+				"userOffline": "用户离线",
+				"userOnline": "用户在线"
 			},
-			"status": "状态"
+			"status": "状态",
+			"personName": "姓名",
+			"notations": "标注"
 		},
 		"search": {
 			"networkSearchPlaceholder": "搜索网络",
@@ -105,7 +115,12 @@
 		"tableFooter": {
 			"show": "显示",
 			"page": "页",
-			"of": "共"
+			"of": "共",
+			"all": "全部",
+			"firstPage": "第一页",
+			"previousPage": "上一页",
+			"nextPage": "下一页",
+			"lastPage": "最后一页"
 		},
 		"cell": {
 			"Options": "选项"
@@ -121,7 +136,8 @@
 		"copyToClipboard": {
 			"title": "复制到剪贴板",
 			"success": "{element} 已复制到剪贴板"
-		}
+		},
+		"tokenCopied": "令牌已复制"
 	},
 	"sidebar": {
 		"navigation": "首页",
@@ -164,7 +180,9 @@
 			"invitationCodePlaceholder": "输入您的邀请码",
 			"sendMail": "发送邮件",
 			"mfaRecoveryCode": "恢复代码",
-			"mfaRecoveryCodePlaceholder": "输入您的恢复代码"
+			"mfaRecoveryCodePlaceholder": "输入您的恢复代码",
+			"codeSixDigits": "验证码必须为6位数字",
+			"goToLogin": "前往登录"
 		},
 		"signin": {
 			"signInToAccount": "登录您的账户",
@@ -220,6 +238,14 @@
 		"twoFactorRequired": {
 			"title": "设置双因素认证",
 			"description": "管理员要求使用双因素认证。请完成设置以继续。"
+		},
+		"toast": {
+			"passwordResetLinkSent": "如果账户存在，密码重置链接已发送到您的邮箱",
+			"mfaResetSent": "如果账户存在，2FA重置说明已发送到您的邮箱",
+			"passwordReset": "密码重置成功",
+			"tooManyRequests": "请求过多，请稍后再试",
+			"incorrectCode": "验证码错误，请重试",
+			"incorrectPassword": "密码错误"
 		}
 	},
 	"networks": {
@@ -243,8 +269,11 @@
 				"title": "删除网络",
 				"description": "删除网络将永久移除它以及所有相关数据。",
 				"warningText": "<strong>警告：</strong>此操作将不可逆转地删除网络及其所有相关成员、设置和数据。此过程无法撤销。请在进行删除前确保已备份所有必要信息。"
-			}
-		}
+			},
+			"listOfOrganizations": "组织列表",
+			"selectOrganization": "选择组织"
+		},
+		"centralTitle": "ZT Central 网络"
 	},
 	"networkById": {
 		"loading": "加载中...",
@@ -329,7 +358,8 @@
 				"addConfirmation": {
 					"title": "添加 IP 范围",
 					"description": "您确定要添加此 IP 范围吗？这将向您的网络中添加一个新的 IP 范围。"
-				}
+				},
+				"changeTo": "更改为：{cidr}"
 			},
 			"mtu": {
 				"title": "MTU (最大传输单元)",
@@ -406,7 +436,9 @@
 				"viewStashedMembers": "显示隐藏的成员",
 				"viewPermanentlyDeletedMembers": "显示永久删除的成员",
 				"deleteAll": "删除所有隐藏的 ({count})",
-				"remove": "移除"
+				"remove": "移除",
+				"reactivate": "重新激活",
+				"forceDelete": "强制删除"
 			},
 			"bulkDelete": {
 				"modalTitle": "删除所有隐藏的成员？",
@@ -416,6 +448,14 @@
 			"remove": {
 				"modalTitle": "彻底移除 {id}？",
 				"modalDescription": "该成员及其备注将从 ZeroTier 控制器和数据库中移除。如果设备仍在尝试加入网络，它会作为新的加入请求再次出现。"
+			},
+			"status": {
+				"stashed": "已隐藏",
+				"deleted": "已删除"
+			},
+			"forceDelete": {
+				"modalTitle": "强制删除 {id}？",
+				"modalDescription": "执行此操作后，该成员将被隐藏，不会再以新的加入请求出现。您之后可以从永久删除的成员列表中重新激活它。"
 			}
 		},
 		"inviteMemberByMail": {
@@ -508,6 +548,13 @@
 			"dnsPushText3": "在 macOS、iOS、Windows 和 Android 上，ZeroTier 可以自动为特定域添加 DNS 服务器。它不设置或托管 DNS 服务器。您必须托管您自己的服务器。",
 			"dnsPushText4": "如果您将 zt.example.com 配置为您的搜索域，并且将 10.147.20.1 配置为服务器地址，那么您的计算机将要求 10.147.20.1 查找以 zt.example.com 结尾的主机名的 IP 地址。",
 			"dnsPushText5": "必须在每个客户端上启用 allowDNS 选项。在每个网络详情的 UI 中，靠近允许管理复选框附近有一个复选框。"
+		},
+		"memberNotInDatabase": "数据库中不存在该成员，请先授权",
+		"deleteAnnotation": "删除标注",
+		"deauthorizeConfirmation": "确定要取消此成员的授权吗？",
+		"flags": "标志",
+		"networkMtu": {
+			"placeholder": "默认 {value}"
 		}
 	},
 	"memberStatusLog": {
@@ -569,11 +616,16 @@
 				"title": "应用",
 				"description": "自定义应用的外观和行为，以更好地匹配您的品牌",
 				"enablePersonalNetworks": "启用个人网络",
-				"enablePersonalNetworksDescription": "允许用户在组织之外创建网络。关闭后，现有的个人网络仍可继续使用。"
+				"enablePersonalNetworksDescription": "允许用户在组织之外创建网络。关闭后，现有的个人网络仍可继续使用。",
+				"siteName": "站点名称"
 			},
 			"publicPages": {
 				"sectionTitle": "公共页面",
-				"description": "自定义登录和注册页面上显示的文本，以更好地与您的品牌保持一致或向您的用户提供具体说明。"
+				"description": "自定义登录和注册页面上显示的文本，以更好地与您的品牌保持一致或向您的用户提供具体说明。",
+				"titleLabel": "标题",
+				"titlePlaceholder": "输入标题...",
+				"contentLabel": "内容",
+				"contentPlaceholder": "输入内容..."
 			},
 			"memberStatusLog": {
 				"title": "成员状态日志",
@@ -617,7 +669,8 @@
 					"description": "这将删除所有网络已保存的全部状态变化，且无法撤销。"
 				},
 				"cleared": "已删除 {count} 条事件"
-			}
+			},
+			"maxCharacters": "最多{count}个字符"
 		},
 		"mail": {
 			"mailSMTP": "邮件SMTP",
@@ -688,7 +741,8 @@
 				"errorFields": "请填写所有字段",
 				"successToastMailSent": "邮件已发送",
 				"successToastTemplateSaved": "模板已保存"
-			}
+			},
+			"actionRequired": "需要操作"
 		},
 		"users": {
 			"authentication": {
@@ -731,7 +785,9 @@
 						"clickToCopyLabel": "点击复制",
 						"linkCopiedToast": "链接已复制到剪贴板",
 						"deleteButton": "删除"
-					}
+					},
+					"usesCount": "已使用 {used}/{max}",
+					"groupOption": "{name}（最多{max}个网络）"
 				}
 			},
 			"users": {
@@ -820,8 +876,14 @@
 					"toast": {
 						"createUserSuccess": "用户创建成功",
 						"copySuccess": "用户信息已复制到剪贴板！",
-						"copyError": "复制到剪贴板失败"
-					}
+						"copyError": "复制到剪贴板失败",
+						"fieldRequired": "{field}为必填项"
+					},
+					"subtitle": "填写以下信息以创建新用户账户",
+					"basicInformation": "基本信息",
+					"basicInformationDescription": "个人信息和登录凭据",
+					"permissions": "权限和组织",
+					"permissionsDescription": "访问级别和组分配"
 				},
 				"table": {
 					"searchPlaceholder": "搜索用户",
@@ -842,7 +904,8 @@
 					},
 					"values": {
 						"never": "永不"
-					}
+					},
+					"emailVerified": "邮箱已验证"
 				}
 			},
 			"groups": {
@@ -872,7 +935,9 @@
 				"existingGroups": {
 					"title": "现有群组",
 					"description": "点击任何群组卡片来编辑其设置，或使用删除按钮来移除它。"
-				}
+				},
+				"userCount": "{count}个用户",
+				"defaultGroup": "默认组"
 			}
 		},
 		"notification": {
@@ -899,8 +964,10 @@
 					"assignModal": {
 						"title": "您确定要将用户 {user} 分配给网络 {network} 吗？",
 						"description": "此操作无法撤消"
-					}
-				}
+					},
+					"assignUser": "分配用户"
+				},
+				"assignedIps": "已分配的网络IP"
 			},
 			"management": {
 				"title": "管理",
@@ -956,10 +1023,20 @@
 					"restartContainerInstructions": "您需要重新启动zerotier容器以加载新配置：<br></br><br></br><span>docker restart zerotier</span>",
 					"restoreOriginalPlanetTitle": "恢复原始星球",
 					"restoreOriginalPlanetContent": "您确定要恢复原始星球文件吗？如果您想保留当前的密钥，请确保备份您当前的星球文件"
-				}
+				},
+				"planetRestored": "Planet文件已恢复！",
+				"rootNumber": "根 #{number}",
+				"fields": {
+					"comments": "注释",
+					"endpoints": "端点",
+					"identity": "身份"
+				},
+				"addRootServer": "添加根服务器",
+				"addRootServerDescription": "添加额外的根服务器以扩展您的网络。点击此处在系统中注册新服务器。"
 			},
 			"yes": "是",
-			"no": "否"
+			"no": "否",
+			"debug": "调试"
 		},
 		"organization": {
 			"addOrganization": {
@@ -1158,7 +1235,11 @@
 				"passwordChangeRequired": {
 					"title": "需要更改密码",
 					"description": "您必须在访问应用程序的其他部分之前更改密码。请在下面的安全部分更新您的密码。"
-				}
+				},
+				"verificationSent": "请查看邮箱中的验证链接",
+				"notVerifiedResend": "未验证，点击重新发送",
+				"security": "安全",
+				"passwordDescription": "为确保安全，请为您的账户使用较长的随机密码。"
 			},
 			"totp": {
 				"title": "双因素认证",
@@ -1191,6 +1272,14 @@
 						"description": "验证您的TOTP设置",
 						"enterCode": "输入您的认证应用程序中的代码以验证并启用TOTP。"
 					}
+				},
+				"disableDescription": "输入当前的2FA验证码以确认并停用多因素认证",
+				"enabled": "已成功启用2FA",
+				"disabled": "已成功停用2FA",
+				"recoveryCodes": {
+					"title": "恢复代码",
+					"description": "请将这些恢复代码保存在安全的地方。如果您丢失了2FA设备，可以使用它们重新访问您的账户。",
+					"download": "下载恢复代码"
 				}
 			},
 			"userDevices": {
@@ -1339,7 +1428,8 @@
 		"leaveOrganization": {
 			"confirmationTitle": "离开组织？",
 			"confirmationMessage": "你确定要离开这个组织吗？",
-			"note": "注意：如果你将来决定重新加入这个组织，管理员将需要发送一个新的邀请。"
+			"note": "注意：如果你将来决定重新加入这个组织，管理员将需要发送一个新的邀请。",
+			"description": "离开此组织后，您将从与其关联的所有网络和组织中移除。此操作无法撤销。"
 		},
 		"chatSidebar": {
 			"toggleChatLabel": "消息",
@@ -1490,7 +1580,8 @@
 				"lastDelivery": "最后交付",
 				"events": "事件"
 			}
-		}
+		},
+		"kickUserPlaceholder": "输入用户名称以确认"
 	},
 	"errorPages": {
 		"404": {
@@ -1499,5 +1590,29 @@
 			"description": "糟糕！您要查找的页面不存在。它可能已被移动或删除。",
 			"goHome": "返回主页"
 		}
+	},
+	"common": {
+		"none": "无",
+		"no": "否",
+		"warning": "警告",
+		"error": "错误",
+		"expired": "已过期",
+		"working": "处理中...",
+		"selectedCount": "（已选择 {count} 项）",
+		"moreInfo": "更多信息",
+		"redirectingToPasswordChange": "正在跳转到密码更改页面...",
+		"allRightsReserved": "保留所有权利",
+		"online": "在线",
+		"flowRules": "流规则",
+		"expires": "到期时间：",
+		"neverSeen": "从未"
+	},
+	"dashboard": {
+		"welcome": "欢迎使用 {siteName}",
+		"members": "在任何设备上连接世界各地的团队成员。ZeroTier可在本地、云端、桌面和移动设备之间创建安全网络。",
+		"everywhereTitle": "无处不在",
+		"everywhere": "随处安全连接：ZeroTier，您的全球网络解决方案",
+		"possibilitiesTitle": "无限可能",
+		"possibilities": "随时随地，无缝连接"
 	}
 }

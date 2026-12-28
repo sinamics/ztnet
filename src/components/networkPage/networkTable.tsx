@@ -169,7 +169,7 @@ export const NetworkTable = ({ tableData = [], onCreateNetwork }) => {
 				},
 			}),
 		],
-		[],
+		[t],
 	);
 
 	// Save to localStorage whenever sorting changes

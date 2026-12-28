@@ -328,7 +328,7 @@ const CentralNetworkById = ({ orgIds }) => {
 				<NetworkHelpText />
 			</div>
 			<div className="divider mx-auto flex px-4 py-4 text-sm sm:px-10 md:text-base">
-				Network Actions
+				{t("networkById.networkActions")}
 			</div>
 			<div className="mx-auto px-4 py-4 text-sm sm:px-10 md:flex-row md:text-base">
 				<div className="flex items-end md:justify-end">
@@ -336,8 +336,7 @@ const CentralNetworkById = ({ orgIds }) => {
 						onClick={() =>
 							callModal({
 								title: `${t("commonButtons.deleteNetwork")} ${network.name}`,
-								description:
-									"Are you sure you want to delete this network? This cannot be undone and all members will be deleted from this network",
+								description: t("networkById.deleteNetwork.description"),
 								yesAction: () => {
 									deleteNetwork(
 										{ nwid: network.id, central: true },

@@ -83,7 +83,7 @@ describe("OAuthLogin", () => {
 		await userEvent.click(screen.getByRole("button"));
 
 		await waitFor(() => {
-			expect(toast.error).toHaveBeenCalledWith("Unexpected error occurred", {
+			expect(toast.error).toHaveBeenCalledWith(enTranslation.commonToast.errorOccurred, {
 				duration: 10000,
 			});
 		});

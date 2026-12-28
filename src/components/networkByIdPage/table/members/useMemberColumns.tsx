@@ -107,7 +107,7 @@ export const useMemberColumns = ({
 						?.notations;
 					return (notations ?? []).map((tag) => tag?.label?.name).join(", ");
 				},
-				{ header: () => "Notations", id: "notations" },
+				{ header: () => c("header.notations"), id: "notations" },
 			),
 			columnHelper.accessor("authorized", {
 				header: () => <span>{c("header.authorized")}</span>,
@@ -219,7 +219,7 @@ export const useMemberColumns = ({
 		],
 		// Depend on props only (never query data): stable across background
 		// refetches — so inline editors keep focus — but rebuilds with correct
-		// closures when the target network/org or handler changes (e.g. navigation).
-		[nwid, central, organizationId, onEditingChange],
+		// closures when the target network/org or handler changes (e.g. navigation), or the language does.
+		[nwid, central, organizationId, onEditingChange, c],
 	);
 };

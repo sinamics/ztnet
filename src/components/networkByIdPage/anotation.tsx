@@ -75,8 +75,7 @@ const Anotation = ({ nwid, nodeid, organizationId }: IProps) => {
 		// Check if the value is in the datalist
 		const isInList = filteredAnotations.some((anotation) => anotation.name === value);
 		if (isInList) {
-			if (!nodeid)
-				return toast.error("Member does not exist in DB, please Authorize first");
+			if (!nodeid) return toast.error(t("memberNotInDatabase"));
 			setAnotation(
 				{
 					name: value,
@@ -165,7 +164,7 @@ const Anotation = ({ nwid, nodeid, organizationId }: IProps) => {
 						style={{ backgroundColor: `${anotation.label.color}` }}
 					>
 						<p className="text-xs">{anotation?.label?.name}</p>
-						<div title="delete ip assignment">
+						<div title={t("deleteAnnotation")}>
 							<svg
 								xmlns="http://www.w3.org/2000/svg"
 								fill="none"

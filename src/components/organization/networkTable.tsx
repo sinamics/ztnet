@@ -120,7 +120,7 @@ export const OrganizationNetworkTable = ({ tableData = [] }) => {
 				},
 			}),
 		],
-		[],
+		[t],
 	);
 
 	// Save to localStorage whenever sorting changes

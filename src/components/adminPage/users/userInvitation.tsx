@@ -1,7 +1,7 @@
 import React from "react";
 import InputFields from "~/components/elements/inputField";
 import { api } from "~/utils/api";
-import TimeAgo from "react-timeago";
+import { RelativeTime } from "~/components/shared/relativeTime";
 import { useModalStore } from "~/utils/store";
 import { CopyToClipboard } from "react-copy-to-clipboard";
 import toast from "react-hot-toast";
@@ -66,10 +66,10 @@ const ActiveInvitationsList = () => {
 							)}{" "}
 						</span>
 						{expired ? (
-							<span className="text-error">Expired</span>
+							<span className="text-error">{t("common.expired")}</span>
 						) : (
 							<span>
-								Expires in <TimeAgo date={invite.expiresAt} />
+								{t("common.expires")} <RelativeTime date={invite.expiresAt} />
 							</span>
 						)}
 					</p>
@@ -96,7 +96,7 @@ const ActiveInvitationsList = () => {
 									),
 								)
 							}
-							title={"copyToClipboard.title"}
+							title={t("commonToast.copyToClipboard.title")}
 						>
 							<div
 								style={{ wordWrap: "break-word" }}
@@ -162,17 +162,20 @@ const ActiveInvitationsList = () => {
 							<div className="flex-1">
 								<div className="font-medium text-sm mb-1">{invite.secret}</div>
 								<div className="text-xs opacity-75 mb-1">
-									{`${invite.timesUsed}/${invite.timesCanUse || 1}`} uses
+									{t("admin.users.authentication.generateInvitation.usesCount", {
+										used: invite.timesUsed,
+										max: invite.timesCanUse || 1,
+									})}
 								</div>
 								{invite?.groupName && (
 									<div className="text-xs opacity-75 mb-1">📁 {invite.groupName}</div>
 								)}
 								<div className="text-xs opacity-90">
 									{expired ? (
-										<>❌ Expired</>
+										<>❌ {t("common.expired")}</>
 									) : (
 										<>
-											⏰ Expires in <TimeAgo date={invite.expiresAt} />
+											⏰ {t("common.expires")} <RelativeTime date={invite.expiresAt} />
 										</>
 									)}
 								</div>
@@ -237,12 +240,15 @@ const UserInvitationLink = () => {
 	const { data: options } = api.admin.getAllOptions.useQuery();
 
 	const groupOptions = userGroups?.map((group) => ({
-		label: `${group.name} (Max ${group.maxNetworks} Networks)`,
+		label: t("admin.users.authentication.generateInvitation.groupOption", {
+			name: group.name,
+			max: group.maxNetworks,
+		}),
 		value: group?.id.toString(),
 	}));
 
 	// add default none group
-	groupOptions?.unshift({ label: "None", value: null });
+	groupOptions?.unshift({ label: t("common.none"), value: null });
 
 	return (
 		<div className="space-y-8">

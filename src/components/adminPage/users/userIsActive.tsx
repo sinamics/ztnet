@@ -14,6 +14,7 @@ interface Iuser {
 
 const UserIsActive = ({ user }: Iuser) => {
 	const t = useTranslations("admin");
+	const b = useTranslations("commonButtons");
 	const [manualDate, setManualDate] = useState<string | null>(
 		user.expiresAt ? new Date(user.expiresAt).toISOString().substring(0, 10) : null,
 	);
@@ -50,13 +51,12 @@ const UserIsActive = ({ user }: Iuser) => {
 					},
 					{
 						onSuccess: () => {
-							toast.success("User updated successfully");
 							setIsEdited(false);
 						},
 					},
 				);
 			} else {
-				toast.error("Invalid date format");
+				toast.error(t("users.users.toastMessages.errorOccurred"));
 			}
 		}
 	};
@@ -68,7 +68,6 @@ const UserIsActive = ({ user }: Iuser) => {
 			},
 			{
 				onSuccess: () => {
-					toast.success("User updated successfully");
 					setManualDate(null);
 					setIsEdited(false);
 				},
@@ -88,22 +87,17 @@ const UserIsActive = ({ user }: Iuser) => {
 					<select
 						value={user?.isActive ? "Active" : "Disabled"}
 						onChange={(e) => {
-							updateUser(
-								{
-									id: user?.id,
-									params: { isActive: e.target.value === "Active" },
-								},
-								{
-									onSuccess: () => {
-										toast.success("User updated successfully");
-									},
-								},
-							);
+							updateUser({
+								id: user?.id,
+								params: { isActive: e.target.value === "Active" },
+							});
 						}}
 						className="select select-sm select-bordered select-ghost max-w-xs"
 					>
-						<option value="Active">Active</option>
-						<option value="Disabled">Disabled</option>
+						<option value="Active">{t("users.users.table.accountStatus.active")}</option>
+						<option value="Disabled">
+							{t("users.users.table.accountStatus.disabled")}
+						</option>
 					</select>
 				</div>
 				<div className="col-span-2">
@@ -116,9 +110,9 @@ const UserIsActive = ({ user }: Iuser) => {
 							onFocus={(e) => {
 								e.target.type = "date";
 							}}
-							aria-label="Date"
+							aria-label={t("users.users.userOptionModal.account.userExpireLabel")}
 							className="input input-bordered btn-sm"
-							placeholder="Never"
+							placeholder={t("users.users.table.values.never")}
 							value={manualDate || ""}
 							onChange={handleManualDateChange}
 							style={{
@@ -128,12 +122,12 @@ const UserIsActive = ({ user }: Iuser) => {
 						/>
 						{manualDate && isEdited && (
 							<button className="btn btn-sm btn-primary" onClick={handleSaveDate}>
-								Save
+								{b("save")}
 							</button>
 						)}
 						{user.expiresAt && !isEdited && (
 							<button className="btn btn-sm" onClick={handleResetDate}>
-								Reset
+								{b("reset")}
 							</button>
 						)}
 					</div>

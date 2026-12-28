@@ -58,7 +58,11 @@
 		"next": "Dalej",
 		"back": "Wstecz",
 		"notification": "Powiadomienia",
-		"changeTemplate": "Zmień Szablon"
+		"changeTemplate": "Zmień Szablon",
+		"reset": "Resetuj",
+		"saveChanges": "Zapisz zmiany",
+		"selectAll": "Zaznacz wszystko",
+		"clearSelection": "Wyczyść wybór"
 	},
 	"commonTable": {
 		"header": {
@@ -94,9 +98,15 @@
 				"directLan": "Nawiązano bezpośrednie połączenie LAN",
 				"directWan": "Nawiązano bezpośrednie połączenie WAN",
 				"direct": "BEZPOŚREDNIO{version}",
-				"offline": "OFFLINE"
+				"offline": "OFFLINE",
+				"online": "ONLINE",
+				"controller": "KONTROLER",
+				"userOffline": "Użytkownik jest offline",
+				"userOnline": "Użytkownik jest online"
 			},
-			"status": "Status"
+			"status": "Status",
+			"personName": "Imię i nazwisko",
+			"notations": "Adnotacje"
 		},
 		"search": {
 			"networkSearchPlaceholder": "Szukaj sieci",
@@ -105,7 +115,12 @@
 		"tableFooter": {
 			"show": "Pokaż",
 			"page": "Strona",
-			"of": "z"
+			"of": "z",
+			"all": "Wszystko",
+			"firstPage": "Pierwsza strona",
+			"previousPage": "Poprzednia strona",
+			"nextPage": "Następna strona",
+			"lastPage": "Ostatnia strona"
 		},
 		"cell": {
 			"Options": "Opcje"
@@ -121,7 +136,8 @@
 		"copyToClipboard": {
 			"title": "Skopiuj do schowka",
 			"success": "{element} skopiowano do schowka"
-		}
+		},
+		"tokenCopied": "Token skopiowany"
 	},
 	"sidebar": {
 		"navigation": "Nawigacja",
@@ -164,7 +180,9 @@
 			"invitationCodePlaceholder": "Wpisz swój kod zaproszenia",
 			"sendMail": "Wyślij e-mail",
 			"mfaRecoveryCode": "Kod odzyskiwania",
-			"mfaRecoveryCodePlaceholder": "Wpisz swój kod odzyskiwania"
+			"mfaRecoveryCodePlaceholder": "Wpisz swój kod odzyskiwania",
+			"codeSixDigits": "Kod musi mieć dokładnie 6 cyfr",
+			"goToLogin": "Przejdź do logowania"
 		},
 		"signin": {
 			"signInToAccount": "Zaloguj się do swojego konta",
@@ -220,6 +238,14 @@
 		"twoFactorRequired": {
 			"title": "Skonfiguruj uwierzytelnianie dwuskładnikowe",
 			"description": "Administrator wymaga uwierzytelniania dwuskładnikowego. Skonfiguruj je, aby kontynuować."
+		},
+		"toast": {
+			"passwordResetLinkSent": "Jeśli konto istnieje, link do resetowania hasła został wysłany na Twój adres e-mail",
+			"mfaResetSent": "Jeśli konto istnieje, instrukcja resetowania 2FA została wysłana na Twój adres e-mail",
+			"passwordReset": "Hasło zostało zresetowane",
+			"tooManyRequests": "Zbyt wiele żądań, spróbuj ponownie później",
+			"incorrectCode": "Nieprawidłowy kod. Spróbuj ponownie",
+			"incorrectPassword": "Nieprawidłowe hasło"
 		}
 	},
 	"networks": {
@@ -243,8 +269,11 @@
 				"title": "Usuń sieć",
 				"description": "Usuwanie sieci spowoduje trwałe jej usunięcie wraz ze wszystkimi powiązanymi z nią danymi.",
 				"warningText": "<strong>Ostrzeżenie:</strong> Czynność ta spowoduje nieodwracalne usunięcie sieci, wszystkich powiązanych członków sieci, ustawień i danych. Tego procesu nie będzie można cofnąć. Przed przystąpieniem do usunięcia upewnij się, że wykonałeś kopię zapasową wszystkich niezbędnych informacji."
-			}
-		}
+			},
+			"listOfOrganizations": "Lista organizacji",
+			"selectOrganization": "Wybierz organizację"
+		},
+		"centralTitle": "Sieci ZT Central"
 	},
 	"networkById": {
 		"loading": "Ładowanie...",
@@ -329,7 +358,8 @@
 				"addConfirmation": {
 					"title": "Dodaj przypisanie IP",
 					"description": "Czy na pewno chcesz dodać ten zakres IP? Spowoduje to dodanie nowego zakresu IP do Twojej sieci."
-				}
+				},
+				"changeTo": "Zmień na: {cidr}"
 			},
 			"mtu": {
 				"title": "MTU (Maximum Transmission Unit)",
@@ -406,7 +436,9 @@
 				"viewStashedMembers": "Pokaż ukrytych",
 				"viewPermanentlyDeletedMembers": "Pokaż trwale usuniętych",
 				"deleteAll": "Usuń Wszystkich Ukrytych ({count})",
-				"remove": "Usuń"
+				"remove": "Usuń",
+				"reactivate": "Aktywuj ponownie",
+				"forceDelete": "Wymuś usunięcie"
 			},
 			"bulkDelete": {
 				"modalTitle": "Usunąć wszystkich ukrytych członków?",
@@ -416,6 +448,14 @@
 			"remove": {
 				"modalTitle": "Usunąć {id} na stałe?",
 				"modalDescription": "Członek zostanie usunięty z kontrolera ZeroTier i z bazy danych wraz z notatkami. Jeśli urządzenie nadal będzie próbowało dołączyć do sieci, pojawi się ponownie jako nowa prośba o dołączenie."
+			},
+			"status": {
+				"stashed": "ukryty",
+				"deleted": "usunięty"
+			},
+			"forceDelete": {
+				"modalTitle": "Wymusić usunięcie {id}?",
+				"modalDescription": "Po wykonaniu tej operacji członek zostanie ukryty i nie pojawi się ponownie jako nowa prośba o dołączenie. Możesz go później ponownie aktywować z listy trwale usuniętych członków."
 			}
 		},
 		"inviteMemberByMail": {
@@ -508,6 +548,13 @@
 			"dnsPushText3": "W systemach macOS, iOS, Windows i Android ZeroTier może automatycznie dodawać serwery DNS dla określonej domeny. Nie skonfiguruje ani nie będzie hostować serwera DNS. Musisz posiadać własny serwer.",
 			"dnsPushText4": "Jeśli skonfigurujesz zt.example.com jako domenę wyszukiwania i 10.147.20.1 jako adres serwera, komputer zapyta 10.147.20.1 o wyszukanie adresów IP dla nazw hostów kończących się na zt.example.com.",
 			"dnsPushText5": "Należy to włączyć na każdym kliencie za pomocą opcji allowDNS. W interfejsie użytkownika w szczegółach każdej sieci znajduje się pole wyboru, obok pola wyboru Allow managed."
+		},
+		"memberNotInDatabase": "Członek nie istnieje w bazie danych, najpierw go autoryzuj",
+		"deleteAnnotation": "Usuń adnotację",
+		"deauthorizeConfirmation": "Czy na pewno chcesz cofnąć autoryzację tego członka?",
+		"flags": "Flagi",
+		"networkMtu": {
+			"placeholder": "Domyślnie: {value}"
 		}
 	},
 	"memberStatusLog": {
@@ -569,11 +616,16 @@
 				"title": "Aplikacja",
 				"description": "Dostosuj wygląd i zachowanie aplikacji, aby lepiej pasowała do Twojej marki",
 				"enablePersonalNetworks": "Włącz sieci osobiste",
-				"enablePersonalNetworksDescription": "Pozwól użytkownikom tworzyć sieci poza organizacją. Istniejące sieci osobiste nadal działają, gdy ta opcja jest wyłączona."
+				"enablePersonalNetworksDescription": "Pozwól użytkownikom tworzyć sieci poza organizacją. Istniejące sieci osobiste nadal działają, gdy ta opcja jest wyłączona.",
+				"siteName": "Nazwa witryny"
 			},
 			"publicPages": {
 				"sectionTitle": "Strony startowe",
-				"description": "Dostosuj tekst wyświetlany na stronach logowania i rejestracji, aby lepiej pasował do Twojej marki lub zapewniał użytkownikom szczegółowe instrukcje."
+				"description": "Dostosuj tekst wyświetlany na stronach logowania i rejestracji, aby lepiej pasował do Twojej marki lub zapewniał użytkownikom szczegółowe instrukcje.",
+				"titleLabel": "Tytuł",
+				"titlePlaceholder": "Wpisz tytuł...",
+				"contentLabel": "Treść",
+				"contentPlaceholder": "Napisz coś..."
 			},
 			"memberStatusLog": {
 				"title": "Dziennik statusu członków",
@@ -617,7 +669,8 @@
 					"description": "Spowoduje to usunięcie wszystkich zapisanych zmian statusu dla wszystkich sieci. Tej operacji nie można cofnąć."
 				},
 				"cleared": "Usunięto zdarzenia: {count}"
-			}
+			},
+			"maxCharacters": "Maks. liczba znaków: {count}"
 		},
 		"mail": {
 			"mailSMTP": "Ustawienia serwera SMTP",
@@ -688,7 +741,8 @@
 				"errorFields": "Uzupełnij wszystkie pola",
 				"successToastMailSent": "Mail został poprawnie wysłany",
 				"successToastTemplateSaved": "Zapisano szablon"
-			}
+			},
+			"actionRequired": "Wymagane działanie"
 		},
 		"users": {
 			"authentication": {
@@ -731,7 +785,9 @@
 						"clickToCopyLabel": "Kliknij aby skopiować",
 						"linkCopiedToast": "Link został skopiowany do schowka",
 						"deleteButton": "Usuń"
-					}
+					},
+					"usesCount": "Użycia: {used}/{max}",
+					"groupOption": "{name} (maks. liczba sieci: {max})"
 				}
 			},
 			"users": {
@@ -820,8 +876,14 @@
 					"toast": {
 						"createUserSuccess": "Użytkownik utworzony pomyślnie",
 						"copySuccess": "Informacje o użytkowniku skopiowane do schowka!",
-						"copyError": "Nie udało się skopiować do schowka"
-					}
+						"copyError": "Nie udało się skopiować do schowka",
+						"fieldRequired": "Pole wymagane: {field}"
+					},
+					"subtitle": "Wypełnij poniższe dane, aby utworzyć nowe konto użytkownika",
+					"basicInformation": "Podstawowe informacje",
+					"basicInformationDescription": "Dane osobowe i dane logowania",
+					"permissions": "Uprawnienia i organizacja",
+					"permissionsDescription": "Poziomy dostępu i przypisania do grup"
 				},
 				"table": {
 					"searchPlaceholder": "szukaj użytkowników",
@@ -842,7 +904,8 @@
 					},
 					"values": {
 						"never": "Nigdy"
-					}
+					},
+					"emailVerified": "Adres e-mail zweryfikowany"
 				}
 			},
 			"groups": {
@@ -872,7 +935,9 @@
 				"existingGroups": {
 					"title": "Istniejące Grupy",
 					"description": "Kliknij na dowolną kartę grupy, aby edytować jej ustawienia, lub użyj przycisku usuń, aby ją usunąć."
-				}
+				},
+				"userCount": "{count, plural, one {# użytkownik} few {# użytkowników} many {# użytkowników} other {# użytkownika}}",
+				"defaultGroup": "Grupa domyślna"
 			}
 		},
 		"notification": {
@@ -899,8 +964,10 @@
 					"assignModal": {
 						"title": "Czy na pewno chcesz przypisać użytkownika {user} do sieci {network}?",
 						"description": "Ta operacja nie może być cofnięta"
-					}
-				}
+					},
+					"assignUser": "Przypisz użytkownika"
+				},
+				"assignedIps": "Przydzielone adresy IP sieci"
 			},
 			"management": {
 				"title": "Zarządzanie",
@@ -956,10 +1023,20 @@
 					"restartContainerInstructions": "Musisz zrestartować kontener zerotier, aby załadować nową konfigurację:<br></br><br></br><span>docker restart zerotier</span>",
 					"restoreOriginalPlanetTitle": "Przywróć oryginalne ustawienia Planety",
 					"restoreOriginalPlanetContent": "Czy na pewno chcesz przywrócić oryginalny plik planety? Upewnij się, że masz kopię zapasową aktualnej planety w celu zachowania bieżących kluczy."
-				}
+				},
+				"planetRestored": "Plik planet został przywrócony!",
+				"rootNumber": "Root #{number}",
+				"fields": {
+					"comments": "Komentarze",
+					"endpoints": "Punkty końcowe",
+					"identity": "Tożsamość"
+				},
+				"addRootServer": "Dodaj serwer root",
+				"addRootServerDescription": "Rozbuduj sieć, dodając kolejny serwer root. Kliknij tutaj, aby zarejestrować nowy serwer w systemie."
 			},
 			"yes": "Tak",
-			"no": "Nie"
+			"no": "Nie",
+			"debug": "Debugowanie"
 		},
 		"organization": {
 			"addOrganization": {
@@ -1158,7 +1235,11 @@
 				"passwordChangeRequired": {
 					"title": "Wymagana zmiana hasła",
 					"description": "Musisz zmienić hasło przed uzyskaniem dostępu do innych części aplikacji. Proszę zaktualizuj swoje hasło w sekcji Bezpieczeństwo poniżej."
-				}
+				},
+				"verificationSent": "Sprawdź pocztę, aby znaleźć link weryfikacyjny",
+				"notVerifiedResend": "Niezweryfikowany, kliknij, aby wysłać ponownie",
+				"security": "Bezpieczeństwo",
+				"passwordDescription": "Dla bezpieczeństwa używaj długiego, losowego hasła do konta."
 			},
 			"totp": {
 				"title": "Uwierzytelnianie dwuskładnikowe (2FA)",
@@ -1191,6 +1272,14 @@
 						"description": "Zweryfikuj konfigurację TOTP",
 						"enterCode": "Wprowadź kod z aplikacji uwierzytelniającej, aby zweryfikować i włączyć TOTP."
 					}
+				},
+				"disableDescription": "Wpisz bieżący kod 2FA, aby potwierdzić i wyłączyć uwierzytelnianie wieloskładnikowe",
+				"enabled": "Pomyślnie włączono 2FA",
+				"disabled": "Pomyślnie wyłączono 2FA",
+				"recoveryCodes": {
+					"title": "Kody odzyskiwania",
+					"description": "Przechowuj te kody odzyskiwania w bezpiecznym miejscu. Pozwolą odzyskać dostęp do konta, jeśli utracisz urządzenie 2FA.",
+					"download": "Pobierz kody odzyskiwania"
 				}
 			},
 			"userDevices": {
@@ -1339,7 +1428,8 @@
 		"leaveOrganization": {
 			"confirmationTitle": "Opuścić organizację?",
 			"confirmationMessage": "Czy na pewno chcesz opuścić tę organizację?",
-			"note": "Nota: Jeśli w przyszłości zdecydujesz się ponownie dołączyć do tej organizacji, administrator będzie musiał Ci wysłać nowe zaproszenie."
+			"note": "Nota: Jeśli w przyszłości zdecydujesz się ponownie dołączyć do tej organizacji, administrator będzie musiał Ci wysłać nowe zaproszenie.",
+			"description": "Opuszczenie tej organizacji spowoduje usunięcie Cię ze wszystkich powiązanych z nią sieci i organizacji. Tej operacji nie można cofnąć."
 		},
 		"chatSidebar": {
 			"toggleChatLabel": "WIAD",
@@ -1490,7 +1580,8 @@
 				"lastDelivery": "Ostatnie dostarczenie danych",
 				"events": "Wydarzenia"
 			}
-		}
+		},
+		"kickUserPlaceholder": "Wpisz nazwę użytkownika, aby potwierdzić"
 	},
 	"errorPages": {
 		"404": {
@@ -1499,5 +1590,29 @@
 			"description": "Ups! Strona, której szukasz, nie istnieje. Mogła zostać przeniesiona lub usunięta.",
 			"goHome": "Powrót do strony głównej"
 		}
+	},
+	"common": {
+		"none": "Brak",
+		"no": "Nie",
+		"warning": "Ostrzeżenie",
+		"error": "Błąd",
+		"expired": "Wygasło",
+		"working": "Przetwarzanie...",
+		"selectedCount": "(wybrano: {count})",
+		"moreInfo": "Więcej informacji",
+		"redirectingToPasswordChange": "Przekierowywanie do zmiany hasła...",
+		"allRightsReserved": "Wszelkie prawa zastrzeżone",
+		"online": "Online",
+		"flowRules": "Reguły przepływu",
+		"expires": "Wygasa",
+		"neverSeen": "Nigdy"
+	},
+	"dashboard": {
+		"welcome": "Witamy w {siteName}",
+		"members": "Połącz członków zespołu z dowolnego miejsca na świecie i na dowolnym urządzeniu. ZeroTier tworzy bezpieczne sieci między urządzeniami lokalnymi, chmurowymi, stacjonarnymi i mobilnymi.",
+		"everywhereTitle": "Wszędzie",
+		"everywhere": "Łącz się wszędzie i bezpiecznie: ZeroTier, Twoje globalne rozwiązanie sieciowe",
+		"possibilitiesTitle": "Nieskończone możliwości",
+		"possibilities": "Płynne połączenia, gdziekolwiek jesteś"
 	}
 }

@@ -58,7 +58,11 @@
 		"next": "Suivant",
 		"back": "Retour",
 		"notification": "Notifications",
-		"changeTemplate": "Modifier le Modèle"
+		"changeTemplate": "Modifier le Modèle",
+		"reset": "Réinitialiser",
+		"saveChanges": "Enregistrer les modifications",
+		"selectAll": "Tout sélectionner",
+		"clearSelection": "Effacer la sélection"
 	},
 	"commonTable": {
 		"header": {
@@ -94,9 +98,15 @@
 				"directLan": "Connexion LAN directe établie",
 				"directWan": "Connexion WAN directe établie",
 				"direct": "DIRECTE{version}",
-				"offline": "hors ligne"
+				"offline": "hors ligne",
+				"online": "EN LIGNE",
+				"controller": "CONTRÔLEUR",
+				"userOffline": "L'utilisateur est hors ligne",
+				"userOnline": "L'utilisateur est en ligne"
 			},
-			"status": "Statut"
+			"status": "Statut",
+			"personName": "Nom",
+			"notations": "Annotations"
 		},
 		"search": {
 			"networkSearchPlaceholder": "Rechercher un réseau",
@@ -105,7 +115,12 @@
 		"tableFooter": {
 			"show": "Montrer",
 			"page": "Page",
-			"of": "de"
+			"of": "de",
+			"all": "Tout",
+			"firstPage": "Première page",
+			"previousPage": "Page précédente",
+			"nextPage": "Page suivante",
+			"lastPage": "Dernière page"
 		},
 		"cell": {
 			"Options": "Options"
@@ -121,7 +136,8 @@
 		"copyToClipboard": {
 			"title": "copier dans le presse-papier",
 			"success": "{element} copié dans le presse-papier"
-		}
+		},
+		"tokenCopied": "Jeton copié"
 	},
 	"sidebar": {
 		"navigation": "Accueil",
@@ -164,7 +180,9 @@
 			"invitationCodePlaceholder": "Entrez votre code d'invitation",
 			"sendMail": "Envoyer le mail",
 			"mfaRecoveryCode": "Code de récupération",
-			"mfaRecoveryCodePlaceholder": "Entrez votre code de récupération"
+			"mfaRecoveryCodePlaceholder": "Entrez votre code de récupération",
+			"codeSixDigits": "Le code doit comporter exactement 6 chiffres",
+			"goToLogin": "Aller à la connexion"
 		},
 		"signin": {
 			"signInToAccount": "Connectez-vous à votre compte",
@@ -220,6 +238,14 @@
 		"twoFactorRequired": {
 			"title": "Configurer l'authentification à deux facteurs",
 			"description": "Votre administrateur exige l'authentification à deux facteurs. Configurez-la pour continuer."
+		},
+		"toast": {
+			"passwordResetLinkSent": "Si le compte existe, un lien de réinitialisation du mot de passe a été envoyé à votre adresse e-mail",
+			"mfaResetSent": "Si le compte existe, la procédure de réinitialisation de la 2FA a été envoyée à votre adresse e-mail",
+			"passwordReset": "Mot de passe réinitialisé avec succès",
+			"tooManyRequests": "Trop de requêtes, veuillez réessayer plus tard",
+			"incorrectCode": "Code incorrect. Veuillez réessayer",
+			"incorrectPassword": "Mot de passe incorrect"
 		}
 	},
 	"networks": {
@@ -243,8 +269,11 @@
 				"title": "Supprimer le réseau",
 				"description": "La suppression d'un réseau le supprimera définitivement ainsi que toutes ses données associées.",
 				"warningText": "<strong>Avertissement:</strong> Cette action supprimera de manière irréversible le réseau et tous les membres, paramètres et données associés. Ce processus ne peut pas être annulé. Veuillez vous assurer d'avoir sauvegardé toutes les informations nécessaires avant de procéder à la suppression."
-			}
-		}
+			},
+			"listOfOrganizations": "Liste des organisations",
+			"selectOrganization": "Sélectionner une organisation"
+		},
+		"centralTitle": "Réseaux ZT Central"
 	},
 	"networkById": {
 		"loading": "Chargement...",
@@ -329,7 +358,8 @@
 				"addConfirmation": {
 					"title": "Ajouter une attribution IP",
 					"description": "Êtes-vous sûr de vouloir ajouter cette plage IP ? Cela ajoutera une nouvelle plage IP à votre réseau."
-				}
+				},
+				"changeTo": "Remplacer par : {cidr}"
 			},
 			"mtu": {
 				"title": "MTU (unité de transmission maximale)",
@@ -406,7 +436,9 @@
 				"viewStashedMembers": "Afficher les membres cachés",
 				"viewPermanentlyDeletedMembers": "Afficher les membres supprimés définitivement",
 				"deleteAll": "Supprimer Tous les Cachés ({count})",
-				"remove": "Supprimer"
+				"remove": "Supprimer",
+				"reactivate": "Réactiver",
+				"forceDelete": "Forcer la suppression"
 			},
 			"bulkDelete": {
 				"modalTitle": "Supprimer Tous les Membres Cachés ?",
@@ -416,6 +448,14 @@
 			"remove": {
 				"modalTitle": "Supprimer {id} définitivement ?",
 				"modalDescription": "Le membre est supprimé du contrôleur ZeroTier et de la base de données, avec ses notes. Si l'appareil essaie encore de rejoindre le réseau, il réapparaîtra comme une nouvelle demande d'adhésion."
+			},
+			"status": {
+				"stashed": "caché",
+				"deleted": "supprimé"
+			},
+			"forceDelete": {
+				"modalTitle": "Forcer la suppression de {id} ?",
+				"modalDescription": "Avec cette action, le membre sera masqué et ne réapparaîtra pas comme nouvelle demande d'adhésion. Vous pourrez le réactiver plus tard depuis la liste des membres supprimés définitivement."
 			}
 		},
 		"inviteMemberByMail": {
@@ -508,6 +548,13 @@
 			"dnsPushText3": "Sur macOS, iOS, Windows et Android, ZeroTier peut ajouter automatiquement des serveurs DNS pour un domaine spécifique. Il ne configure ni n’héberge de serveur DNS. Vous devez héberger le vôtre.",
 			"dnsPushText4": "Si vous configurez zt.exemple.com comme domaine de recherche et 10.147.20.1 comme adresse de serveur, votre ordinateur demandera à 10.147.20.1 de rechercher les adresses IP des noms d'hôtes se terminant par zt.exmple.com.",
 			"dnsPushText5": "Cela doit être activé sur chaque client avec l'option allowDNS. Il y a une case à cocher dans l'interface utilisateur dans les détails de chaque réseau, à côté de la case Autoriser les réseaux gérés."
+		},
+		"memberNotInDatabase": "Le membre n'existe pas dans la base de données, veuillez d'abord l'autoriser",
+		"deleteAnnotation": "Supprimer l'annotation",
+		"deauthorizeConfirmation": "Voulez-vous vraiment retirer l'autorisation de ce membre ?",
+		"flags": "Indicateurs",
+		"networkMtu": {
+			"placeholder": "Par défaut : {value}"
 		}
 	},
 	"memberStatusLog": {
@@ -569,11 +616,16 @@
 				"title": "Application",
 				"description": "Personnalisez l'apparence et le comportement de l'application pour mieux correspondre à votre marque",
 				"enablePersonalNetworks": "Activer les réseaux personnels",
-				"enablePersonalNetworksDescription": "Autoriser les utilisateurs à créer des réseaux en dehors d'une organisation. Les réseaux personnels existants continuent de fonctionner lorsque cette option est désactivée."
+				"enablePersonalNetworksDescription": "Autoriser les utilisateurs à créer des réseaux en dehors d'une organisation. Les réseaux personnels existants continuent de fonctionner lorsque cette option est désactivée.",
+				"siteName": "Nom du site"
 			},
 			"publicPages": {
 				"sectionTitle": "Pages publiques",
-				"description": "Personnalisez le texte affiché sur vos pages de connexion et d'inscription pour mieux correspondre à votre marque ou fournir des instructions spécifiques à vos utilisateurs."
+				"description": "Personnalisez le texte affiché sur vos pages de connexion et d'inscription pour mieux correspondre à votre marque ou fournir des instructions spécifiques à vos utilisateurs.",
+				"titleLabel": "Titre",
+				"titlePlaceholder": "Écrivez un titre...",
+				"contentLabel": "Contenu",
+				"contentPlaceholder": "Écrivez quelque chose..."
 			},
 			"memberStatusLog": {
 				"title": "Journal d'état des membres",
@@ -617,7 +669,8 @@
 					"description": "Cela supprime tous les changements d'état enregistrés pour tous les réseaux. Cette action est irréversible."
 				},
 				"cleared": "{count} événements supprimés"
-			}
+			},
+			"maxCharacters": "{count} caractères max."
 		},
 		"mail": {
 			"mailSMTP": "Mail SMTP",
@@ -688,7 +741,8 @@
 				"errorFields": "Merci de compléter tous les champs",
 				"successToastMailSent": "E-mail envoyé",
 				"successToastTemplateSaved": "Modèle enregistré"
-			}
+			},
+			"actionRequired": "Action requise"
 		},
 		"users": {
 			"authentication": {
@@ -731,7 +785,9 @@
 						"clickToCopyLabel": "cliquez pour copier",
 						"linkCopiedToast": "lien copié dans le presse-papiers",
 						"deleteButton": "Supprimer"
-					}
+					},
+					"usesCount": "Utilisations : {used}/{max}",
+					"groupOption": "{name} (max. {max} réseaux)"
 				}
 			},
 			"users": {
@@ -820,8 +876,14 @@
 					"toast": {
 						"createUserSuccess": "Utilisateur créé avec succès",
 						"copySuccess": "Informations utilisateur copiées dans le presse-papiers!",
-						"copyError": "Échec de la copie dans le presse-papiers"
-					}
+						"copyError": "Échec de la copie dans le presse-papiers",
+						"fieldRequired": "Champ obligatoire : {field}"
+					},
+					"subtitle": "Remplissez les informations ci-dessous pour créer un nouveau compte utilisateur",
+					"basicInformation": "Informations de base",
+					"basicInformationDescription": "Données personnelles et identifiants",
+					"permissions": "Autorisations et organisation",
+					"permissionsDescription": "Niveaux d'accès et affectation aux groupes"
 				},
 				"table": {
 					"searchPlaceholder": "rechercher des utilisateurs",
@@ -842,7 +904,8 @@
 					},
 					"values": {
 						"never": "Jamais"
-					}
+					},
+					"emailVerified": "Adresse e-mail vérifiée"
 				}
 			},
 			"groups": {
@@ -872,7 +935,9 @@
 				"existingGroups": {
 					"title": "Groupes Existants",
 					"description": "Cliquez sur n'importe quelle carte de groupe pour modifier ses paramètres, ou utilisez le bouton supprimer pour le retirer."
-				}
+				},
+				"userCount": "{count, plural, one {# utilisateur} other {# utilisateurs}}",
+				"defaultGroup": "Groupe par défaut"
 			}
 		},
 		"notification": {
@@ -899,8 +964,10 @@
 					"assignModal": {
 						"title": "Êtes-vous sûr de vouloir attribuer l'utilisateur {user} au réseau {network}?",
 						"description": "Cette action ne peut pas être annulée"
-					}
-				}
+					},
+					"assignUser": "Attribuer un utilisateur"
+				},
+				"assignedIps": "IP réseau attribuées"
 			},
 			"management": {
 				"title": "Gestion",
@@ -956,10 +1023,20 @@
 					"restartContainerInstructions": "Vous devrez redémarrer le conteneur Zerotier pour charger la nouvelle configuration :<br></br><br></br><span>docker restart zerotier</span>",
 					"restoreOriginalPlanetTitle": "Restaurer la planète d'origine",
 					"restoreOriginalPlanetContent": "Etes-vous sûr de vouloir restaurer le fichier planète d'origine ? Assurez-vous de sauvegarder votre fichier planète actuel si vous souhaitez conserver les clés actuelles"
-				}
+				},
+				"planetRestored": "Le fichier planet a été restauré !",
+				"rootNumber": "Root #{number}",
+				"fields": {
+					"comments": "Commentaires",
+					"endpoints": "Points de terminaison",
+					"identity": "Identité"
+				},
+				"addRootServer": "Ajouter un serveur racine",
+				"addRootServerDescription": "Étendez votre réseau en ajoutant un serveur racine supplémentaire. Cliquez ici pour enregistrer un nouveau serveur dans votre système."
 			},
 			"yes": "Oui",
-			"no": "Non"
+			"no": "Non",
+			"debug": "Débogage"
 		},
 		"organization": {
 			"addOrganization": {
@@ -1158,7 +1235,11 @@
 				"passwordChangeRequired": {
 					"title": "Changement de Mot de Passe Requis",
 					"description": "Vous devez changer votre mot de passe avant d'accéder aux autres parties de l'application. Veuillez mettre à jour votre mot de passe dans la section Sécurité ci-dessous."
-				}
+				},
+				"verificationSent": "Consultez vos e-mails pour trouver le lien de vérification",
+				"notVerifiedResend": "Non vérifié, cliquez pour renvoyer",
+				"security": "Sécurité",
+				"passwordDescription": "Pour votre sécurité, utilisez un mot de passe long et aléatoire pour votre compte."
 			},
 			"totp": {
 				"title": "Authentification à deux facteurs",
@@ -1191,6 +1272,14 @@
 						"description": "Vérifiez votre configuration TOTP",
 						"enterCode": "Entrez le code de votre application d'authentification pour vérifier et activer TOTP."
 					}
+				},
+				"disableDescription": "Saisissez votre code 2FA actuel pour confirmer et désactiver l'authentification multifacteur",
+				"enabled": "2FA activée avec succès",
+				"disabled": "2FA désactivée avec succès",
+				"recoveryCodes": {
+					"title": "Codes de récupération",
+					"description": "Conservez ces codes de récupération en lieu sûr. Ils vous permettront de retrouver l'accès à votre compte si vous perdez votre appareil 2FA.",
+					"download": "Télécharger les codes de récupération"
 				}
 			},
 			"userDevices": {
@@ -1339,7 +1428,8 @@
 		"leaveOrganization": {
 			"confirmationTitle": "Quitter l'organisation ?",
 			"confirmationMessage": "Etes-vous sûr de vouloir quitter l'organisation ?",
-			"note": "Remarque : Si vous décidez de rejoindre cette organisation à l'avenir, un administrateur devra vous envoyer une nouvelle invitation."
+			"note": "Remarque : Si vous décidez de rejoindre cette organisation à l'avenir, un administrateur devra vous envoyer une nouvelle invitation.",
+			"description": "En quittant cette organisation, vous serez retiré de tous les réseaux et organisations qui lui sont associés. Cette action est irréversible."
 		},
 		"chatSidebar": {
 			"toggleChatLabel": "MSG",
@@ -1490,7 +1580,8 @@
 				"lastDelivery": "Dernière Livraison",
 				"events": "Événements"
 			}
-		}
+		},
+		"kickUserPlaceholder": "Saisissez le nom de l'utilisateur pour confirmer"
 	},
 	"errorPages": {
 		"404": {
@@ -1499,5 +1590,29 @@
 			"description": "Oups ! La page que vous recherchez n'existe pas. Elle a peut-être été déplacée ou supprimée.",
 			"goHome": "Retour à l'accueil"
 		}
+	},
+	"common": {
+		"none": "Aucun",
+		"no": "Non",
+		"warning": "Avertissement",
+		"error": "Erreur",
+		"expired": "Expiré",
+		"working": "Traitement en cours...",
+		"selectedCount": "(sélection : {count})",
+		"moreInfo": "Plus d'informations",
+		"redirectingToPasswordChange": "Redirection vers le changement de mot de passe...",
+		"allRightsReserved": "Tous droits réservés",
+		"online": "En ligne",
+		"flowRules": "Règles de flux",
+		"expires": "Expire",
+		"neverSeen": "Jamais"
+	},
+	"dashboard": {
+		"welcome": "Bienvenue sur {siteName}",
+		"members": "Connectez les membres de votre équipe partout dans le monde, sur n'importe quel appareil. ZeroTier crée des réseaux sécurisés entre appareils locaux, cloud, de bureau et mobiles.",
+		"everywhereTitle": "Partout",
+		"everywhere": "Connectez-vous partout, en toute sécurité : ZeroTier, votre solution de réseau mondial",
+		"possibilitiesTitle": "Possibilités infinies",
+		"possibilities": "Des connexions fluides, partout"
 	}
 }

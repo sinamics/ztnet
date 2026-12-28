@@ -60,7 +60,7 @@ const Controller = () => {
 						</div>
 						<div className="grid grid-cols-3">
 							<div>
-								<p>Assigned Network IP's</p>
+								<p>{t("controller.networkMembers.assignedIps")}</p>
 							</div>
 							<div className="col-span-3 xl:col-span-2 ml-auto">
 								<div className="grid grid-cols-2 gap-1">
@@ -95,7 +95,7 @@ const Controller = () => {
 						</div>
 						<div className="flex items-center justify-between">
 							<p>{t("controller.management.allowTcpFallbackRelay")}</p>
-							<p>{allowTcpFallbackRelay ? "Yes" : "No"}</p>
+							<p>{allowTcpFallbackRelay ? t("controller.yes") : t("controller.no")}</p>
 						</div>
 						<div className="grid grid-cols-3">
 							<p>{t("controller.management.listeningOn")}</p>
@@ -113,19 +113,22 @@ const Controller = () => {
 					<MenuSectionDividerWrapper title={t("controller.controllerStatus.title")}>
 						<div className="flex items-center justify-between">
 							<p>{t("controller.controllerStatus.online")}</p>
-							<p>{online ? "Yes" : "No"}</p>
+							<p>{online ? t("controller.yes") : t("controller.no")}</p>
 						</div>
 						<div className="flex items-center justify-between">
 							<p>{t("controller.controllerStatus.tcpFallbackActive")}</p>
-							<p>{tcpFallbackActive ? "Yes" : "No"}</p>
+							<p>{tcpFallbackActive ? t("controller.yes") : t("controller.no")}</p>
 						</div>
 						<div className="flex items-center justify-between">
 							<p>{t("controller.controllerStatus.version")}</p>
 							<p>{version}</p>
 						</div>
 					</MenuSectionDividerWrapper>
-					<MenuSectionDividerWrapper title="Debug" className="space-y-5">
-						<DebugMirror data={controllerData} title="Controller Status" />
+					<MenuSectionDividerWrapper title={t("controller.debug")} className="space-y-5">
+						<DebugMirror
+							data={controllerData}
+							title={t("controller.controllerStatus.title")}
+						/>
 					</MenuSectionDividerWrapper>
 				</>
 			)}

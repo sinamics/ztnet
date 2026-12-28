@@ -34,12 +34,12 @@ const OAuthLogin: React.FC<OAuthLoginProps> = ({
 				errorCallbackURL: "/auth/login",
 			});
 			if (error) {
-				toast.error(error.message || "Unexpected error occurred", {
+				toast.error(error.message || t("commonToast.errorOccurred"), {
 					duration: 10000,
 				});
 			}
 		} catch (_error) {
-			toast.error("Unexpected error occurred", { duration: 10000 });
+			toast.error(t("commonToast.errorOccurred"), { duration: 10000 });
 		} finally {
 			setLoading(false);
 		}

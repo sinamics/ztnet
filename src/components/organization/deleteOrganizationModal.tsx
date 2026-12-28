@@ -10,6 +10,7 @@ import { useModalStore } from "~/utils/store";
 const DeleteOrganizationModal = ({ org }) => {
 	const b = useTranslations("commonButtons");
 	const m = useTranslations("commonToast");
+	const t = useTranslations("admin.organization.addOrganization.deleteOrganizationModal");
 
 	const handleApiError = useTrpcApiErrorHandler();
 	const handleApiSuccess = useTrpcApiSuccessHandler();
@@ -37,19 +38,14 @@ const DeleteOrganizationModal = ({ org }) => {
 
 	return (
 		<div>
-			<p className="mb-4">Are you sure you want to delete this organization?</p>
-			<p className="mb-4 text-sm text-red-600">
-				This action will permanently delete the organization along with all its networks,
-				members, and related data. This action cannot be undone.
-			</p>
-			<p className="text-sm">
-				Please confirm that you want to proceed with deleting the organization.
-			</p>
+			<p className="mb-4">{t("description")}</p>
+			<p className="mb-4 text-sm text-red-600">{t("description2")}</p>
+			<p className="text-sm">{t("confirmation")}</p>
 			<input
 				type="text"
 				name="orgNameDelete"
 				onChange={inputHandler}
-				placeholder="Type the name of the organization to confirm"
+				placeholder={t("inputFields.organizationName.placeholder")}
 				className="input input-bordered border-warning input-sm w-full max-w-xs my-2"
 			/>
 			<div>

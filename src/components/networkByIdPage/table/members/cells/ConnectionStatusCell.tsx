@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import TimeAgo from "react-timeago";
+import { RelativeTime } from "~/components/shared/relativeTime";
 import type { MemberEntity } from "~/types/local/member";
 import { isCentralMemberOnline } from "~/utils/memberStatus";
 import { ConnectionStatus } from "../constants";
@@ -10,19 +10,6 @@ interface Props {
 }
 
 const cursorStyle = { cursor: "pointer" };
-
-const formatTime = (value: string, unit: string) => {
-	const unitAbbreviations: { [key: string]: string } = {
-		second: "sec",
-		minute: "min",
-		hour: "hour",
-		day: "day",
-		week: "week",
-		month: "month",
-		year: "year",
-	};
-	return `${value} ${unitAbbreviations[unit] || unit}`;
-};
 
 /**
  * Connection status. Central networks show ONLINE/offline from a 5-minute
@@ -37,11 +24,11 @@ export const ConnectionStatusCell = ({ original, central }: Props) => {
 		<span
 			style={cursorStyle}
 			className="text-error space-x-1 text-sm"
-			title="User is offline"
+			title={c("header.conStatus.userOffline")}
 		>
 			<span>{c("header.conStatus.offline")}</span>
 			<span>
-				<TimeAgo date={lastSeen} formatter={formatTime} title={lastSeen.toString()} />
+				<RelativeTime date={lastSeen} style="short" title={lastSeen.toString()} />
 			</span>
 		</span>
 	);
@@ -49,8 +36,12 @@ export const ConnectionStatusCell = ({ original, central }: Props) => {
 	if (central) {
 		if (isCentralMemberOnline(original)) {
 			return (
-				<span style={cursorStyle} className="text-success text-sm" title="User is online">
-					ONLINE
+				<span
+					style={cursorStyle}
+					className="text-success text-sm"
+					title={c("header.conStatus.userOnline")}
+				>
+					{c("header.conStatus.online")}
 				</span>
 			);
 		}
@@ -62,9 +53,9 @@ export const ConnectionStatusCell = ({ original, central }: Props) => {
 			<span
 				style={cursorStyle}
 				className="cursor-pointer text-warning text-sm"
-				title="Controller"
+				title={c("header.conStatus.controller")}
 			>
-				CONTROLLER
+				{c("header.conStatus.controller")}
 			</span>
 		);
 	}

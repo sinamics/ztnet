@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { toast } from "react-hot-toast";
 import { api } from "~/utils/api";
 import CodeMirror from "@uiw/react-codemirror";
@@ -20,6 +21,9 @@ interface IProps {
 }
 
 export const NetworkFlowRules = ({ organizationId }: IProps) => {
+	const c = useTranslations("common");
+	const b = useTranslations("commonButtons");
+	const m = useTranslations("commonToast");
 	const { query } = useRouter();
 	const utils = api.useUtils();
 	const canChangeNetworkConfig = useCanChangeNetworkConfig();
@@ -43,7 +47,7 @@ export const NetworkFlowRules = ({ organizationId }: IProps) => {
 				nwid: query.id as string,
 				central: false,
 			});
-			void toast.success("Flow rules updated successfully");
+			void toast.success(m("updatedSuccessfully"));
 		},
 		onError: (error) => {
 			let invalidRule: CustomBackendError;
@@ -102,7 +106,7 @@ export const NetworkFlowRules = ({ organizationId }: IProps) => {
 	return (
 		<div className="collapse-arrow collapse w-full border border-base-300 bg-base-200">
 			<input type="checkbox" />
-			<div className="collapse-title">Flow Rules</div>
+			<div className="collapse-title">{c("flowRules")}</div>
 			<div className="collapse-content" style={{ width: "100%" }}>
 				<NetworkConfigFieldset>
 					<CodeMirror
@@ -133,10 +137,10 @@ export const NetworkFlowRules = ({ organizationId }: IProps) => {
 							}
 							className="btn my-3 bg-base-300"
 						>
-							Save Changes
+							{b("saveChanges")}
 						</button>
 						<button onClick={handleReset} className="btn btn-outline my-3 ">
-							Reset
+							{b("reset")}
 						</button>
 					</div>
 				</NetworkConfigFieldset>

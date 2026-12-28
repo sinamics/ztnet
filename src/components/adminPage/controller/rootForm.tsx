@@ -41,7 +41,7 @@ const RootNodesArray: React.FC<RootNodesArrayProps> = ({
 			{rootNodes.map((node, i) => (
 				// biome-ignore lint/suspicious/noArrayIndexKey: <explanation>
 				<div key={i} className="p-5 border rounded-md border-primary">
-					<p>Root #{i + 1}</p>
+					<p>{t("controller.generatePlanet.rootNumber", { number: i + 1 })}</p>
 					<label className="block text-gray-500 mb-2" htmlFor={`endpoints-${i}`}>
 						{t("controller.generatePlanet.endpointsDescription")}
 					</label>
@@ -49,12 +49,12 @@ const RootNodesArray: React.FC<RootNodesArrayProps> = ({
 						{["endpoints", "identity", "comments"].map((field) => (
 							<div key={field}>
 								<label className="block text-gray-500 mb-1 capitalize" htmlFor={field}>
-									{field}
+									{t(`controller.generatePlanet.fields.${field}`)}
 								</label>
 								<Input
 									name={field}
 									type="text"
-									placeholder={field}
+									placeholder={t(`controller.generatePlanet.fields.${field}`)}
 									value={node[field]}
 									onChange={(e) => handleEndpointArrayChange(e, i)}
 									className="input-bordered input-sm px-3 py-2 w-full rounded-md border-gray-300"
@@ -76,10 +76,9 @@ const RootNodesArray: React.FC<RootNodesArrayProps> = ({
 				</div>
 			))}
 			<div>
-				<p className="font-medium">Add Root Server</p>
+				<p className="font-medium">{t("controller.generatePlanet.addRootServer")}</p>
 				<p className="text-sm text-gray-500">
-					Expand your network by adding an additional root server. Click here to register
-					a new server to your system.
+					{t("controller.generatePlanet.addRootServerDescription")}
 				</p>
 				<button type="button" onClick={handleAddClick} className="btn btn-sm btn-outline">
 					+
@@ -91,6 +90,7 @@ const RootNodesArray: React.FC<RootNodesArrayProps> = ({
 
 const RootForm: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 	const t = useTranslations("admin");
+	const m = useTranslations("commonToast");
 	const callModal = useModalStore((state) => state.callModal);
 	const { data: getPlanet, refetch: refetchPlanet } = api.admin.getPlanet.useQuery();
 
@@ -165,7 +165,7 @@ const RootForm: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 			} else if (error.message) {
 				toast.error(error.message);
 			} else {
-				toast.error("An unknown error occurred");
+				toast.error(m("errorOccurred"));
 			}
 		},
 	});

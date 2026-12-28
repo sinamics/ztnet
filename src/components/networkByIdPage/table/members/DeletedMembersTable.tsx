@@ -1,5 +1,5 @@
 import { useMemo, useState, useEffect } from "react";
-import TimeAgo from "react-timeago";
+import { RelativeTime } from "~/components/shared/relativeTime";
 import { type RouterOutputs, api } from "~/utils/api";
 import { networkByIdInput } from "~/utils/networkQueryInput";
 import { useRouter } from "next/router";
@@ -32,6 +32,8 @@ export const DeletedNetworkMembersTable = ({
 }: IProps) => {
 	const { query } = useRouter();
 	const t = useTranslations("networkById");
+	const ct = useTranslations("commonTable");
+	const c = useTranslations("common");
 	const [sorting, setSorting] = useState<SortingState>([{ id: "id", desc: true }]);
 	const callModal = useModalStore((state) => state.callModal);
 	const utils = api.useUtils();
@@ -67,39 +69,47 @@ export const DeletedNetworkMembersTable = ({
 	const canManage = networkById?.canManageNetwork ?? true;
 
 	const columnHelper = createColumnHelper<DeletedMember>();
-	// biome-ignore lint/correctness/useExhaustiveDependencies: columns only change with the permissions
+	// biome-ignore lint/correctness/useExhaustiveDependencies: columns only change with the permissions and the language
 	const columns = useMemo<ColumnDef<DeletedMember>[]>(
 		() => [
 			columnHelper.accessor("authorized", {
-				header: () => <span>Authorized</span>,
+				header: () => <span>{ct("header.authorized")}</span>,
 				id: "authorized",
-				cell: () => <span>No</span>,
+				cell: () => <span>{c("no")}</span>,
 			}),
 			columnHelper.accessor("name", {
-				header: () => <span>Member name</span>,
+				header: () => <span>{ct("header.name")}</span>,
 				id: "name",
 				cell: (info) => info.getValue(),
 			}),
 			columnHelper.accessor("id", {
-				header: () => <span>ID</span>,
+				header: () => <span>{ct("header.id")}</span>,
 				id: "id",
 				cell: (info) => info.getValue(),
 			}),
 			columnHelper.accessor("creationTime", {
-				header: () => <span>Created</span>,
+				header: () => <span>{ct("header.created")}</span>,
 				id: "creationTime",
 				cell: (info) => {
 					const creationDate = new Date(info.getValue());
-					return <TimeAgo date={creationDate} title={creationDate.toString()} />;
+					return <RelativeTime date={creationDate} title={creationDate.toString()} />;
 				},
 			}),
 			columnHelper.display({
-				header: () => <span>Conn Status</span>,
+				header: () => <span>{ct("header.conStatus.header")}</span>,
 				id: "conStatus",
-				cell: () => <span>{permanentlyDeleted ? "deleted" : "stashed"}</span>,
+				cell: () => (
+					<span>
+						{t(
+							permanentlyDeleted
+								? "deletedNetworkMembersTable.status.deleted"
+								: "deletedNetworkMembersTable.status.stashed",
+						)}
+					</span>
+				),
 			}),
 			columnHelper.display({
-				header: () => <span>Action</span>,
+				header: () => <span>{ct("header.actions")}</span>,
 				id: "action",
 				cell: ({
 					row: {
@@ -120,7 +130,7 @@ export const DeletedNetworkMembersTable = ({
 								disabled={!canManage}
 								className="btn btn-primary btn-xs"
 							>
-								Re-Activate
+								{t("deletedNetworkMembersTable.buttons.reactivate")}
 							</button>
 							{canRemove ? (
 								<button
@@ -155,17 +165,19 @@ export const DeletedNetworkMembersTable = ({
 								disabled={!canManage}
 								className="btn btn-primary btn-xs"
 							>
-								Re-Activate
+								{t("deletedNetworkMembersTable.buttons.reactivate")}
 							</button>
 							<button
 								onClick={() =>
 									callModal({
-										title: <p>Force delete {id}?</p>,
+										title: (
+											<p>
+												{t("deletedNetworkMembersTable.forceDelete.modalTitle", { id })}
+											</p>
+										),
 										description: (
 											<p>
-												By performing this action, the member will be hidden and will not
-												reappear as a new join request. You can re-activate it later from
-												the permanently deleted members list.
+												{t("deletedNetworkMembersTable.forceDelete.modalDescription")}
 											</p>
 										),
 										yesAction: () => {
@@ -179,13 +191,13 @@ export const DeletedNetworkMembersTable = ({
 								disabled={!canManage}
 								className="bg-red-800 btn btn-xs hover:bg-red-500"
 							>
-								Force Delete
+								{t("deletedNetworkMembersTable.buttons.forceDelete")}
 							</button>
 						</span>
 					),
 			}),
 		],
-		[canRemove, canManage],
+		[canRemove, canManage, t, ct, c],
 	);
 
 	const [data, setData] = useState<DeletedMember[]>([]);

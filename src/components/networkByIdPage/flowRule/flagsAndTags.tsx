@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import React from "react";
 import { useFlagsAndTags } from "./useFlagsAndTags";
 import TagComponent from "./tagComponent";
@@ -10,6 +11,7 @@ interface IProp {
 }
 
 const FlagsAndTags = ({ organizationId, nwid, memberId, central = false }: IProp) => {
+	const c = useTranslations("common");
 	const { tagsByName, tagFlags, handleEnumChange, handleFlagsCheckboxChange } =
 		useFlagsAndTags({
 			organizationId,
@@ -19,7 +21,7 @@ const FlagsAndTags = ({ organizationId, nwid, memberId, central = false }: IProp
 		});
 
 	if (!tagsByName || Object.keys(tagsByName).length === 0) {
-		return <p className="text-sm text-gray-500">None</p>;
+		return <p className="text-sm text-gray-500">{c("none")}</p>;
 	}
 
 	return (

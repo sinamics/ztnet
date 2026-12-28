@@ -57,14 +57,16 @@ export const TransferNetworkToOrganization = ({
 
 			<div>
 				<label className="label">
-					<span className="label-text font-medium">List of Organizations</span>
+					<span className="label-text font-medium">
+						{t("networks.networkActionModal.listOfOrganizations")}
+					</span>
 				</label>
 				<ScrollableDropdown
 					items={organizations}
 					displayField="orgName"
 					inputClassName="w-full"
 					idField="id"
-					placeholder="Select Organization"
+					placeholder={t("networks.networkActionModal.selectOrganization")}
 					renderItem={renderOrg}
 					onOptionSelect={(org) => {
 						setAction((prev) => ({

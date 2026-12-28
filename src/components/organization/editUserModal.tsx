@@ -19,6 +19,7 @@ interface Iprops {
 const EditOrganizationUserModal = ({ user, organizationId }: Iprops) => {
 	const b = useTranslations("commonButtons");
 	const t = useTranslations("admin");
+	const o = useTranslations("organization");
 
 	const handleApiError = useTrpcApiErrorHandler();
 	const handleApiSuccess = useTrpcApiSuccessHandler();
@@ -88,7 +89,7 @@ const EditOrganizationUserModal = ({ user, organizationId }: Iprops) => {
 									type="text"
 									name="name"
 									onChange={inputHandler}
-									placeholder="type the name of the user to confirm"
+									placeholder={o("kickUserPlaceholder")}
 									className="input input-bordered border-warning input-sm w-full max-w-xs my-2"
 								/>
 								<div className="flex gap-5">

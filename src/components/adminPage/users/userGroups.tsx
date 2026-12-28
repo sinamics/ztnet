@@ -132,7 +132,7 @@ const GroupLabel = ({ groups }: GroupLabelProps) => {
 							<div className="flex-1">
 								<div className="font-medium text-sm mb-1">{group.name}</div>
 								<div className="text-xs opacity-75 mb-1">
-									{group._count.users} {group._count.users === 1 ? "user" : "users"}
+									{t("users.groups.userCount", { count: group._count.users })}
 								</div>
 								{group.expiresAt && (
 									<div
@@ -160,7 +160,9 @@ const GroupLabel = ({ groups }: GroupLabelProps) => {
 									</div>
 								)}
 								{group.isDefault && !isExpired && (
-									<div className="text-xs mt-0.5 opacity-90">📌 Default Group</div>
+									<div className="text-xs mt-0.5 opacity-90">
+										📌 {t("users.groups.defaultGroup")}
+									</div>
 								)}
 							</div>
 

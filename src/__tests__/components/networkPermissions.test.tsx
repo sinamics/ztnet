@@ -1,11 +1,19 @@
 import "../__mocks__/networkById";
 import { render, screen } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
 import { useRouter } from "next/router";
+import en from "~/locales/en/common.json";
 import { api } from "~/utils/api";
 import { NetworkManageFieldset } from "~/components/networkByIdPage/networkConfigFieldset";
 import { AuthorizedCell } from "~/components/networkByIdPage/table/members/cells/AuthorizedCell";
 
 jest.mock("next/router", () => ({ useRouter: jest.fn() }));
+
+const withMessages = ({ children }: { children: React.ReactNode }) => (
+	<NextIntlClientProvider locale="en" messages={en}>
+		{children}
+	</NextIntlClientProvider>
+);
 
 describe("network page permissions", () => {
 	const renderButton = (data: unknown) => {
@@ -34,6 +42,7 @@ describe("network page permissions", () => {
 	it("disables the authorize checkbox only when told to", () => {
 		const { rerender } = render(
 			<AuthorizedCell checked deAuthorizeWarning={false} onAuthorize={jest.fn()} />,
+			{ wrapper: withMessages },
 		);
 		expect(screen.getByRole("checkbox")).toBeEnabled();
 		rerender(

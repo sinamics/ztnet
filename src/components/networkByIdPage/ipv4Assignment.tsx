@@ -23,6 +23,7 @@ interface IProp {
 
 export const Ipv4Assignment = ({ central = false, organizationId }: IProp) => {
 	const t = useTranslations("networkById");
+	const c = useTranslations("common");
 	const callModal = useModalStore((state) => state.callModal);
 
 	const handleApiError = useTrpcApiErrorHandler();
@@ -147,7 +148,7 @@ export const Ipv4Assignment = ({ central = false, organizationId }: IProp) => {
 		);
 	};
 	const { network } = networkByIdQuery || {};
-	if (isLoading) return <div>Loading</div>;
+	if (isLoading) return <div>{t("loading")}</div>;
 
 	return (
 		<div>
@@ -212,7 +213,7 @@ export const Ipv4Assignment = ({ central = false, organizationId }: IProp) => {
 							}}
 							className="btn btn-sm btn-primary"
 						>
-							More Info
+							{c("moreInfo")}
 						</button>
 					</div>
 				</div>
@@ -310,7 +311,9 @@ export const Ipv4Assignment = ({ central = false, organizationId }: IProp) => {
 													<p>
 														{t("networkIpAssignments.ipv4.confirmationModal.description")}
 													</p>
-													<p className="font-bold mt-2">Change to: {cidr}</p>
+													<p className="font-bold mt-2">
+														{t("networkIpAssignments.ipv4.changeTo", { cidr })}
+													</p>
 												</div>
 											),
 											showButtons: true,
