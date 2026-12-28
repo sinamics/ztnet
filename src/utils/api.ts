@@ -10,6 +10,7 @@ import { type inferRouterInputs, type inferRouterOutputs } from "@trpc/server";
 import superjson from "superjson";
 
 import { type AppRouter } from "~/server/api/root";
+import { MAX_TRPC_BATCH_SIZE } from "~/utils/trpcBatch";
 
 const getBaseUrl = () => {
 	if (typeof window !== "undefined") return ""; // browser should use relative url
@@ -40,6 +41,7 @@ export const api = createTRPCNext<AppRouter>({
 					 */
 					transformer: superjson,
 					url: `${getBaseUrl()}/api/trpc`,
+					maxItems: MAX_TRPC_BATCH_SIZE,
 				}),
 			],
 		};
