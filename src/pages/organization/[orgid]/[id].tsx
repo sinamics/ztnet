@@ -28,6 +28,7 @@ import NetworkDescription from "~/components/networkByIdPage/networkDescription"
 import { NetworkNotesButton } from "~/components/notes/networkNotes";
 import { getServerSideProps } from "~/server/getServerSideProps";
 import useOrganizationWebsocket from "~/hooks/useOrganizationWebsocket";
+import { useTrpcApiErrorHandler } from "~/hooks/useTrpcApiHandler";
 import NetworkLoadingSkeleton from "~/components/shared/networkLoadingSkeleton";
 import HeadSection from "~/components/shared/metaTags";
 import NetworkQrCode from "~/components/networkByIdPage/networkQrCode";
@@ -56,7 +57,10 @@ const OrganizationNetworkById = ({ orgIds }: IProps) => {
 
 	const { data: globalOptions } = api.settings.getAllOptions.useQuery();
 	const socketConnected = useNetworkSocketStore((s) => s.connected);
-	const { mutate: deleteNetwork } = api.network.deleteNetwork.useMutation();
+	const handleApiError = useTrpcApiErrorHandler();
+	const { mutate: deleteNetwork } = api.network.deleteNetwork.useMutation({
+		onError: handleApiError,
+	});
 	const {
 		data: networkById,
 		isPending: loadingNetwork,

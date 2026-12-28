@@ -4,6 +4,7 @@ import { api } from "~/utils/api";
 import { useTranslations } from "next-intl";
 import { User, UserOptions } from "@prisma/client";
 import MenuSectionDividerWrapper from "~/components/shared/menuSectionDividerWrapper";
+import { useTrpcApiErrorHandler } from "~/hooks/useTrpcApiHandler";
 
 interface UserExtended extends User {
 	options: UserOptions & {
@@ -13,7 +14,10 @@ interface UserExtended extends User {
 
 const UserNetworkSetting = () => {
 	const t = useTranslations("userSettings");
-	const { mutate: updateSettings } = api.auth.updateUserOptions.useMutation();
+	const handleApiError = useTrpcApiErrorHandler();
+	const { mutate: updateSettings } = api.auth.updateUserOptions.useMutation({
+		onError: handleApiError,
+	});
 
 	const { data: me, refetch: refetchMe } = api.auth.me.useQuery<UserExtended>();
 

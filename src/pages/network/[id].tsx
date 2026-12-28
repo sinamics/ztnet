@@ -28,6 +28,7 @@ import { NetworkNotesButton } from "~/components/notes/networkNotes";
 import Head from "next/head";
 import { getServerSideProps } from "~/server/getServerSideProps";
 import useOrganizationWebsocket from "~/hooks/useOrganizationWebsocket";
+import { useTrpcApiErrorHandler } from "~/hooks/useTrpcApiHandler";
 import NetworkLoadingSkeleton from "~/components/shared/networkLoadingSkeleton";
 import NetworkQrCode from "~/components/networkByIdPage/networkQrCode";
 import { NetworkMemberStatusLog } from "~/components/memberStatusLog/networkMemberStatusLog";
@@ -67,7 +68,10 @@ const NetworkById = ({ orgIds }: IProps) => {
 	// fallback poll rate below.
 	const socketConnected = useNetworkSocketStore((s) => s.connected);
 
-	const { mutate: deleteNetwork } = api.network.deleteNetwork.useMutation();
+	const handleApiError = useTrpcApiErrorHandler();
+	const { mutate: deleteNetwork } = api.network.deleteNetwork.useMutation({
+		onError: handleApiError,
+	});
 	const {
 		data: networkById,
 		isPending: loadingNetwork,

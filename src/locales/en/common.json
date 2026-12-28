@@ -1064,7 +1064,7 @@
 				"restoreSuccessToast": "Restore completed successfully. Please restart the application.",
 				"invalidFileModal": {
 					"title": "Invalid File",
-					"description": "Please select a valid .zip backup file."
+					"description": "Please select a valid .tar.gz backup file."
 				},
 				"uploadErrorModal": {
 					"title": "Upload Error",

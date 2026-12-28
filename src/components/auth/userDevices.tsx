@@ -7,6 +7,7 @@ import { api } from "~/utils/api";
 import { useTranslations } from "next-intl";
 import { signOut } from "~/lib/authClient";
 import TimeAgo from "react-timeago";
+import { useTrpcApiErrorHandler } from "~/hooks/useTrpcApiHandler";
 
 const formatLastActive = (date) => {
 	return new Date(date).toLocaleString("no-NO");
@@ -66,12 +67,14 @@ const ListUserDevices: React.FC<{ devices: UserDevice[] }> = ({ devices }) => {
 	const t = useTranslations();
 
 	const { data: me, refetch } = api.auth.me.useQuery();
+	const handleApiError = useTrpcApiErrorHandler();
 	const { mutate: deleteUserDevice, isPending: deleteLoading } =
 		api.auth.deleteUserDevice.useMutation({
 			onSuccess: () => {
 				// Refresh the devices list
 				refetch();
 			},
+			onError: handleApiError,
 		});
 
 	const invalidateUserDevice = async () => {

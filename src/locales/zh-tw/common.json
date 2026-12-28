@@ -1064,7 +1064,7 @@
 				"restoreSuccessToast": "還原成功完成。請重新啟動應用程式。",
 				"invalidFileModal": {
 					"title": "無效檔案",
-					"description": "請選擇有效的 .zip 備份檔案。"
+					"description": "請選擇有效的 .tar.gz 備份檔案。"
 				},
 				"uploadErrorModal": {
 					"title": "上傳錯誤",

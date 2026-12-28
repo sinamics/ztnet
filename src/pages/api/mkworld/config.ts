@@ -10,8 +10,7 @@ import { execSync } from "child_process";
 import { updateLocalConf } from "~/utils/planet";
 import { ZT_FOLDER } from "~/utils/ztApi";
 import { WorldConfig } from "~/types/worldConfig";
-import { getActiveSession } from "~/lib/authSession";
-import { isTwoFactorSetupRequired } from "~/server/api/services/twoFactorPolicyService";
+import { requireAdmin } from "~/lib/adminApiRoute";
 
 export const config = {
 	api: {
@@ -20,27 +19,9 @@ export const config = {
 };
 
 export default async (req: NextApiRequest, res: NextApiResponse) => {
-	const session = await getActiveSession(req.headers);
-	if (!session) {
-		res.status(401).json({ message: "Authorization Error" });
-		return;
-	}
-
 	// The world signing keys and the planet file are admin only, same as the
 	// admin.getPlanet / admin.resetWorld procedures.
-	if (session.user?.role !== "ADMIN") {
-		res.status(403).json({ message: "Forbidden" });
-		return;
-	}
-	if (await isTwoFactorSetupRequired(session.user.id)) {
-		res.status(403).json({ message: "Two factor authentication setup is required" });
-		return;
-	}
-
-	if (session.user.requestChangePassword) {
-		res.status(403).json({ message: "Password change is required" });
-		return;
-	}
+	if (!(await requireAdmin(req, res))) return;
 
 	if (req.method === "GET") {
 		try {
@@ -106,7 +87,7 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
 					return resolve();
 				}
 
-				const uploadedFilePath = files?.file[0]?.filepath;
+				const uploadedFilePath = files?.file?.[0]?.filepath;
 				if (!uploadedFilePath) {
 					res.status(400).json({ error: "No file uploaded." });
 					return resolve();
@@ -127,7 +108,13 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
 
 					// Check the archive listing before extracting, so an incomplete
 					// zip can't overwrite the keys or planet file on disk.
-					const directory = await unzipper.Open.file(resolvedUploadPath);
+					const directory = await unzipper.Open.file(resolvedUploadPath).catch(
+						() => null,
+					);
+					if (!directory) {
+						res.status(400).json({ error: "The file is not a valid zip file." });
+						return resolve();
+					}
 					const archiveFiles = directory.files.map((file) => file.path);
 					const missingFiles = requiredFiles.filter(
 						(file) => !archiveFiles.includes(file),

@@ -1064,7 +1064,7 @@
 				"restoreSuccessToast": "Restauration terminée avec succès. Veuillez redémarrer l'application.",
 				"invalidFileModal": {
 					"title": "Fichier Invalide",
-					"description": "Veuillez sélectionner un fichier .zip de sauvegarde valide."
+					"description": "Veuillez sélectionner un fichier .tar.gz de sauvegarde valide."
 				},
 				"uploadErrorModal": {
 					"title": "Erreur de Téléchargement",

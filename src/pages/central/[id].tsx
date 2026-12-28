@@ -25,6 +25,7 @@ import Head from "next/head";
 import { NetworkDns } from "~/components/networkByIdPage/networkDns";
 import { getServerSideProps } from "~/server/getServerSideProps";
 import useOrganizationWebsocket from "~/hooks/useOrganizationWebsocket";
+import { useTrpcApiErrorHandler } from "~/hooks/useTrpcApiHandler";
 import NetworkLoadingSkeleton from "~/components/shared/networkLoadingSkeleton";
 import NetworkQrCode from "~/components/networkByIdPage/networkQrCode";
 
@@ -47,7 +48,10 @@ const CentralNetworkById = ({ orgIds }) => {
 
 	const { data: globalOptions } = api.settings.getAllOptions.useQuery();
 
-	const { mutate: deleteNetwork } = api.network.deleteNetwork.useMutation();
+	const handleApiError = useTrpcApiErrorHandler();
+	const { mutate: deleteNetwork } = api.network.deleteNetwork.useMutation({
+		onError: handleApiError,
+	});
 	const {
 		data: networkById,
 		isPending: loadingNetwork,

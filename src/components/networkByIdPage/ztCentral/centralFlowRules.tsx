@@ -9,7 +9,10 @@ import { EditorView } from "@codemirror/view";
 // import { useDebounce } from "usehooks-ts";
 import { type CustomBackendError } from "~/types/errorHandling";
 import { useRouter } from "next/router";
-import { useTrpcApiSuccessHandler } from "~/hooks/useTrpcApiHandler";
+import {
+	useTrpcApiErrorHandler,
+	useTrpcApiSuccessHandler,
+} from "~/hooks/useTrpcApiHandler";
 
 interface IProp {
 	central?: boolean;
@@ -20,6 +23,7 @@ export const CentralFlowRules = ({ central = true }: IProp) => {
 	const { query } = useRouter();
 	const utils = api.useUtils();
 
+	const handleApiError = useTrpcApiErrorHandler();
 	const handleApiSuccess = useTrpcApiSuccessHandler();
 
 	const {
@@ -51,15 +55,17 @@ export const CentralFlowRules = ({ central = true }: IProp) => {
 			});
 			handleApiSuccess({ actions: [refetchNetworkById] })();
 		},
-		onError: ({ message }) => {
+		onError: (error) => {
+			let invalidRule: CustomBackendError;
 			try {
-				const err = JSON.parse(message) as CustomBackendError;
-				setRuleError({ error: err.error, line: err.line });
-				void toast.error(err.error);
-			} catch (error) {
-				// biome-ignore lint/suspicious/noConsoleLog: <explanation>
-				console.log(error);
+				invalidRule = JSON.parse(error.message) as CustomBackendError;
+			} catch {
+				// Only errors in the rules are sent as JSON
+				handleApiError(error);
+				return;
 			}
+			setRuleError({ error: invalidRule.error, line: invalidRule.line });
+			void toast.error(invalidRule.error);
 		},
 	});
 

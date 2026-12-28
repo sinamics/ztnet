@@ -1064,7 +1064,7 @@
 				"restoreSuccessToast": "Ripristino completato. Riavviare l'applicazione.",
 				"invalidFileModal": {
 					"title": "File non valido",
-					"description": "Selezionare un file di backup .zip valido."
+					"description": "Selezionare un file di backup .tar.gz valido."
 				},
 				"uploadErrorModal": {
 					"title": "Errore di caricamento",
