@@ -41,6 +41,9 @@ Configure the application using the following environment variables:
 - `PORT`
   - Description: Port on which the application will run. Only available in standalone mode.
   - Default: `3000`.	
+- `ZTNET_LISTEN`
+  - Description: Host port, or `address:port`, on which Docker Compose publishes ZTNET. Set it in the `.env` file next to `docker-compose.yml`, not under `environment`. Use `127.0.0.1:3000` to allow only the host itself, see [Docker Compose](/installation/docker-compose#restrict-port-3000-to-this-host). Only available with Docker Compose.
+  - Default: `3000`, on every network interface.
   
 ### ZeroTier Controller Configuration
 The controller is one setting for the whole instance: every user, organization and background job talks to the same controller. An admin can also set the address and secret under **Admin → ZT Controller**. The environment variables below take precedence over what is saved there, and lock the matching field in the UI.
