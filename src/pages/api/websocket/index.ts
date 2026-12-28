@@ -33,6 +33,11 @@ const SocketHandler = async (req: NextApiRequest, res: NextApiResponseWithSocket
 		return;
 	}
 
+	if (session.user.requestChangePassword) {
+		res.status(403).json({ message: "Password change is required" });
+		return;
+	}
+
 	if (!res.socket.server.io) {
 		// biome-ignore lint/suspicious/noConsoleLog: <explanation>
 		console.log("Socket is initializing");
@@ -50,7 +55,7 @@ const SocketHandler = async (req: NextApiRequest, res: NextApiResponseWithSocket
 			try {
 				const s = await getActiveSession(socket.handshake.headers);
 				if (!s) return next(new Error("unauthorized"));
-				if (await isTwoFactorSetupRequired(s.user.id)) {
+				if (s.user.requestChangePassword || (await isTwoFactorSetupRequired(s.user.id))) {
 					return next(new Error("unauthorized"));
 				}
 				socket.data.userId = s.user.id;

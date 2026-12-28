@@ -37,6 +37,11 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
 		return;
 	}
 
+	if (session.user.requestChangePassword) {
+		res.status(403).json({ message: "Password change is required" });
+		return;
+	}
+
 	if (req.method === "GET") {
 		try {
 			const folderPath = path.resolve(`${ZT_FOLDER}/zt-mkworld`);
