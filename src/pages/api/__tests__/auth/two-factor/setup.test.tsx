@@ -53,6 +53,7 @@ describe("2FA Enable Endpoint", () => {
 			body: {},
 		};
 		mockResponse = {
+			setHeader: jest.fn(),
 			status: jest.fn().mockReturnThis(),
 			json: jest.fn((result) => {
 				jsonResponse = result;
@@ -116,6 +117,27 @@ describe("2FA Enable Endpoint", () => {
 		expect(mockResponse.json).toHaveBeenCalledWith({
 			error: ErrorCode.IncorrectPassword,
 		});
+	});
+
+	it("should return 429 after too many password attempts", async () => {
+		(auth.api.getSession as unknown as jest.Mock).mockResolvedValue({
+			user: { email: "test@example.com" },
+		});
+		(prisma.user.findUnique as jest.Mock).mockResolvedValue({
+			id: "guessed",
+			email: "test@example.com",
+			hash: "hashedpassword",
+			twoFactorEnabled: false,
+		});
+		(compare as jest.Mock).mockResolvedValue(false);
+
+		for (let attempt = 0; attempt < 11; attempt++) {
+			await handler(mockRequest as NextApiRequest, mockResponse as NextApiResponse);
+		}
+
+		expect(compare).toHaveBeenCalledTimes(10);
+		expect(mockResponse.status).toHaveBeenLastCalledWith(429);
+		expect(jsonResponse).toEqual({ error: ErrorCode.TooManyRequests });
 	});
 
 	it("should return 400 if twoFactorEnabled is already true", async () => {

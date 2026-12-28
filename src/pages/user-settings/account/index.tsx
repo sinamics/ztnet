@@ -134,6 +134,13 @@ const Account = () => {
 							placeholder: me?.email,
 							value: me?.email,
 						},
+						{
+							name: "password",
+							type: "password",
+							placeholder: t(
+								"userSettings.account.accountSettings.currentPasswordPlaceholder",
+							),
+						},
 					]}
 					submitHandler={async (params) => {
 						await userUpdateAsync({ ...params });

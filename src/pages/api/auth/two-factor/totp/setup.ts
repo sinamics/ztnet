@@ -2,9 +2,9 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import { authenticator } from "otplib";
 import qrcode from "qrcode";
 import { prisma } from "~/server/db";
-import { compare } from "bcryptjs";
 import { ErrorCode } from "~/utils/errorCode";
 import { getActiveSession } from "~/lib/authSession";
+import { checkAccountPassword } from "~/server/api/services/accountPasswordService";
 import {
 	encrypt,
 	generateInstanceSecret,
@@ -56,9 +56,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 		return res.status(500).json({ error: ErrorCode.InternalServerError });
 	}
 
-	const isCorrectPassword = await compare(req.body.password, user.hash);
+	const passwordResult = await checkAccountPassword(user, req.body.password, res);
 
-	if (!isCorrectPassword) {
+	if (passwordResult === "too-many-attempts") {
+		return res.status(429).json({ error: ErrorCode.TooManyRequests });
+	}
+	if (passwordResult === "incorrect") {
 		return res.status(400).json({ error: ErrorCode.IncorrectPassword });
 	}
 
