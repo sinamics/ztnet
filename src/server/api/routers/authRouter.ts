@@ -1080,10 +1080,8 @@ export const authRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			return await ctx.prisma.aPIToken.delete({
-				where: {
-					id: input.id.toString(),
-					userId: ctx.session.user.id,
-				},
+				where: { id: input.id.toString() },
+				select: { id: true, name: true },
 			});
 		}),
 	deleteUserDevice: protectedProcedure

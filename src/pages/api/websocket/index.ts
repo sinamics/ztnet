@@ -91,12 +91,13 @@ const SocketHandler = async (req: NextApiRequest, res: NextApiResponseWithSocket
 
 			socket.on("subscribe:network", async ({ nwid }: { nwid?: string }) => {
 				if (!nwid || subscribed.has(nwid) || !userId) return;
+				// before the check, so a second click does not subscribe twice
+				subscribed.add(nwid);
 				try {
 					await checkNetworkAccess(ctx, nwid, Role.READ_ONLY);
 				} catch {
 					return; // no access → ignore silently
 				}
-				subscribed.add(nwid);
 				socket.join(networkRoom(nwid));
 				syncManager.acquire(io, ctx, nwid);
 			});
