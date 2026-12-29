@@ -10,7 +10,8 @@
 # Claude can only read files here: no shell, no edits, no web, no comments. It
 # returns a list of findings, each marked sure or maybe, and the last step puts
 # them on the lines. What it looks for is in .github/claude-review.md. Needs the
-# secret CLAUDE_CODE_OAUTH_TOKEN, made with `claude setup-token`.
+# secret CLAUDE_CODE_OAUTH_TOKEN, made with `claude setup-token`. The action
+# keeps the job's token in .git, so Claude can't read that folder.
 #
 # The comments come from the GitHub App in the secrets REVIEW_APP_ID and
 # REVIEW_APP_KEY. Without them, or if the app can't sign in, they come from
@@ -36,12 +37,14 @@ jobs:
           && github.event.pull_request.head.repo.full_name == github.repository)
         || (github.event_name == 'issue_comment'
           && github.event.issue.pull_request
+          && contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association)
           && startsWith(github.event.comment.body, '/review'))
       )
     runs-on: ubuntu-latest
     timeout-minutes: 40
     concurrency:
-      group: claude-review-${{ github.event.pull_request.number || github.event.issue.number }}
+      # The event is part of the name, so a push can't replace a waiting /review.
+      group: claude-review-${{ github.event_name }}-${{ github.event.pull_request.number || github.event.issue.number }}
       cancel-in-progress: false
     permissions:
       contents: read
@@ -153,6 +156,7 @@ jobs:
             --max-turns 120
             --permission-mode default
             --tools "Read,Grep,Glob"
+            --disallowedTools "Read(./.git/**)"
             --json-schema '{"type":"object","properties":{"findings":{"type":"array","items":{"type":"object","properties":{"path":{"type":"string"},"line":{"type":"integer","minimum":1},"certainty":{"type":"string","enum":["sure","maybe"]},"text":{"type":"string"},"reported":{"type":"boolean"}},"required":["path","line","certainty","text","reported"],"additionalProperties":false}},"summary":{"type":"string"}},"required":["findings","summary"],"additionalProperties":false}'
 
       # After the review, so Claude never runs next to this token.
