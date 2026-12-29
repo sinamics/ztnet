@@ -9,6 +9,7 @@ export const supportedLocales = [
 	"ru",
 	"de",
 	"it",
+	"lv",
 ];
 export const languageNames = {
 	default: "System",
@@ -23,4 +24,5 @@ export const languageNames = {
 	de: "German",
 	ua: "Ukrainian",
 	it: "Italiano",
+	lv: "Latviešu",
 };

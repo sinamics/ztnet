@@ -25,7 +25,18 @@ const LocaleRedirect = () => {
 		const userLanguage = navigator.language || navigator.languages?.[0] || "en";
 
 		// Map browser language codes to your supported locales
-		const supportedLocales = ["en", "fr", "no", "pl", "zh-tw", "zh", "es", "ru", "it"];
+		const supportedLocales = [
+			"en",
+			"fr",
+			"no",
+			"pl",
+			"zh-tw",
+			"zh",
+			"es",
+			"ru",
+			"it",
+			"lv",
+		];
 		const defaultLocale = "en";
 
 		// Language variant mappings for common browser language codes

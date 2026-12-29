@@ -1,0 +1,1618 @@
+{
+	"input": {
+		"enterToSave": "Nospiediet Enter, lai saglabātu"
+	},
+	"commonMenuTabs": {
+		"settings": "Iestatījumi",
+		"network": "Tīkls",
+		"webhooks": "Tīmekļa aizķeres",
+		"invites": "Uzaicinājumi",
+		"notification": "Paziņojumi"
+	},
+	"commonMenuTiles": {
+		"organizationSettings": "Organizācijas iestatījumi",
+		"invites": "Uzaicinājumi",
+		"pendingInvites": "Neapstiprinātie uzaicinājumi",
+		"members": "Dalībnieki",
+		"webhooks": "Tīmekļa aizķeres",
+		"activeWebhooks": "Aktīvās tīmekļa aizķeres"
+	},
+	"commonSpinners": {
+		"loading": "Ielādē...",
+		"Checking": "Pārbauda..."
+	},
+	"commonButtons": {
+		"confirm": "Apstiprināt",
+		"add": "Pievienot",
+		"change": "Mainīt",
+		"create": "Izveidot",
+		"submit": "Iesniegt",
+		"cancel": "Atcelt",
+		"delete": "Dzēst",
+		"remove": "Noņemt",
+		"update": "Atjaunināt",
+		"close": "Aizvērt",
+		"stash": "Arhivēt",
+		"yes": "Jā",
+		"imSure": "Jā, turpināt",
+		"generate": "Ģenerēt",
+		"addNetwork": "Izveidot tīklu",
+		"deleteNetwork": "Dzēst tīklu",
+		"moveNetwork": "Pārvietot tīklu",
+		"moveNetworkToOrganization": "Pārvietot tīklu uz organizāciju",
+		"leaveOrganization": "Pamest organizāciju",
+		"inviteUser": "Uzaicināt lietotāju",
+		"meta": "Metadati",
+		"users": "Lietotāji",
+		"kickUser": "Izslēgt lietotāju",
+		"deleteOrganization": "Dzēst organizāciju",
+		"userActions": "Lietotāja darbības",
+		"addWebhooks": "Pievienot tīmekļa aizķeres",
+		"options": "Opcijas",
+		"notes": "Piezīmes",
+		"save": "Saglabāt",
+		"settings": "Iestatījumi",
+		"resend": "Nosūtīt vēlreiz",
+		"enable2fa": "Ieslēgt 2FA",
+		"disable2fa": "Izslēgt 2FA",
+		"next": "Tālāk",
+		"back": "Atpakaļ",
+		"notification": "Paziņojumi",
+		"changeTemplate": "Mainīt veidni",
+		"reset": "Atiestatīt",
+		"saveChanges": "Saglabāt izmaiņas",
+		"selectAll": "Atlasīt visu",
+		"clearSelection": "Notīrīt atlasi"
+	},
+	"commonTable": {
+		"header": {
+			"name": "Nosaukums",
+			"description": "Apraksts",
+			"networkId": "Tīkla ID",
+			"members": "Dalībnieki",
+			"memberActTot": "Mezgli (aktīvi/kopā)",
+			"actions": "Darbības",
+			"role": "Loma",
+			"email": "E-pasts",
+			"authorized": "Autor.",
+			"id": "ID",
+			"created": "Izveidots",
+			"expires": "Derīgs līdz",
+			"networks": "Tīkli",
+			"lastseen": "Pēdējoreiz redzēts",
+			"group": "Grupa",
+			"account": "Konts",
+			"twoFactor": "2FA",
+			"ipAssignments": {
+				"header": "Pārvaldītā IP / latentums",
+				"notAssigned": "Nav piešķirta"
+			},
+			"physicalIp": {
+				"header": "Fiziskā IP",
+				"unknownValue": "Nezināma"
+			},
+			"conStatus": {
+				"header": "Statuss",
+				"toolTip": "Neizdevās izveidot tiešu savienojumu. Dati pašlaik tiek retranslēti caur ZeroTier serveriem ar lielāku latentumu",
+				"relayed": "RETRANSLĒTS",
+				"directLan": "Izveidots tiešs LAN savienojums",
+				"directWan": "Izveidots tiešs WAN savienojums",
+				"direct": "TIEŠS{version}",
+				"offline": "bezsaistē",
+				"online": "TIEŠSAISTĒ",
+				"controller": "KONTROLLERS",
+				"userOffline": "Lietotājs ir bezsaistē",
+				"userOnline": "Lietotājs ir tiešsaistē"
+			},
+			"status": "Statuss",
+			"personName": "Vārds",
+			"notations": "Anotācijas"
+		},
+		"search": {
+			"networkSearchPlaceholder": "Meklēt tīklu",
+			"searchUserPlaceholder": "Meklēt lietotāju"
+		},
+		"tableFooter": {
+			"show": "Rādīt",
+			"page": "Lapa",
+			"of": "no",
+			"all": "visus",
+			"firstPage": "Pirmā lapa",
+			"previousPage": "Iepriekšējā lapa",
+			"nextPage": "Nākamā lapa",
+			"lastPage": "Pēdējā lapa"
+		},
+		"cell": {
+			"Options": "Opcijas"
+		}
+	},
+	"commonToast": {
+		"updatedSuccessfully": "Veiksmīgi atjaunināts",
+		"addedSuccessfully": "Veiksmīgi pievienots",
+		"deletedSuccessfully": "Veiksmīgi dzēsts",
+		"errorOccurred": "Radās nezināma kļūda",
+		"organizationDeleted": "Organizācija veiksmīgi dzēsta",
+		"sentSuccessfully": "Veiksmīgi nosūtīts",
+		"copyToClipboard": {
+			"title": "kopēt starpliktuvē",
+			"success": "{element} nokopēts starpliktuvē"
+		},
+		"tokenCopied": "Marķieris nokopēts"
+	},
+	"sidebar": {
+		"navigation": "Sākums",
+		"dashboard": "Informācijas panelis",
+		"networks": "Lokālais kontrollers",
+		"ztCentral": "ZT Central",
+		"admin": "Administrēšana",
+		"settings": "Iestatījumi",
+		"mail": "E-pasts",
+		"users": "Lietotāji",
+		"notification": "Paziņojumi",
+		"controller": "ZT kontrollers",
+		"organization": "Organizācija",
+		"backuprestore": "Dublējumkopijas",
+		"activityLog": "Darbību žurnāls",
+		"account": "Konts",
+		"user-settings": "Lietotāja iestatījumi",
+		"logout": "Izrakstīties"
+	},
+	"authPages": {
+		"welcomeMessage": {
+			"slogan": "ZeroTier VPN ļauj droši un privāti savienot jūsu ierīces internetā neatkarīgi no tā, kur atrodaties. Izmantojiet ātrus un uzticamus savienojumus bez ierastajiem šķēršļiem, saglabājot savus datus drošībā un pieejamus."
+		},
+		"form": {
+			"name": "Vārds",
+			"namePlaceholder": "Ievadiet savu vārdu",
+			"email": "E-pasts",
+			"emailPlaceholder": "mail@example.com",
+			"password": "Parole",
+			"passwordPlaceholder": "Ievadiet paroli",
+			"confirmPassword": "Apstipriniet paroli",
+			"confirmPasswordPlaceholder": "Ievadiet paroli vēlreiz",
+			"forgotPassword": "Aizmirsāt paroli?",
+			"verify2FA": "Pārbaudīt 2FA",
+			"enter2FAcode": "Ievadiet 2FA kodu",
+			"signIn": "Pierakstīties",
+			"signInWith": "Pierakstīties ar {provider}",
+			"signUp": "Reģistrēties",
+			"invitationCode": "Uzaicinājuma kods",
+			"invitationCodePlaceholder": "Ievadiet uzaicinājuma kodu",
+			"sendMail": "Nosūtīt e-pastu",
+			"mfaRecoveryCode": "Atkopšanas kods",
+			"mfaRecoveryCodePlaceholder": "Ievadiet atkopšanas kodu",
+			"codeSixDigits": "Kodam jāsastāv tieši no 6 cipariem",
+			"goToLogin": "Doties uz pierakstīšanos"
+		},
+		"signin": {
+			"signInToAccount": "Pierakstieties savā kontā",
+			"or": "VAI",
+			"dontHaveAccount": "Vai jums nav konta?",
+			"getStarted": "Sāciet šeit!",
+			"havingIssues": "Vai radās problēmas?",
+			"oauthExclusiveButNotConfigured": "Ir atļauta tikai OAuth pierakstīšanās, bet OAuth nav konfigurēts. Lūdzu, sazinieties ar administratoru."
+		},
+		"signup": {
+			"signUpWithCredentials": "Izveidot kontu",
+			"haveAnAccount": "Vai jums jau ir konts?",
+			"login": "Pierakstieties!",
+			"invitationSignIn": "Pierakstieties ar kontu, uz kuru tika nosūtīts šis uzaicinājums, un jūs pievienosieties organizācijai."
+		},
+		"forgot": {
+			"forgotPasswordTitle": "Aizmirsta parole",
+			"forgotPasswordMessage": "Ja šāds konts pastāv, mēs nosūtīsim jums paroles atiestatīšanas saiti",
+			"backToLogin": "Atpakaļ uz pierakstīšanos"
+		},
+		"forgotReset": {
+			"forgotPasswordTitle": "Atiestatīt paroli",
+			"forgotPasswordMessage": "Lūdzu, ievadiet jauno paroli",
+			"backToLogin": "Atpakaļ uz pierakstīšanos"
+		},
+		"mfaRecovery": {
+			"mfaRecoveryTitle": "2FA atkopšana",
+			"mfaRecoveryMessage": "Mēs nosūtīsim jums norādījumus, kā atgūt piekļuvi kontam",
+			"backToLogin": "Atpakaļ uz pierakstīšanos"
+		},
+		"mfaRecoveryReset": {
+			"mfaRecoveryResetTitle": "2FA atkopšana",
+			"mfaRecoveryResetMessage": "Lūdzu, ievadiet savus pierakstīšanās datus un atkopšanas kodu",
+			"backToLogin": "Atpakaļ uz pierakstīšanos"
+		},
+		"emailVerification": {
+			"emailVerified": "E-pasta adrese apstiprināta",
+			"errorMessage": "Apstiprinot e-pasta adresi, radās kļūda.",
+			"successMessage": "Jūsu e-pasta adrese ir veiksmīgi apstiprināta.",
+			"redirectMessage": "Jūs automātiski novirzīs pēc {seconds, plural, one {# sekundes} other {# sekundēm}}.",
+			"goNowButton": "Doties tūlīt"
+		},
+		"passwordChangeRequired": {
+			"title": "Jānomaina parole",
+			"description": "Drošības nolūkos pirms lietotnes izmantošanas jums jānomaina parole.",
+			"formTitle": "Nomainiet paroli",
+			"submitButton": "Atjaunināt paroli",
+			"successMessage": "Parole veiksmīgi atjaunināta! Notiek novirzīšana...",
+			"updatingTitle": "Paroles atjaunināšana",
+			"updatingDescription": "Lūdzu, uzgaidiet, kamēr tiek atjaunināta parole un atsvaidzināta sesija.",
+			"note": "Kamēr parole nav nomainīta, citas lietotnes sadaļas nav pieejamas."
+		},
+		"twoFactorRequired": {
+			"title": "Iestatiet divfaktoru autentifikāciju",
+			"description": "Administrators pieprasa divfaktoru autentifikāciju. Lai turpinātu, iestatiet to."
+		},
+		"toast": {
+			"passwordResetLinkSent": "Ja šāds konts pastāv, uz jūsu e-pastu ir nosūtīta paroles atiestatīšanas saite",
+			"mfaResetSent": "Ja šāds konts pastāv, uz jūsu e-pastu ir nosūtīti 2FA atiestatīšanas norādījumi",
+			"passwordReset": "Parole ir atiestatīta",
+			"tooManyRequests": "Pārāk daudz pieprasījumu. Lūdzu, vēlāk mēģiniet vēlreiz",
+			"incorrectCode": "Nepareizs kods. Lūdzu, mēģiniet vēlreiz",
+			"incorrectPassword": "Nepareiza parole"
+		}
+	},
+	"networks": {
+		"loading": "Ielādē",
+		"title": "Tīkli",
+		"description": "VPN tīkli",
+		"unlinkedNetworks": {
+			"title": "{amount, plural, zero {Kontrollerā ir reģistrēti # nepiešķirtu tīklu.} one {Kontrollerā ir reģistrēts # nepiešķirts tīkls.} other {Kontrollerā ir reģistrēti # nepiešķirti tīkli.}}",
+			"navigate": "Atvērt kontrolleru"
+		},
+		"noNetworksMessage": "Vēl nav izveidots neviens tīkls. Izveidojiet pirmo, un tas parādīsies šeit.",
+		"personalNetworksDisabled": "Administrators ir atspējojis personiskos tīklus. Veidojiet tīklus organizācijā.",
+		"networkActionModal": {
+			"modalTitle": "Tīkla <span>{networkName}</span> opcijas",
+			"moveNetwork": {
+				"title": "Pārvietot tīklu",
+				"description": "ID ir redzams organizācijas URL adresē.",
+				"warningText": "<strong>Brīdinājums:</strong> tīkls un visi tā dalībnieki tiks pārvietoti uz izvēlēto organizāciju. Šī darbība ir neatgriezeniska. Pirms turpināt, rūpīgi pārbaudiet organizācijas ID.<br></br>Pārliecinieties arī, vai jums ir rakstīšanas atļaujas organizācijā, uz kuru pārvietojat tīklu."
+			},
+			"deleteNetwork": {
+				"title": "Dzēst tīklu",
+				"description": "Tīkls tiks neatgriezeniski dzēsts kopā ar visiem saistītajiem datiem.",
+				"warningText": "<strong>Brīdinājums:</strong> šī darbība neatgriezeniski dzēsīs tīklu un visus tā dalībniekus, iestatījumus un datus. To nevar atsaukt. Pirms dzēšanas pārliecinieties, vai nepieciešamajai informācijai ir izveidota dublējumkopija."
+			},
+			"listOfOrganizations": "Organizāciju saraksts",
+			"selectOrganization": "Izvēlieties organizāciju"
+		},
+		"centralTitle": "ZT Central tīkli"
+	},
+	"networkById": {
+		"loading": "Ielādē...",
+		"errorSteps": {
+			"step1": "Pārbaudiet, vai ZeroTier konteiners darbojas",
+			"step2": "Ja šajā datorā darbojas citi ZeroTier procesi, apturiet tos, jo tie var izraisīt konfliktus."
+		},
+		"networkId": "Tīkla ID:",
+		"networkName": "Tīkla nosaukums:",
+		"addDescription": "Pievienot aprakstu",
+		"descriptionPlaceholder": "Apraksts",
+		"networkStart": "Tīkla sākums:",
+		"notSet": "nav iestatīts",
+		"networkEnd": "Tīkla beigas:",
+		"networkCidr": "Tīkla CIDR:",
+		"networkSettings": "Tīkla iestatījumi",
+		"networkMembers": "Tīkla dalībnieki",
+		"noMembersInformation": {
+			"title": "Šim tīklam nav dalībnieku. Instalēšanas norādījumi ir redzami tālāk",
+			"installZerotier": "Instalēt ZeroTier",
+			"joinNetwork": "Pievienoties tīklam"
+		},
+		"networkMembersAlert": {
+			"message": "Pievienojieties šim tīkla ID, un ierīce automātiski parādīsies sarakstā"
+		},
+		"viewStashedMembers": "Skatīt arhivētos dalībniekus",
+		"networkActions": "Tīkla darbības",
+		"deleteNetwork": {
+			"title": "Dzēst tīklu {networkName}",
+			"description": "Vai tiešām vēlaties dzēst šo tīklu? Šo darbību nevar atsaukt, un visi tīkla dalībnieki tiks dzēsti",
+			"yesAction": "Jā, dzēst",
+			"noAction": "Nē, paturēt"
+		},
+		"privatePublicSwitch": {
+			"accessControllMessage": "{authType, select, private {Jūsu tīkls tagad ir privāts} other {Jūsu tīkls tagad ir publisks. Lūdzu, izmantojiet to piesardzīgi!}}",
+			"privateCardTitle": "Privāts",
+			"privateCardContent": "Katrs lietotājs jāautorizē tīkla administratoram.",
+			"publicCardTitle": "Publisks",
+			"publicCardContent": "Visi lietotāji var pievienoties šim tīklam bez autorizācijas",
+			"loading": "Ielādē"
+		},
+		"networkIpAssignments": {
+			"header": "IP piešķiršana",
+			"tabs": {
+				"ipv4": "IPv4",
+				"ipv6": "IPv6",
+				"mtu": "MTU"
+			},
+			"ipv6": {
+				"rfc4193Label": "ZeroTier RFC4193 (/128 katrai ierīcei)",
+				"plane6Label": "ZeroTier 6PLANE (maršrutējams /80 katrai ierīcei)",
+				"rfc4193Updated": "RFC4193 atjaunināts",
+				"plane6Updated": "6PLANE atjaunināts"
+			},
+			"ipv4": {
+				"duplicateIpNotification": {
+					"title": "{count, plural, zero {Atrasti vēl # tīklu ar tādu pašu apakštīklu.} one {Atrasts vēl # tīkls ar tādu pašu apakštīklu.} other {Atrasti vēl # tīkli ar tādu pašu apakštīklu.}}",
+					"modal": {
+						"title": "Atrasts apakštīkla dublikāts",
+						"description": "Tālāk norādītajiem tīkliem ir tāds pats apakštīkls kā pašreizējam tīklam ({name}). Tā var nebūt problēma, taču, ja no viena datora izveidosiet savienojumu ar abiem tīkliem, var rasties IP adrešu konflikti un savienojamības problēmas."
+					}
+				},
+				"please_enter_valid_ip_range": "Lūdzu, ievadiet derīgu IP diapazonu",
+				"ip_range_already_exists": "Šāds IP diapazons jau pastāv",
+				"auto_assign_from_range": "Automātiski piešķirt no diapazona",
+				"easy": "Vienkārši",
+				"advanced": "Detalizēti",
+				"delete_ip_assignment": "Dzēst IP piešķīrumu",
+				"range_start": "Diapazona sākums",
+				"range_start_placeholder": "192.168.168.1",
+				"range_end": "Diapazona beigas",
+				"range_end_placeholder": "192.168.168.254",
+				"submit": "Iesniegt",
+				"confirmationModal": {
+					"title": "Apstiprināt IP piešķīruma maiņu",
+					"description": "Vai tiešām vēlaties piešķirt šo IP diapazonu? Tiks dzēsti visi šī tīkla pārvaldītie maršruti."
+				},
+				"deleteConfirmation": {
+					"title": "Dzēst IP piešķīrumu",
+					"description": "Vai tiešām vēlaties dzēst šo IP piešķīrumu? IP diapazons tiks noņemts no tīkla."
+				},
+				"addConfirmation": {
+					"title": "Pievienot IP piešķīrumu",
+					"description": "Vai tiešām vēlaties pievienot šo IP diapazonu? Tīklam tiks pievienots jauns IP diapazons."
+				},
+				"changeTo": "Mainīt uz: {cidr}"
+			},
+			"mtu": {
+				"title": "MTU (maksimālā pārraides vienība)",
+				"description": "Šis iestatījums nosaka lielāko paketes izmēru, ko var pārraidīt tīklā. MTU vērtības maiņa var ietekmēt tīkla veiktspēju un efektivitāti. ",
+				"acceptedValue": "Pieļaujamās vērtības ir no 1280 līdz 10000"
+			}
+		},
+		"networkRoutes": {
+			"table": {
+				"destination": "Galamērķis",
+				"via": "Caur",
+				"nodeName": "Mezgla nosaukums",
+				"notes": "Piezīmes"
+			},
+			"managedRoutesTitle": "Pārvaldītie maršruti",
+			"noManagedRoutesTitle": "Nav definēts neviens pārvaldītais maršruts.",
+			"noManagedRoutesDescription1": "Bez atbilstoša maršruta ierīces nesaņems IP adresi.",
+			"noManagedRoutesDescription2": "Ja jums nav īpašu prasību, izmēģiniet automātiskās IPv4 piešķiršanas vienkāršo režīmu.",
+			"destinationPlaceholder": "Galamērķis",
+			"viaPlaceholder": "Caur",
+			"notesPlaceholder": "Noklikšķiniet, lai pievienotu piezīmes",
+			"destinationInputLabel": "Galamērķis",
+			"destinationInputDescription": "Ievadiet galamērķa tīkla adresi CIDR pierakstā",
+			"viaInputLabel": "Caur",
+			"viaInputDescription": "Ievadiet nākamā maršrutētāja IP adresi. Atstājiet tukšu, ja galamērķis ir lokālais LAN tīkls"
+		},
+		"networkDns": {
+			"DNS": "DNS",
+			"requiresZeroTierVersion": "Nepieciešama ZeroTier versija 1.6.",
+			"clearDNS": "Notīrīt DNS",
+			"searchDomain": "Meklēšanas domēns",
+			"serverAddress": "Servera adrese",
+			"submit": "Iesniegt",
+			"servers": "Serveri",
+			"addressAndDomainRequired": "Jānorāda adrese un domēns"
+		},
+		"networkMulticast": {
+			"Multicast": "Multiraide",
+			"MulticastRecipientLimit": "Multiraides saņēmēju limits",
+			"Submit": "Iesniegt",
+			"EnableBroadcast": "Ieslēgt apraidi",
+			"NumberPlaceholder": "Skaits",
+			"MulticastUpdatedSuccessfully": "Multiraide veiksmīgi atjaunināta"
+		},
+		"networkMembersTable": {
+			"searchPlaceholder": "Meklēt...",
+			"optionModalTitle": "Dalībnieka opcijas:",
+			"notesModalTitle": "Piezīmes par dalībnieku",
+			"notesPlaceholder": "Pievienojiet piezīmes par šo dalībnieku (ierīces dati, atrašanās vieta, kontakti...)",
+			"notesReadOnly": "Šīs piezīmes varat tikai lasīt.",
+			"notesNoAccess": "Jums nav piekļuves dalībnieku piezīmēm.",
+			"tableRow": {
+				"updateName": "Mainīt nosaukumu",
+				"updateDescription": "Pievienot aprakstu"
+			},
+			"toggles": {
+				"showExtendedView": "Izvērstais skats",
+				"hideExtendedView": "Kompaktais skats"
+			},
+			"toastMessages": {
+				"memberNameUpdated": "Dalībnieka nosaukums veiksmīgi atjaunināts"
+			},
+			"unauthorizedRowMessage": "Neautorizēta piekļuve",
+			"tableFooter": {
+				"RowsPerPage": "Rindas lapā",
+				"Of": "no"
+			},
+			"search": {
+				"placeholder": "Meklēt..."
+			}
+		},
+		"deletedNetworkMembersTable": {
+			"buttons": {
+				"viewStashedMembers": "Skatīt arhivētos dalībniekus",
+				"viewPermanentlyDeletedMembers": "Skatīt neatgriezeniski dzēstos dalībniekus",
+				"deleteAll": "Dzēst visus arhivētos ({count})",
+				"remove": "Noņemt",
+				"reactivate": "Atkārtoti aktivizēt",
+				"forceDelete": "Dzēst piespiedu kārtā"
+			},
+			"bulkDelete": {
+				"modalTitle": "Vai dzēst visus arhivētos dalībniekus?",
+				"modalDescription": "Visi arhivētie dalībnieki ({count}) tiks neatgriezeniski dzēsti. Tie paliks ZeroTier kontrollerā, taču būs paslēpti un vairs neparādīsies kā jauni pievienošanās pieprasījumi.",
+				"modalWarning": "Vēlāk varēsiet tos atkārtoti aktivizēt neatgriezeniski dzēsto dalībnieku sarakstā."
+			},
+			"remove": {
+				"modalTitle": "Vai pilnībā noņemt {id}?",
+				"modalDescription": "Dalībnieks un tā piezīmes tiks noņemti no ZeroTier kontrollera un datubāzes. Ja ierīce joprojām mēģinās pievienoties tīklam, tā parādīsies kā jauns pievienošanās pieprasījums."
+			},
+			"status": {
+				"stashed": "arhivēts",
+				"deleted": "dzēsts"
+			},
+			"forceDelete": {
+				"modalTitle": "Vai dzēst {id} piespiedu kārtā?",
+				"modalDescription": "Dalībnieks tiks paslēpts un vairs neparādīsies kā jauns pievienošanās pieprasījums. Vēlāk varēsiet to atkārtoti aktivizēt neatgriezeniski dzēsto dalībnieku sarakstā."
+			}
+		},
+		"inviteMemberByMail": {
+			"title": "E-pasts",
+			"labelText": "Nosūtīt pievienošanās norādījumus e-pastā",
+			"placeholder": "ztnet@example.com",
+			"buttonText": "Uzaicināt",
+			"loadingText": "Ielādē...",
+			"successMessage": "Uzaicinājuma e-pasts ir nosūtīts uz {email}",
+			"errorMessage": {
+				"unknownError": "Radās nezināma kļūda"
+			}
+		},
+		"addMemberById": {
+			"labelText": "Pievienojiet dalībnieku manuāli. Tā var arī atjaunot dzēstu dalībnieku.",
+			"memberIdInput": "Dalībnieka ID",
+			"placeholder": "10 hex cipari",
+			"submitButton": "Pievienot",
+			"error": {
+				"unknown": "Radās nezināma kļūda"
+			}
+		},
+		"memberOptionModal": {
+			"header": {
+				"created": "Izveidots"
+			},
+			"loading": {
+				"text": "Ielādē..."
+			},
+			"handleSumbit": {
+				"errorAssigned": "IP adrese {target} jau ir piešķirta",
+				"errorNotValidIp": "{target} nav derīga IP adrese"
+			},
+			"ipAssignment": {
+				"header": "IP piešķiršana",
+				"description": "Pievienojiet vai noņemiet šī dalībnieka IP adresi."
+			},
+			"memberDescription": {
+				"header": "Apraksts",
+				"description": "Pievienojiet aprakstu, kas palīdzēs atpazīt šo dalībnieku",
+				"placeholder": "Dalībnieka apraksts..."
+			},
+			"deleteIpAssignment": {
+				"title": "Dzēst IP piešķīrumu"
+			},
+			"addressInput": {
+				"label": "Adrese"
+			},
+			"addButton": {
+				"text": "Pievienot"
+			},
+			"allowEthernetBridging": {
+				"header": "Atļaut Ethernet tilta režīmu",
+				"description": "Tilta režīmam ierīcē nepieciešama papildu iestatīšana. Plašāka informācija ir pieejama rokasgrāmatā un zināšanu bāzē. Mobilās ierīces nevar darboties kā tilti."
+			},
+			"doNotAutoAssignIPs": {
+				"header": "Nepiešķirt IP adreses automātiski",
+				"description": "Šim dalībniekam IP adreses netiks piešķirtas automātiski."
+			},
+			"capabilities": {
+				"header": "Iespējas:"
+			},
+			"tags": {
+				"header": "Birkas:"
+			},
+			"anotation": {
+				"header": "Anotācija",
+				"description": "Pievienojiet anotācijas, lai dalībniekus būtu vieglāk sakārtot",
+				"placeholder": "Pievienot anotāciju"
+			}
+		},
+		"networkHelp": {
+			"title": "Palīdzība par tīklu",
+			"networkID": "Tīkla ID",
+			"networkIDText": "Globāli unikāls 16 ciparu tīkla ID. Pašlaik to nevar mainīt.",
+			"networkName": "Tīkla nosaukums",
+			"networkNameText": "Lietotāja izvēlēts īss tīkla nosaukums, ko redz dalībnieki. Iesakām izmantot, piemēram, domēna nosaukumu (zerotier.com) vai e-pasta adresi.",
+			"accessControl": "Piekļuves kontrole",
+			"accessControlText": "Kā tiek kontrolēta dalība tīklā? Atstājiet noklusējuma iestatījumu, ja vien nevēlaties izveidot pilnīgi atvērtu tīklu testēšanai, spēlēm vai līdzīgam nolūkam.",
+			"multicastRecipientLimit": "Multiraides saņēmēju limits",
+			"multicastRecipientLimitText": "Lielākais saņēmēju skaits, kas var saņemt Ethernet multiraidi vai apraidi. Ja saņēmēju ir vairāk, paziņojumu saņems nejauši izvēlēta to daļa. Lielāka vērtība padara multiraidi lielos tīklos uzticamāku, bet patērē vairāk joslas platuma.",
+			"multicastRecipientLimitText2": "Vērtība 0 izslēdz multiraidi. Ņemiet vērā, ka bez multiraides darbosies tikai IPv6 ar NDP emulāciju (RFC4193 vai 6PLANE adresācijas režīms) vai citi protokoli, kas izmanto tikai uniraidi.",
+			"managedRoutes": "Pārvaldītie maršruti",
+			"managedRoutesText": "IPv4 maršruti, ko publicēt tīkla dalībniekiem. Ar tiem var izveidot maršrutus uz citiem tīkliem caur ZeroTier tīkla vārtejām. Drošības nolūkos vairums klientu neizmanto noklusējuma maršrutus un maršrutus, kas pārklājas ar publisko IP adrešu telpu, ja vien lietotājs to nav īpaši atļāvis. Publiskie IP diapazoni ir atzīmēti ar ikonu:",
+			"ipv4AutoAssign": "Automātiska IPv4 piešķiršana",
+			"ipv4AutoAssignText": "IPv4 diapazons, no kura automātiski piešķirt IP adreses. Adreses tiek piešķirtas tikai tad, ja tās ietilpst arī definētā maršrutā. Vienkāršajā režīmā lietotājs izvēlas IP diapazonu, un maršruts un adrešu kopa tiek izveidoti automātiski.",
+			"dnsPush": "DNS nosūtīšana klientiem",
+			"dnsPushText1": "Nepieciešama ZeroTier versija 1.6 vai jaunāka.",
+			"dnsPushText2": "Vecākas ZeroTier versijas šos iestatījumus ignorē.",
+			"dnsPushText3": "Operētājsistēmās macOS, iOS, Windows un Android ZeroTier var automātiski pievienot DNS serverus noteiktam domēnam. ZeroTier neizveido un neuztur DNS serveri. Tas jānodrošina jums.",
+			"dnsPushText4": "Ja kā meklēšanas domēnu norādīsiet zt.example.com un kā servera adresi 10.147.20.1, dators vaicās serverim 10.147.20.1 to resursdatoru IP adreses, kuru nosaukumi beidzas ar zt.example.com.",
+			"dnsPushText5": "Tas jāieslēdz katrā klientā ar opciju allowDNS. Lietotāja saskarnē izvēles rūtiņa ir katra tīkla detalizētajā informācijā blakus rūtiņai Allow Managed."
+		},
+		"memberNotInDatabase": "Dalībnieka nav datubāzē. Lūdzu, vispirms to autorizējiet",
+		"deleteAnnotation": "Dzēst anotāciju",
+		"deauthorizeConfirmation": "Vai tiešām vēlaties atsaukt šī dalībnieka autorizāciju?",
+		"flags": "Karodziņi",
+		"networkMtu": {
+			"placeholder": "Noklusējums: {value}"
+		}
+	},
+	"memberStatusLog": {
+		"title": "Žurnāli",
+		"memberTitle": "Statusa žurnāls",
+		"description": "Šī tīkla dalībnieku savienojuma statusa izmaiņas, kas periodiski nolasītas no kontrollera. Īsi pārtraukumi starp divām nolasīšanas reizēm netiek reģistrēti.",
+		"memberDescription": "Šī dalībnieka savienojuma statusa izmaiņas, kas periodiski nolasītas no kontrollera.",
+		"columns": {
+			"time": "Laiks",
+			"member": "Dalībnieks",
+			"change": "Izmaiņas",
+			"physicalAddress": "Fiziskā adrese"
+		},
+		"status": {
+			"OFFLINE": "Bezsaistē",
+			"DIRECT": "Tiešs",
+			"RELAY": "Retranslēts"
+		},
+		"changedTo": "mainīts uz",
+		"filters": {
+			"member": "Dalībnieks",
+			"allMembers": "Visi dalībnieki",
+			"status": "Jaunais statuss",
+			"allStatuses": "Visi statusi",
+			"includeConnectionChanges": "Iekļaut pārejas starp tiešu un retranslētu savienojumu",
+			"network": "Tīkls",
+			"allNetworks": "Visi tīkli",
+			"address": "Mezgla adrese",
+			"addressPlaceholder": "abcdef1234"
+		},
+		"empty": "Vēl nav reģistrētas statusa izmaiņas.",
+		"emptyFiltered": "Filtriem neatbilst nevienas statusa izmaiņas.",
+		"noNetwork": "Nav neviena tīkla dalībnieks",
+		"pagination": {
+			"range": "{from}.–{to}. no {total}",
+			"page": "{page}. lapa no {pages}",
+			"previous": "Iepriekšējā",
+			"next": "Nākamā",
+			"pageOnly": "{page}. lapa"
+		}
+	},
+	"notes": {
+		"label": "Piezīmes:",
+		"networkTitle": "Piezīmes par tīklu",
+		"networkPlaceholder": "Pievienojiet piezīmes par šo tīklu (nolūks, maršruti, no tā atkarīgās vietas...)",
+		"networkNoAccess": "Jums nav piekļuves tīkla piezīmēm.",
+		"organizationTitle": "Piezīmes par organizāciju",
+		"organizationPlaceholder": "Pievienojiet piezīmes par šo organizāciju (atbalsta kontaktpersona, apkopes laiks, vienošanās...)",
+		"organizationNoAccess": "Jums nav piekļuves organizācijas piezīmēm.",
+		"userTitle": "Piezīmes par lietotāju",
+		"userPlaceholder": "Pievienojiet piezīmes par šo lietotāju (pienākumi, piekļuves iemesls...). Tās redz tikai administratori.",
+		"userOwnAccount": "Piezīmes par savu kontu nevar skatīt.",
+		"transferWarning": "Šim tīklam ir piezīmes. Tās varēs lasīt organizācijas dalībnieki ar lomu USER vai augstāku.",
+		"transferClear": "Pārvietojot notīrīt tīkla piezīmes"
+	},
+	"admin": {
+		"settings": {
+			"application": {
+				"title": "Lietotne",
+				"description": "Pielāgojiet lietotnes izskatu un darbību sava zīmola vajadzībām",
+				"enablePersonalNetworks": "Atļaut personiskos tīklus",
+				"enablePersonalNetworksDescription": "Ļauj lietotājiem veidot tīklus ārpus organizācijas. Ja opcija ir izslēgta, esošie personiskie tīkli turpina darboties.",
+				"siteName": "Vietnes nosaukums"
+			},
+			"publicPages": {
+				"sectionTitle": "Publiskās lapas",
+				"description": "Pielāgojiet pierakstīšanās un reģistrācijas lapu tekstu savam zīmolam vai sniedziet lietotājiem norādījumus.",
+				"titleLabel": "Virsraksts",
+				"titlePlaceholder": "Ierakstiet virsrakstu...",
+				"contentLabel": "Saturs",
+				"contentPlaceholder": "Ierakstiet kaut ko..."
+			},
+			"memberStatusLog": {
+				"title": "Dalībnieku statusa žurnāls",
+				"description": "Saglabā vēsturi par to, kad tīkla dalībnieki ir bijuši tiešsaistē vai bezsaistē. ZeroTier šādus datus neglabā, tāpēc ZTNET periodiski nolasa kontrollera datus un reģistrē visas pamanītās izmaiņas. Žurnāls ir redzams katra tīkla lapā un tālāk šajā lapā.",
+				"enable": "Ieslēgt dalībnieku statusa žurnālu",
+				"enableDescription": "Pēc noklusējuma izslēgts. Kamēr žurnāls ir izslēgts, dati netiek nolasīti un glabāti un sadaļa „Žurnāli” visiem lietotājiem ir paslēpta.",
+				"stateOn": "Ieslēgts",
+				"stateOff": "Izslēgts",
+				"retention": {
+					"label": "Glabāšanas ilgums",
+					"description": "Vecāki notikumi tiek dzēsti automātiski. No {min} līdz {max} dienām.",
+					"value": "{days, plural, zero {# dienu} one {# diena} other {# dienas}}",
+					"invalid": "Glabāšanas ilgumam jābūt veselam skaitlim no {min} līdz {max} dienām."
+				},
+				"interval": {
+					"label": "Nolasīšanas intervāls",
+					"description": "Cik bieži kontrolleram tiek pieprasīts dalībnieku statuss. No {min} līdz {max} sekundēm.",
+					"value": "{seconds, plural, zero {# sekunžu} one {# sekunde} other {# sekundes}}",
+					"invalid": "Nolasīšanas intervālam jābūt veselam skaitlim no {min} līdz {max} sekundēm."
+				},
+				"connectionChanges": {
+					"label": "Reģistrēt pārejas starp tiešu un retranslētu savienojumu",
+					"description": "Pēc noklusējuma izslēgta. Kamēr opcija ir izslēgta, tiek saglabātas tikai pārejas uz bezsaisti un no tās, tāpēc žurnāls ir neliels. Ieslēdziet opciju, lai reģistrētu arī dalībnieka pārejas starp tiešu un retranslētu savienojumu."
+				},
+				"limits": {
+					"title": "Ko žurnāls rāda un ko ne",
+					"sampled": "Statuss tiek nolasīts no kontrollera ar iepriekš norādīto intervālu. Tas rāda paša kontrollera savienojumu ar dalībnieku, nevis dalībnieku savstarpējos savienojumus.",
+					"shortDrops": "Izmaiņas tiek saglabātas, ja tās ir redzamas divās secīgās nolasīšanas reizēs. Par divām nolasīšanas reizēm īsāks pārtraukums netiek reģistrēts, tāpat kā viena tukša atbilde no kontrollera, kas tiek restartēts.",
+					"lateOffline": "Pāreja bezsaistē tiek reģistrēta ar aizkavi. Kontrollers patur dalībnieku savienojumu sarakstā vēl vairākas minūtes pēc tā pazušanas, tāpēc bezsaistes notikums ir vēlāks par faktisko pārtraukumu.",
+					"relay": "Retranslēts savienojums ir pieņēmums, kas balstās uz kontrollera datiem, tāpēc pārejas starp tiešu un retranslētu savienojumu var būt neprecīzas. Tās tiek saglabātas tikai tad, ja ir ieslēgta iepriekšējā opcija.",
+					"localOnly": "Žurnāls aptver tikai lokālā kontrollera tīklus. ZeroTier Central tīkliem nav statusa datu."
+				},
+				"instanceLog": {
+					"sectionTitle": "Dalībnieku statusa žurnāls visiem tīkliem",
+					"title": "Visi tīkli",
+					"description": "Visu šī kontrollera dalībnieku statusa izmaiņas. Tīklu lapās ir redzams tas pats žurnāls, bet tikai par attiecīgā tīkla dalībniekiem."
+				},
+				"clear": {
+					"button": "Notīrīt žurnālu",
+					"title": "Notīrīt dalībnieku statusa žurnālu",
+					"description": "Tiks dzēstas visas saglabātās statusa izmaiņas visos tīklos. Šo darbību nevar atsaukt."
+				},
+				"cleared": "Dzēsto notikumu skaits: {count}"
+			},
+			"maxCharacters": "Maksimālais rakstzīmju skaits: {count}"
+		},
+		"mail": {
+			"mailSMTP": "E-pasta SMTP",
+			"senderSettings": "Sūtītāja iestatījumi",
+			"smtpServer": "SMTP serveris",
+			"authentication": "Autentifikācija",
+			"security": "Drošība",
+			"emailTemplates": "E-pasta veidnes",
+			"smtpHost": "SMTP resursdators",
+			"smtpPort": "SMTP ports",
+			"portInvalid": "Portam jābūt no 1 līdz 65535",
+			"portUncommon": "Neierasts ports. Biežāk izmantotie SMTP porti: 25, 465, 587, 2525",
+			"senderEmail": "Sūtītāja e-pasts",
+			"mailPlaceholder": "mail@example.com",
+			"senderName": "Sūtītāja vārds",
+			"senderNamePlaceholder": "ZTNET",
+			"encryption": "Šifrēšana",
+			"encryptionNone": "Nav",
+			"encryptionSSL": "SSL/TLS",
+			"encryptionSTARTTLS": "STARTTLS",
+			"encryptionDescription": "Izmantojiet SSL/TLS ar portu 465 vai STARTTLS ar portu 25/587",
+			"sendTestEmail": "Nosūtīt testa e-pastu",
+			"testEmailSent": "Testa e-pasts veiksmīgi nosūtīts",
+			"saveSettings": "Saglabāt iestatījumus",
+			"settingsSaved": "Iestatījumi veiksmīgi saglabāti",
+			"unsavedChanges": "Jums ir nesaglabātas izmaiņas",
+			"useAuthentication": "Izmantot autentifikāciju",
+			"useAuthenticationDescription": "Ieslēdziet, ja SMTP serveris pieprasa lietotājvārdu un paroli.",
+			"username": "Lietotājvārds",
+			"password": "Parole",
+			"clearPassword": "Notīrīt paroli",
+			"passwordWillBeCleared": "Saglabājot parole tiks notīrīta",
+			"verifyCertificate": "Pārbaudīt SSL sertifikātu",
+			"verifyCertificateDescription": "Izslēdziet tikai pašparakstītiem sertifikātiem. Varat arī atstāt pārbaudi ieslēgtu un tālāk pievienot savu CA vai pašparakstīto servera sertifikātu.",
+			"caCertificate": "Pielāgots CA vai servera sertifikāts",
+			"caCertificateDescription": "Neobligāts, PEM formātā. Tiek izmantots tikai e-pastam papildus publiskajām CA. Ja sertifikātu ir parakstījusi privāta CA, pievienojiet šīs CA sertifikātu. SMTP resursdatoram jābūt norādītam servera sertifikātā.",
+			"caCertificateFile": "Ielādēt no faila",
+			"caCertificateRemove": "Noņemt sertifikātu",
+			"caCertificateRemoved": "Saglabājot sertifikāts tiks noņemts",
+			"caCertificateSubject": "Subjekts",
+			"caCertificateIssuer": "Izdevējs",
+			"caCertificateExpires": "Derīgs līdz",
+			"caCertificateFingerprint": "SHA-256 pirkstu nospiedums",
+			"caCertificateExpired": "Šim sertifikātam ir beidzies derīguma termiņš, un tas tiks noraidīts.",
+			"caCertificateNeedsIssuer": "Nav pievienots tās CA sertifikāts, kas izdevusi šo sertifikātu, vai kādas augstākas CA sertifikāts. Pievienojiet to, ja vien to nenosūta jūsu pasta serveris.",
+			"caCertificateHostMismatch": "SMTP resursdators {host} nav norādīts šajā sertifikātā, tāpēc sūtīšana neizdosies. Izmantojiet sertifikātā norādītu resursdatora nosaukumu vai IP adresi.",
+			"caCertificateHostMismatchPossible": "Ja šis ir paša pasta servera sertifikāts, sūtīšana neizdosies, jo tajā nav norādīts SMTP resursdators {host}. Ja tas ir CA sertifikāts, ar kuru parakstīts servera sertifikāts, šo brīdinājumu varat ignorēt.",
+			"useSSL": "Izmantot SSL",
+			"smtpRequireTLS": "Pārbaudīt SSL sertifikātu",
+			"smtpRequireTLSDescription": "Pieprasīt derīgus SSL/TLS sertifikātus. Izslēdziet tikai tad, ja izmantojat pašparakstītus sertifikātus.",
+			"inviteUserTemplate": "Lietotāja uzaicinājuma veidne",
+			"emailVerificationTemplate": "E-pasta adreses apstiprināšanas veidne",
+			"forgotPasswordTemplate": "Aizmirstas paroles veidne",
+			"notificationTemplate": "Paziņojuma veidne",
+			"organizationInviteTemplate": "Organizācijas uzaicinājuma veidne",
+			"newDeviceNotificationTemplate": "Jaunas ierīces paziņojuma veidne",
+			"deviceIpChangeNotificationTemplate": "Ierīces IP adreses maiņas paziņojuma veidne",
+			"templates": {
+				"availableTags": "Pieejamās birkas:",
+				"subject": "Temats",
+				"inputPlaceholderSubject": "Temats",
+				"htmlBody": "HTML saturs",
+				"textareaPlaceholderBody": "E-pasta veidne",
+				"saveTemplateButton": "Saglabāt veidni",
+				"resetButton": "Atiestatīt",
+				"sendTestMailButton": "Nosūtīt testa e-pastu",
+				"sendTestMailButtonLoading": "Notiek apstrāde...",
+				"errorFields": "Lūdzu, aizpildiet visus laukus",
+				"successToastMailSent": "E-pasts nosūtīts",
+				"successToastTemplateSaved": "Veidne saglabāta"
+			},
+			"actionRequired": "Nepieciešama rīcība"
+		},
+		"users": {
+			"authentication": {
+				"header": "Autentifikācija",
+				"enableUserRegistration": "Vai atļaut lietotāju reģistrāciju?",
+				"enableUserRegistrationDescription": "Sākumlapā lietotājiem būs pieejama reģistrācijas poga.",
+				"requireTwoFactor": "Pieprasīt divfaktoru autentifikāciju",
+				"requireTwoFactorDescription": "Lietotājiem bez 2FA, arī administratoriem, tā jāiestata, pirms viņi var izmantot ZTNET. Tas neattiecas uz lietotājiem, kuri pierakstās tikai ar OAuth.",
+				"oauthExclusiveLoginEnabled": "Ir atļauta tikai OAuth pierakstīšanās.",
+				"oauthExclusiveLoginDescription": "Lietotāji var autentificēties tikai ar OAuth. Reģistrācijas veidlapa ir paslēpta neatkarīgi no tālāk norādītā reģistrācijas iestatījuma.",
+				"oauthAllowNewUsers": "Jauni lietotāji var reģistrēties ar OAuth.",
+				"oauthExistingUsersOnly": "Ar OAuth var pierakstīties tikai esošie lietotāji.",
+				"generateInvitation": {
+					"header": "Ģenerēt uzaicinājuma saiti",
+					"description": "Ģenerējiet drošas uzaicinājuma saites, ar kurām jauni lietotāji var reģistrēties jūsu ZTNET sistēmā.",
+					"secretMessageLabel": "Reģistrējoties lietotājam būs jāievada šis teksts (lielie un mazie burti ir jāievēro)",
+					"secretMessagePlaceholder": "Pievienot slepeno tekstu",
+					"expireTimeLabel": "Pēc šī laika uzaicinājuma saite vairs nebūs derīga",
+					"expireTimePlaceholder": "Derīguma termiņš minūtēs",
+					"timeUsedLabel": "Cik reižu šo saiti var izmantot? (Neobligāti, pēc noklusējuma 1)",
+					"timeUsedPlaceholder": "Izmantošanas reižu skaits",
+					"assignGroupLabel": "Piešķirt lietotāju grupai",
+					"activeInvitationsLabel": "Aktīvie uzaicinājumi",
+					"activeInvitationsDescription": "Noklikšķiniet uz uzaicinājuma kartītes, lai skatītu informāciju, kopētu saiti vai to dzēstu.",
+					"emptyState": {
+						"noInvitations": "Nav aktīvu uzaicinājumu.",
+						"createInvitation": "Lai sāktu, izveidojiet uzaicinājuma saiti iepriekš redzamajā veidlapā."
+					},
+					"deleteConfirmation": {
+						"title": "Dzēst uzaicinājumu",
+						"description": "Vai tiešām vēlaties dzēst šo uzaicinājuma saiti? Šo darbību nevar atsaukt."
+					},
+					"invitationModal": {
+						"header": "Uzaicinājuma informācija",
+						"secretLabel": "Slepenais teksts:",
+						"expiresLabel": "Statuss:",
+						"groupIdLabel": "Piešķirtā grupa:",
+						"timesUsedLabel": "Izmantošanas reizes:",
+						"invitationLinkLabel": "Uzaicinājuma saite:",
+						"clickToCopyLabel": "noklikšķiniet, lai kopētu",
+						"linkCopiedToast": "saite nokopēta starpliktuvē",
+						"deleteButton": "Dzēst"
+					},
+					"usesCount": "Izmantots: {used}/{max}",
+					"groupOption": "{name} (maks. tīklu skaits: {max})"
+				}
+			},
+			"users": {
+				"sectionTitle": "Lietotāji",
+				"description": "Visi platformā reģistrētie lietotāji.",
+				"userOptionModal": {
+					"userGroupLabel": "Lietotāja grupa",
+					"userRoleLabel": "Lietotāja loma",
+					"account": {
+						"title": "ZTNET katru dienu pārbauda, vai lietotāju kontiem nav beidzies derīguma termiņš. Ja termiņš ir beidzies, visām saistītajām ierīcēm tiek atsaukta autorizācija un lietotāja konts tiek dezaktivizēts.",
+						"userAccountLabel": "Konta statuss",
+						"userExpireLabel": "Konta derīguma termiņš"
+					},
+					"twoFactor": {
+						"title": "Divfaktoru autentifikācija",
+						"enabled": "Ieslēgta",
+						"notEnabled": "Nav ieslēgta",
+						"resetButton": "Atiestatīt 2FA",
+						"resetConfirm": "Pēc tam lietotājs varēs pierakstīties tikai ar paroli. Vispirms pārliecinieties, kas to lūdz.",
+						"resetSuccess": "Divfaktoru autentifikācija ir atiestatīta"
+					},
+					"networks": {
+						"title": "Tīkli",
+						"description": "Nododiet šī lietotāja personiskos tīklus citam lietotājam. Dalībnieki, nosaukumi, piezīmes un maršruti nemainīsies. Jaunais īpašnieks varēs lasīt piezīmes.",
+						"selectAll": "Atlasīt visus",
+						"members": "{count, plural, zero {# dalībnieku} one {# dalībnieks} other {# dalībnieki}}",
+						"newOwner": "Jaunais īpašnieks",
+						"selectNewOwner": "Izvēlieties jauno īpašnieku",
+						"transfer": "Nodot tīklus",
+						"warning": "<strong>Brīdinājums:</strong> {user} un šī lietotāja API marķieri nekavējoties zaudēs piekļuvi atlasītajiem tīkliem. Atdot tos atpakaļ var tikai administrators.",
+						"success": "Tīkli veiksmīgi nodoti",
+						"deleteTitle": "{count, plural, zero {Šim lietotājam pieder # tīklu. Ko ar tiem darīt?} one {Šim lietotājam pieder # tīkls. Ko ar to darīt?} other {Šim lietotājam pieder # tīkli. Ko ar tiem darīt?}}",
+						"deleteTransfer": "Nodot citam lietotājam",
+						"deletePermanently": "Neatgriezeniski dzēst",
+						"deleteWarning": "Dzēstie tīkli tiek noņemti no kontrollera, un to dalībnieki tiek atvienoti. Šo darbību nevar atsaukt."
+					},
+					"userActionsLabel": "Lietotāja darbības",
+					"typeUserName": "Ierakstiet lietotāja vārdu.",
+					"buttons": {
+						"deleteUser": "Dzēst lietotāju",
+						"cancle": "Atcelt"
+					},
+					"toast": {
+						"deleteUserSuccess": "Lietotājs veiksmīgi dzēsts",
+						"nameNotEqual": "Ievadītais vārds nesakrīt ar lietotāja vārdu."
+					}
+				},
+				"roleDescriptions": {
+					"admin": "Administratoram būs visas atļaujas, arī piekļuve administrēšanas panelim.",
+					"user": "Lietotājam būs ierobežotas atļaujas un nebūs piekļuves administrēšanas panelim."
+				},
+				"changeRoleModal": {
+					"title": "Mainīt lomu lietotājam {name}"
+				},
+				"toastMessages": {
+					"roleChangeSuccess": "Loma veiksmīgi nomainīta",
+					"errorOccurred": "Radās nezināma kļūda"
+				},
+				"createNewUserButton": "Izveidot jaunu lietotāju",
+				"createUser": {
+					"title": "Izveidot jaunu lietotāju",
+					"nameLabel": "Vārds",
+					"namePlaceholder": "Ievadiet lietotāja vārdu",
+					"emailLabel": "E-pasts",
+					"emailPlaceholder": "Ievadiet e-pasta adresi",
+					"emailDescription": "Der jebkurš e-pasta adreses formāts. E-pasta adrese nav jāapstiprina",
+					"passwordLabel": "Parole",
+					"passwordPlaceholder": "Ievadiet paroli",
+					"generatePasswordButton": "Ģenerēt paroli",
+					"roleLabel": "Loma",
+					"userGroupLabel": "Lietotāju grupa",
+					"defaultGroupOption": "Izvēlieties lietotāju grupu (neobligāti)",
+					"organizationLabel": "Organizācija",
+					"organizationDescription": "Izvēlieties organizāciju, kurai pievienot lietotāju",
+					"defaultOrganizationOption": "Nav (personisks lietotājs)",
+					"organizationRoleLabel": "Loma organizācijā",
+					"organizationRoleDescription": "Loma izvēlētajā organizācijā",
+					"forcePasswordChangeLabel": "Pieprasīt paroles maiņu pirmajā pierakstīšanās reizē",
+					"forcePasswordChangeDescription": "Pierakstoties pirmo reizi, lietotājam būs jānomaina parole",
+					"createButton": "Izveidot lietotāju",
+					"successMessage": "Lietotājs veiksmīgi izveidots! Tālāk redzamo informāciju varat nokopēt un nodot lietotājam.",
+					"userAccountCreated": "Lietotāja konts izveidots:",
+					"userAccountDetails": "Lietotāja konta informācija:",
+					"copyInfoButton": "Kopēt informāciju",
+					"doneButton": "Gatavs",
+					"toast": {
+						"createUserSuccess": "Lietotājs veiksmīgi izveidots",
+						"copySuccess": "Lietotāja informācija nokopēta starpliktuvē!",
+						"copyError": "Neizdevās kopēt starpliktuvē",
+						"fieldRequired": "Obligāts lauks: {field}"
+					},
+					"subtitle": "Aizpildiet tālāk norādītos laukus, lai izveidotu jaunu lietotāja kontu",
+					"basicInformation": "Pamatinformācija",
+					"basicInformationDescription": "Personas dati un pierakstīšanās dati",
+					"permissions": "Atļaujas un organizācija",
+					"permissionsDescription": "Piekļuves līmeņi un grupu piešķīrumi"
+				},
+				"table": {
+					"searchPlaceholder": "meklēt lietotājus",
+					"optionsButton": "Opcijas",
+					"optionsModalTitle": "Lietotāja opcijas:",
+					"accountStatus": {
+						"active": "Aktīvs",
+						"disabled": "Atspējots"
+					},
+					"twoFactorStatus": {
+						"enabled": "Ieslēgta",
+						"notEnabled": "Nav ieslēgta",
+						"oauthOnly": "Tikai OAuth"
+					},
+					"headers": {
+						"created": "Izveidots",
+						"expires": "Derīgs līdz"
+					},
+					"values": {
+						"never": "Bez termiņa"
+					},
+					"emailVerified": "E-pasta adrese ir apstiprināta"
+				}
+			},
+			"groups": {
+				"sectionTitle": "Grupas",
+				"description": "Izveidojiet lietotāju grupas, lai platformas lietotājus būtu vieglāk pārvaldīt. Grupām var kontrolēt piekļuvi, noteikt limitus, pielāgot iestatījumus lietotāju veidiem un norādīt derīguma termiņu automātiskai kontu pārvaldībai.",
+				"addGroup": {
+					"editGroupTitle": "Rediģēt grupu",
+					"deleteGroupTitle": "Dzēst grupu",
+					"deleteGroupDescription": "Vai tiešām vēlaties dzēst šo grupu? Ja tā ir piešķirta lietotājam, piešķīrums tiks noņemts.",
+					"deleteGroupWithUsersWarning": "Brīdinājums: {count, plural, zero {šai grupai ir piešķirti # lietotāju} one {šai grupai ir piešķirts # lietotājs} other {šai grupai ir piešķirti # lietotāji}}.",
+					"deleteGroupWithUsersDescription": "Dzēšot grupu, visi lietotāji tiks automātiski noņemti no tās. Paši lietotāji netiks dzēsti, taču vairs nepiederēs nevienai grupai.",
+					"deleteGroupConfirmation": "Šo darbību nevar atsaukt. Vai tiešām vēlaties turpināt?",
+					"addGroupLabel": "Pievienot jaunu grupu",
+					"addGroupButton": "Pievienot grupu",
+					"groupNamePlaceholder": "Grupas nosaukums",
+					"groupNameDescription": "Ievadiet jaunās grupas nosaukumu",
+					"networkLimitPlaceholder": "Tīklu limits",
+					"networkLimitDescription": "Norādiet, cik tīklu drīkst izveidot šīs grupas lietotāji",
+					"useAsDefaultPlaceholder": "Izmantot kā noklusējumu",
+					"useAsDefaultDescription": "Iestatīt šo grupu kā noklusējuma grupu jauniem lietotājiem",
+					"expirationDatePlaceholder": "Derīguma termiņš",
+					"expirationDateDescription": "Norādiet datumu, kad beigsies šīs grupas lietotāju kontu derīguma termiņš. Pārbaude notiek katru dienu pusnaktī. Šajā datumā grupas lietotāji tiks automātiski dezaktivizēti. Atstājiet tukšu, ja termiņa nav.",
+					"expiredGroupWarning": "Šīs grupas derīguma termiņš ir beidzies. Lietotāji tiks dezaktivizēti.",
+					"expiredLabel": "TERMIŅŠ BEIDZIES",
+					"expiresLabel": "Derīga līdz"
+				},
+				"existingGroups": {
+					"title": "Esošās grupas",
+					"description": "Noklikšķiniet uz grupas kartītes, lai rediģētu tās iestatījumus, vai izmantojiet dzēšanas pogu, lai to noņemtu."
+				},
+				"userCount": "{count, plural, zero {# lietotāju} one {# lietotājs} other {# lietotāji}}",
+				"defaultGroup": "Noklusējuma grupa"
+			}
+		},
+		"notification": {
+			"authentication": "Autentifikācija",
+			"whenUserRegister": "Kad reģistrējas lietotājs",
+			"allAdminsNotification": "Paziņojumus saņems visi administratori"
+		},
+		"controller": {
+			"networkMembers": {
+				"title": "Tīkli un dalībnieki",
+				"totalNetworks": "Tīkli kopā:",
+				"totalMembers": "Dalībnieki kopā:",
+				"totalUnlinkedNetworks": "Nesaistītie tīkli kopā:",
+				"unlinkedNetworks": {
+					"title": "Nesaistītie tīkli",
+					"description": "Šajā tabulā ir visi tīkli, kas ZTNET datubāzē pašlaik nav saistīti ar nevienu lietotāju. Parasti tie nāk no lietotāju pievienotiem pielāgotiem ZeroTier kontrolleriem, kurus ZTNET vēl nepārvalda. Tabulā šos tīklus var piešķirt konkrētiem administratoriem. Tas ir īpaši noderīgi, ja lietotājs ir pievienojis pielāgotu ZeroTier kontrolleru, ko ZTNET vēl nav pārvaldījis.",
+					"table": {
+						"nwid": "nwid",
+						"networkName": "Tīkla nosaukums",
+						"creationTime": "Izveides laiks",
+						"members": "Dalībnieki",
+						"assign": "Piešķirt"
+					},
+					"assignModal": {
+						"title": "Vai tiešām vēlaties piešķirt tīklu {network} lietotājam {user}?",
+						"description": "Šo darbību nevar atsaukt"
+					},
+					"assignUser": "Piešķirt lietotājam"
+				},
+				"assignedIps": "Piešķirtās tīklu IP adreses"
+			},
+			"management": {
+				"title": "Pārvaldība",
+				"allowManagementFrom": "Atļaut pārvaldību no:",
+				"allowTcpFallbackRelay": "Atļaut TCP rezerves retranslāciju:",
+				"listeningOn": "Klausās:"
+			},
+			"controllerStatus": {
+				"title": "Kontrollera statuss",
+				"online": "Tiešsaistē:",
+				"tcpFallbackActive": "TCP rezerves režīms aktīvs:",
+				"version": "Versija:"
+			},
+			"controllerConfig": {
+				"danger_zone": "BĪSTAMĀ ZONA",
+				"proceed_with_caution": "<span>Rīkojieties piesardzīgi:</span>",
+				"modification_warning": "ZeroTier kontrollera URL maiņa ietekmē visus lietotājus. Tā ļauj izmantot pielāgotu kontrolleru, taču var izraisīt darbības pārtraukumus un saderības problēmas. Pirms izmaiņām vienmēr izveidojiet konfigurācijas dublējumkopiju.",
+				"local_zerotier_url": "Lokālais ZeroTier URL",
+				"zerotier_secret": "ZeroTier slepenā atslēga",
+				"submit_empty_field_default": "Lai izmantotu noklusējuma vērtību, iesniedziet tukšu lauku.",
+				"isUsingEnvVariablesAlert": "Vides mainīgajam <span>ZT_ADDR vai ZT_SECRET</span> ir augstāka prioritāte, un tas aizstāj lietotāja saskarnē veiktās URL izmaiņas. Lai attiecīgos laukus atjauninātu lietotāja saskarnē, vispirms noņemiet vides mainīgos ZT_ADDR vai ZT_SECRET."
+			},
+			"generatePlanet": {
+				"updatePlanetWarning": "Planētas faila atjaunināšana maina ZeroTier tīkla pamatstruktūru un ietekmē maršrutus, elastību un, iespējams, pieejamību. Rīkojieties piesardzīgi un izvērtējiet sekas.",
+				"customPlanetInUse": "Pašlaik tiek izmantota pielāgota planēta!",
+				"customPortIsInUse": "UZMANĪBU! Tiek izmantots pielāgots ports",
+				"customPortIsInUseDescription": "ZeroTier Docker Compose vides mainīgajiem jāpievieno <kbd>ZT_PRIMARY_PORT:port</kbd>.",
+				"downloadPlanetInfo": "Ja nepieciešams, planētas failu var lejupielādēt šajā URL adresē:",
+				"downloadPlanetUrl": "api/planet",
+				"generatePrivateRootLabel": "Ģenerēt privāto saknes serveri",
+				"generatePrivateRootPlaceholder": "Pievienojiet kontrolleram privāto saknes serveri",
+				"commentDescription": "Pievienojiet šīs planētas komentāru (neobligāti)",
+				"commentPlaceholder": "Ievadiet komentāru",
+				"identityDescription": "Identitāte (neobligāti). Noklusējuma vērtība ir pašreizējā identity.public faila saturs",
+				"endpointsDescription": "Ievadiet kontrollera ārējo IP adresi. Vairākas adreses atdaliet ar komatu formātā IP/PORTS. Piemēram: „84.17.53.155/9993,2a02:6ea0:d405::/9993”. Ja vēlaties, lai pieslēdzas mezgli ārpus lokālā tīkla, pārliecinieties, vai šīs adreses ir globāli sasniedzamas.",
+				"endpointsPlaceholder": "ārējā ip/9993",
+				"plRecommend": "Automātiski ģenerēt ID",
+				"birthLabel": "Izveides laiks (plBirth)",
+				"birthPlaceholder": "Ievadiet izveides laiku",
+				"idLabel": "ID (plID)",
+				"idPlaceholder": "Ievadiet ID",
+				"buttons": {
+					"editPlanetConfig": "REDIĢĒT PLANĒTAS KONFIGURĀCIJU",
+					"createPlanet": "IZVEIDOT PLANĒTU",
+					"uploadConfig": "AUGŠUPIELĀDĒT KONFIGURĀCIJU",
+					"updateWorld": "Atjaunināt planētu",
+					"downloadPlanetButton": "Lejupielādēt konfigurāciju",
+					"restoreOriginalPlanetButton": "Atjaunot sākotnējo planētu"
+				},
+				"modal": {
+					"noteTitle": "UZMANĪBU!",
+					"customPlanetGenerated": "Pielāgotā planēta ir ģenerēta.",
+					"restartContainerInstructions": "Lai ielādētu jauno konfigurāciju, restartējiet ZeroTier konteineru:<br></br><br></br><span>docker restart zerotier</span>",
+					"restoreOriginalPlanetTitle": "Atjaunot sākotnējo planētu",
+					"restoreOriginalPlanetContent": "Vai tiešām vēlaties atjaunot sākotnējo planētas failu? Ja vēlaties paturēt pašreizējās atslēgas, vispirms izveidojiet pašreizējā planētas faila dublējumkopiju"
+				},
+				"planetRestored": "Planētas fails ir atjaunots!",
+				"rootNumber": "Saknes serveris Nr. {number}",
+				"fields": {
+					"comments": "Komentāri",
+					"endpoints": "Galapunkti",
+					"identity": "Identitāte"
+				},
+				"addRootServer": "Pievienot saknes serveri",
+				"addRootServerDescription": "Paplašiniet tīklu ar papildu saknes serveri. Noklikšķiniet šeit, lai sistēmā reģistrētu jaunu serveri."
+			},
+			"yes": "Jā",
+			"no": "Nē",
+			"debug": "Atkļūdošana"
+		},
+		"organization": {
+			"addOrganization": {
+				"title": "Komandas pārvaldība",
+				"description": "Organizācijā varat veidot savas komandas sadarbību: piešķirt lomas, uzaicināt jaunus dalībniekus un pārvaldīt pamata atļaujas. Šī beta versijas funkcija ir vienkārša un viegli lietojama. Mēs turpinām to pilnveidot un aicinām sniegt atsauksmes.",
+				"inputFields": {
+					"label": "Pievienot organizāciju",
+					"description": "Izveidojiet jaunu organizāciju",
+					"organizationName": {
+						"description": "Organizācijas nosaukums"
+					},
+					"organizationDescription": {
+						"description": "Organizācijas apraksts (neobligāti)"
+					}
+				},
+				"deleteOrganizationModal": {
+					"title": "Dzēst organizāciju",
+					"description": "Vai tiešām vēlaties dzēst šo organizāciju?",
+					"description2": "Organizācija tiks neatgriezeniski dzēsta kopā ar visiem tās tīkliem, dalībniekiem un saistītajiem datiem. Šo darbību nevar atsaukt.",
+					"confirmation": "Lūdzu, apstipriniet, ka vēlaties dzēst organizāciju.",
+					"inputFields": {
+						"organizationName": {
+							"placeholder": "Lai apstiprinātu, ierakstiet organizācijas nosaukumu"
+						}
+					}
+				}
+			},
+			"listOrganization": {
+				"organizationName": "Organizācijas nosaukums:",
+				"owner": "Īpašnieks:",
+				"ownerDeleted": "Dzēsts lietotājs",
+				"description": "Apraksts:",
+				"numberOfMembers": "Dalībnieku skaits:",
+				"pendingInvitations": "Neapstiprinātie uzaicinājumi:",
+				"activeWebhooks": "Aktīvās tīmekļa aizķeres:"
+			},
+			"quotas": {
+				"title": "Organizāciju kvotas",
+				"description": "Ierobežojiet, cik tīklu var būt katrai organizācijai un cik dalībnieku var autorizēt katrā tās tīklā. Atstājiet lauku tukšu, ja limita nav. Ja limits ir mazāks par pašreizējo skaitu, nekas netiek noņemts, tikai neko jaunu nevar pievienot.",
+				"networksUsage": "Tīkli",
+				"membersUsage": "Autorizētie dalībnieki lielākajā tīklā",
+				"unlimited": "Bez limita",
+				"unlimitedPlaceholder": "Tukšs, ja limita nav",
+				"editLabel": "Limiti",
+				"editDescription": "Šos limitus var mainīt tikai ZTNET sistēmas administratori.",
+				"currentLimits": "Tīkli: {networks}. Autorizētie dalībnieki vienā tīklā: {members}.",
+				"maxNetworksDescription": "Lielākais tīklu skaits",
+				"maxMembersDescription": "Lielākais autorizēto dalībnieku skaits vienā tīklā",
+				"overLimitNotice": "Pašreizējais skaits pārsniedz limitu. Nekas netiek noņemts, taču neko jaunu nevar pievienot, kamēr skaits nav mazāks par limitu.",
+				"publicNetworksWarning": "Šie tīkli ir publiski, tāpēc dalībnieku limits uz tiem neattiecas: {networks}. Publisks tīkls autorizē katru ierīci, kas tam pievienojas. Lai limits darbotos, pārslēdziet tos uz privātiem.",
+				"publicCheckFailed": "Kontrollers nesniedza atbildi par šiem tīkliem, tāpēc nav zināms, vai tie ir publiski: {networks}. Pārlādējiet lapu, lai pārbaudītu vēlreiz.",
+				"noOrganizations": "Vēl nav nevienas organizācijas."
+			}
+		},
+		"backupRestore": {
+			"title": "Dublēšana un atjaunošana",
+			"description": "Šeit varat izveidot servera dublējumkopiju. Tajā var iekļaut datubāzi, ZeroTier konfigurāciju vai abas. Dublējumkopija tiks saglabāta ar norādīto nosaukumu, un to varēs lejupielādēt tūlīt pēc izveides.",
+			"createBackup": {
+				"sectionTitle": "Izveidot dublējumkopiju",
+				"includeDatabase": "Iekļaut datubāzi",
+				"includeZerotier": "Iekļaut ZeroTier mapi",
+				"backupName": "Dublējumkopijas nosaukums (neobligāti)",
+				"backupNamePlaceholder": "Atstājiet tukšu, lai nosaukumu ģenerētu automātiski",
+				"createButton": "Izveidot un lejupielādēt dublējumkopiju",
+				"creatingButton": "Veido dublējumkopiju...",
+				"successToast": "Dublējumkopija izveidota: {fileName}"
+			},
+			"existingBackups": {
+				"sectionTitle": "Esošās dublējumkopijas",
+				"noBackups": "Nav nevienas dublējumkopijas. Izveidojiet pirmo iepriekš redzamajā sadaļā.",
+				"table": {
+					"filename": "Faila nosaukums",
+					"size": "Lielums",
+					"created": "Izveidots",
+					"actions": "Darbības",
+					"download": "Lejupielādēt",
+					"restore": "Atjaunot",
+					"delete": "Dzēst"
+				},
+				"deleteModal": {
+					"title": "Dzēst dublējumkopiju",
+					"description": "Vai tiešām vēlaties dzēst šo dublējumkopiju? Šo darbību nevar atsaukt."
+				},
+				"restoreModal": {
+					"title": "Atjaunot no dublējumkopijas",
+					"description": "Pašreizējie dati tiks pārrakstīti. Vispirms noteikti izveidojiet dublējumkopiju!<br></br>",
+					"zerotierWarning": "⚠️ <span>SVARĪGI!</span><br></br>Atjaunojot ZeroTier konfigurāciju, tiks precīzi pārņemta dublējumkopijas avota ZeroTier identitāte. Šim serverim būs tāda pati ZeroTier identitāte kā sākotnējam serverim.<br></br>Divi serveri ar vienādu ZeroTier identitāti var izraisīt tīkla konfliktus un neparedzamu darbību. Turpiniet tikai tad, ja pārejat no sākotnējā servera vai tā darbība ir pilnībā izbeigta."
+				},
+				"deleteSuccessToast": "Dublējumkopija veiksmīgi dzēsta"
+			},
+			"restoreFromFile": {
+				"sectionTitle": "Atjaunot no faila",
+				"warning": "Atjaunojot pašreizējie dati tiks pārrakstīti. Vispirms noteikti izveidojiet dublējumkopiju!",
+				"restoreDatabase": "Atjaunot datubāzi",
+				"restoreZerotier": "Atjaunot ZeroTier mapi",
+				"selectFile": "Izvēlieties dublējumkopijas failu",
+				"selectedFile": "Izvēlētais fails: {fileName} ({size})",
+				"restoreButton": "Atjaunot no faila",
+				"processingButton": "Apstrādā...",
+				"restoringButton": "Atjauno...",
+				"uploadSuccessToast": "Dublējumkopija veiksmīgi augšupielādēta",
+				"restoreSuccessToast": "Atjaunošana veiksmīgi pabeigta. Lūdzu, restartējiet lietotni.",
+				"invalidFileModal": {
+					"title": "Nederīgs fails",
+					"description": "Lūdzu, izvēlieties derīgu .tar.gz dublējumkopijas failu."
+				},
+				"uploadErrorModal": {
+					"title": "Augšupielādes kļūda",
+					"description": "Neizdevās apstrādāt augšupielādēto failu. Lūdzu, mēģiniet vēlreiz."
+				},
+				"restoreModal": {
+					"title": "Atjaunot no faila",
+					"description": "Pašreizējie dati tiks pārrakstīti. Vispirms noteikti izveidojiet dublējumkopiju!<br></br>",
+					"zerotierWarning": "⚠️ <span>SVARĪGI!</span><br></br>Atjaunojot ZeroTier konfigurāciju, tiks precīzi pārņemta dublējumkopijas avota ZeroTier identitāte. Šim serverim būs tāda pati ZeroTier identitāte kā sākotnējam serverim.<br></br>Divi serveri ar vienādu ZeroTier identitāti var izraisīt tīkla konfliktus un neparedzamu darbību. Turpiniet tikai tad, ja pārejat no sākotnējā servera vai tā darbība ir pilnībā izbeigta."
+				}
+			},
+			"versionMismatchModal": {
+				"title": "Atšķirīga versija",
+				"description": "Šī dublējumkopija ir izveidota ar ZTNET {backupVersion}, bet serverī darbojas {currentVersion}.",
+				"hint": "Citas versijas datu atjaunošana var izraisīt kļūdas vai funkciju trūkumu. Vispirms izveidojiet pašreizējo datu dublējumkopiju un turpiniet tikai tad, ja esat pārliecināts par šo darbību."
+			},
+			"restoreCompleteModal": {
+				"title": "Atjaunošana pabeigta",
+				"successMessage": "✅ Atjaunošana no dublējumkopijas ir veiksmīgi pabeigta!",
+				"docker": {
+					"description": "Lietotne darbojas Docker vidē, tāpēc restartējiet ZeroTier konteineru, lai lietotu izmaiņas:",
+					"command": "sudo docker restart zerotier",
+					"warning": "⚠️ Restartēšanas laikā ZeroTier pakalpojumi var būt īslaicīgi nepieejami."
+				},
+				"host": {
+					"description": "ZeroTier pakalpojumi ir automātiski restartēti.",
+					"info": "ℹ️ Ja rodas problēmas, iespējams, lietotne būs jārestartē manuāli."
+				},
+				"databaseRestored": "Datubāze ir atjaunota. Lai redzētu atjauninātos datus, iespējams, būs jāatsvaidzina lapa.",
+				"gotItButton": "Sapratu!"
+			}
+		},
+		"activityLog": {
+			"description": "Visu ZTNET sistēmas lietotāju veiktās izmaiņas, sākot ar jaunākajām. Ieraksti bez organizācijas attiecas uz personiskajiem tīkliem un sistēmas iestatījumiem.",
+			"retention": {
+				"label": "Glabāšanas ilgums",
+				"description": "Ieraksti, kas vecāki par šo dienu skaitu, tiek dzēsti katru nakti. Atstājiet tukšu, lai paturētu visus ierakstus. No {min} līdz {max} dienām.",
+				"value": "{days, plural, zero {# dienu} one {# diena} other {# dienas}}",
+				"keepAll": "Glabāt bez termiņa",
+				"invalid": "Ievadiet veselu skaitli no {min} līdz {max} vai atstājiet lauku tukšu.",
+				"confirm": {
+					"title": "Vai dzēst vecākos ierakstus?",
+					"description": "Visi ieraksti, kas vecāki par {days, plural, one {# dienu} other {# dienām}}, tiks dzēsti tūlīt, un tos nevarēs atjaunot. Vai turpināt?"
+				}
+			},
+			"filters": {
+				"organization": "Organizācija",
+				"user": "Lietotājs",
+				"actionType": "Darbības veids",
+				"from": "No",
+				"to": "Līdz",
+				"all": "Visi",
+				"search": "Meklēt",
+				"searchPlaceholder": "Darbība, lietotāja vārds vai e-pasts"
+			},
+			"actionTypes": {
+				"NETWORK": "Tīkls",
+				"MEMBER": "Dalībnieks",
+				"ORGANIZATION": "Organizācija"
+			},
+			"columns": {
+				"time": "Laiks",
+				"user": "Lietotājs",
+				"organization": "Organizācija",
+				"action": "Darbība"
+			},
+			"personal": "Bez organizācijas",
+			"empty": "Vēl nav reģistrēta neviena darbība.",
+			"emptyFiltered": "Filtriem neatbilst neviens ieraksts."
+		}
+	},
+	"userSettings": {
+		"tabs": {
+			"account": "Konts",
+			"network": "Tīkls",
+			"notification": "Paziņojumi",
+			"user": "Lietotājs"
+		},
+		"account": {
+			"accountSettings": {
+				"title": "Konta iestatījumi",
+				"nameLabel": "Vārds",
+				"emailLabel": "E-pasts",
+				"verifiedBadge": "Apstiprināts",
+				"notVerifiedBadge": "Nav apstiprināts",
+				"passwordLabel": "Parole",
+				"currentPasswordPlaceholder": "Pašreizējā parole",
+				"newPasswordPlaceholder": "Jaunā parole",
+				"repeatNewPasswordPlaceholder": "Atkārtojiet jauno paroli",
+				"role": "Loma",
+				"passwordChangeRequired": {
+					"title": "Jānomaina parole",
+					"description": "Pirms citu lietotnes sadaļu izmantošanas jums jānomaina parole. Lūdzu, atjauniniet to tālāk redzamajā drošības sadaļā."
+				},
+				"verificationSent": "Apstiprināšanas saite ir nosūtīta uz jūsu e-pastu",
+				"notVerifiedResend": "Nav apstiprināta. Noklikšķiniet, lai nosūtītu vēlreiz",
+				"security": "Drošība",
+				"passwordDescription": "Lai konts būtu drošībā, izmantojiet garu, nejauši veidotu paroli."
+			},
+			"totp": {
+				"title": "Divfaktoru autentifikācija",
+				"description": "Papildu pārbaudes solis palielina lietotāju kontu drošību.",
+				"mfaNote": "Piezīme: 2FA darbojas tikai tad, ja pierakstāties ar e-pastu un paroli. Pierakstoties ar OAuth, šī 2FA netiek izmantota pat tad, ja tā ir konfigurēta, jo to pārvalda OAuth nodrošinātājs.",
+				"notification": {
+					"title": "Divfaktoru autentifikācija (2FA) nav ieslēgta",
+					"description": "Lai uzlabotu konta drošību, noteikti iesakām ieslēgt 2FA."
+				},
+				"totpActivation": {
+					"title": "Divfaktoru autentifikācija",
+					"steps": {
+						"step1": "Parole",
+						"step2": "Skenēt QR kodu",
+						"step3": "Iesniegt"
+					},
+					"confirmPassword": {
+						"description": "Ievadiet savu paroli"
+					},
+					"displayQrCode": {
+						"description": "Vai jums nepieciešama divfaktoru autentifikācijas lietotne? Lejupielādējiet kādu no šīm",
+						"IOS": "iOS ierīces",
+						"Android": "Android ierīces",
+						"Windows": "Windows ierīces",
+						"appDescription": "Iesakām šīs lietotnes, taču derēs arī citas autentifikācijas lietotnes.",
+						"scanQrDescription": "Skenējiet šo QR kodu ar autentifikācijas lietotni.",
+						"manualEntry": "Ja nevarat skenēt QR kodu, ievadiet šo kodu manuāli:"
+					},
+					"enterTotpCode": {
+						"description": "Pārbaudiet TOTP iestatījumu",
+						"enterCode": "Ievadiet autentifikācijas lietotnē redzamo kodu, lai pārbaudītu un ieslēgtu TOTP."
+					}
+				},
+				"disableDescription": "Ievadiet pašreizējo 2FA kodu, lai apstiprinātu daudzfaktoru autentifikācijas izslēgšanu",
+				"enabled": "2FA ir ieslēgta",
+				"disabled": "2FA ir izslēgta",
+				"recoveryCodes": {
+					"title": "Atkopšanas kodi",
+					"description": "Glabājiet šos atkopšanas kodus drošā vietā. Ar tiem varēsiet atgūt piekļuvi kontam, ja pazaudēsiet savu 2FA ierīci.",
+					"download": "Lejupielādēt atkopšanas kodus"
+				}
+			},
+			"userDevices": {
+				"connectedDevices": "Pieslēgtās ierīces",
+				"logoutAll": "Izrakstīties visās ierīcēs",
+				"accessDenied": "Piekļuve liegta",
+				"noDevicesFound": "Nav atrasta neviena ierīce.",
+				"activeNow": "Pašlaik aktīva",
+				"currentDevice": "Šī ierīce",
+				"logout": "Izrakstīt"
+			},
+			"restapi": {
+				"sectionTitle": "API piekļuves marķieri",
+				"description": "Šeit varat ģenerēt API marķieri, ar ko autentificēties un piekļūt lietotnes API pakalpojumiem. Ar derīgu marķieri var sūtīt API pieprasījumus un programmatiski izmantot lietotnes funkcijas.",
+				"viewToken": {
+					"title": "Marķiera informācija",
+					"name": "Nosaukums",
+					"authorizationType": "Autorizācijas veids",
+					"expireAt": "Derīgs līdz",
+					"isActive": "Aktīvs"
+				},
+				"generateToken": {
+					"title": "REST API marķieris",
+					"tokenName": {
+						"label": "Piešķiriet marķierim saprotamu nosaukumu",
+						"placeholder": "Mans marķieris"
+					},
+					"tokenAuthorizationType": {
+						"label": "Izvēlieties API autorizācijas veidu",
+						"placeholder": "Izvēlieties veidu"
+					},
+					"tokenExpireAt": {
+						"label": "Izvēlieties marķiera derīguma termiņu",
+						"placeholder": "Izvēlieties termiņu",
+						"values": {
+							"never": "Bez termiņa",
+							"1day": "1 diena",
+							"10day": "10 dienu",
+							"1month": "1 mēnesis",
+							"1year": "1 gads"
+						}
+					}
+				},
+				"buttons": {
+					"submitToken": "Ģenerēt marķieri",
+					"cancle": "Dzēst marķieri"
+				},
+				"response": {
+					"title": "Noklikšķiniet uz marķiera, lai to kopētu",
+					"info": "Šis marķieris tiks parādīts tikai vienu reizi. Lūdzu, nokopējiet to tūlīt!"
+				},
+				"modals": {
+					"deleteToken": {
+						"title": "Dzēst marķieri",
+						"description": "Vai tiešām vēlaties dzēst šo marķieri? Šo darbību nevar atsaukt."
+					}
+				}
+			},
+			"zerotierCentral": {
+				"title": "ZeroTier Central",
+				"description": "Pievienojot ZeroTier Central API atslēgu, varēsiet pārvaldīt savus Central tīklus tieši no ZTNET. Pēc atslēgas pievienošanas sānjoslā parādīsies jauna izvēlne.<br></br>Atslēgu var iegūt ZeroTier Central portālā: https://my.zerotier.com/account",
+				"apiKeyLabel": "ZeroTier Central API atslēga",
+				"apiUrlLabel": "ZeroTier API URL",
+				"apiUrlLabelDescription": "ZeroTier Central API URL adrese. Noklusējuma vērtība ir https://api.zerotier.com/api/v1"
+			},
+			"accountPreferences": {
+				"title": "Konta preferences",
+				"languageLabel": "Valoda",
+				"fontSize": "Fonta lielums"
+			},
+			"application": {
+				"title": "Lietotne",
+				"version": "Versija",
+				"developerMode": "izstrādātāja režīms"
+			}
+		},
+		"network": {
+			"annotations": {
+				"memberAnotations": "Dalībnieku anotācijas",
+				"showMarkerInTable": "Rādīt marķējumu tabulā",
+				"showMarkerInTableDescription": "Pirms dalībnieka nosaukuma tiks parādīts aplītis anotācijas krāsā.<br></br>Anotāciju var meklēt arī tad, ja opcija ir izslēgta.",
+				"addBackgroundColorInTable": "Iekrāsot tabulas rindas",
+				"addBackgroundColorInTableDescription": "Rindas fons tiks iekrāsots anotācijas krāsā.<br></br>Anotāciju var meklēt arī tad, ja opcija ir izslēgta."
+			},
+			"memberTable": {
+				"memberTableTitle": "Dalībnieku tabula",
+				"deAuthorizationWarningTitle": "Brīdināt pirms dalībnieka autorizācijas atsaukšanas",
+				"deAuthorizationWarningLabel": "Rādīt apstiprinājuma logu, lai autorizācija netiktu atsaukta nejauši.",
+				"addMemberIdAsNameTitle": "Reģistrējot izmantot dalībnieka ID kā nosaukumu",
+				"addMemberIdAsNameLabel": "Kad tīklā reģistrējas dalībnieks, tā ID (nodeid) tiks pievienots kā nosaukums."
+			},
+			"globalNodeNaming": {
+				"title": "Ieslēgt globālos mezglu nosaukumus",
+				"description": "Ja šī funkcija ir ieslēgta, tā:",
+				"bulletPoint1": "uztur vienādu mezgla nosaukumu visos jūsu pārvaldītajos tīklos;",
+				"bulletPoint2": "atjaunina mezgla nosaukumu visos jūsu tīklos, kad to maināt vienā tīklā;",
+				"bulletPoint3": "reģistrējot dalībnieku (mezglu), pārbauda, vai tas ir citos jūsu tīklos, un izmanto pirmo atrasto nosaukumu.",
+				"note": "Piezīme: šai funkcijai ir augstāka prioritāte nekā opcijai „Reģistrējot izmantot dalībnieka ID kā nosaukumu”. Tā attiecas tikai uz jūsu izveidotajiem tīkliem un neietekmē citu lietotāju vai organizāciju pārvaldītos tīklus."
+			}
+		},
+		"notification": {
+			"devices": "Ierīces",
+			"newDeviceLogin": {
+				"title": "Brīdinājums par pierakstīšanos jaunā ierīcē",
+				"description": "Saņemiet e-pastu, kad jūsu kontā pirmo reizi pierakstās no jaunas ierīces."
+			},
+			"ipAddressChange": {
+				"title": "Brīdinājums par IP adreses maiņu",
+				"description": "Saņemiet e-pastu, kad zināma ierīce piekļūst jūsu kontam no jaunas IP adreses."
+			}
+		}
+	},
+	"organization": {
+		"errors": {
+			"getOrgError": "Sazinieties ar organizācijas administratoru, lai pārliecinātos, vai jums ir vajadzīgās atļaujas"
+		},
+		"loading": "Ielādē...",
+		"organizationDashboard": {
+			"header": "Organizācijas informācijas panelis"
+		},
+		"membersSection": {
+			"title": "Dalībnieki",
+			"editUser": "Rediģēt lietotāju",
+			"role": "Loma"
+		},
+		"informationSection": {
+			"title": "Informācija",
+			"name": "Nosaukums:",
+			"created": "Izveidota:",
+			"members": "Dalībnieki:",
+			"pendingInvitations": "Neapstiprinātie uzaicinājumi:"
+		},
+		"networkSection": {
+			"title": "Tīkli",
+			"noNetworksToShow": "Nav tīklu, ko parādīt."
+		},
+		"quotas": {
+			"networks": "Tīkli:",
+			"membersPerNetwork": "Dalībnieku limits vienā tīklā:",
+			"networksUsage": "Tīkli: {used}/{limit}",
+			"networkLimitReached": "Šī organizācija ir sasniegusi tīklu limitu. Lai to palielinātu, sazinieties ar ZTNET sistēmas administratoru.",
+			"membersUsage": "Autorizētie dalībnieki: {used}/{limit}",
+			"memberLimitReached": "Šis tīkls ir sasniedzis organizācijas autorizēto dalībnieku limitu. Lai to palielinātu, sazinieties ar ZTNET sistēmas administratoru.",
+			"publicNetworkNotice": "Šis tīkls ir publisks, tāpēc organizācijas dalībnieku limits uz to neattiecas."
+		},
+		"leaveOrganization": {
+			"confirmationTitle": "Vai pamest organizāciju?",
+			"confirmationMessage": "Vai tiešām vēlaties pamest organizāciju?",
+			"note": "Piezīme: ja vēlāk vēlēsieties atgriezties šajā organizācijā, administratoram būs jānosūta jums jauns uzaicinājums.",
+			"description": "Pametot šo organizāciju, jūs tiksiet noņemts no visiem ar to saistītajiem tīkliem un organizācijām. Šo darbību nevar atsaukt."
+		},
+		"chatSidebar": {
+			"toggleChatLabel": "ZIŅAS",
+			"chatHeader": "Organizācijas ziņas",
+			"chatInfo": "Jūsu ziņu redzēs visi organizācijas dalībnieki.",
+			"messageInputPlaceholder": "Rakstiet ziņu...",
+			"noMessages": "Vēl nav nevienas ziņas."
+		},
+		"logFooter": {
+			"toggleLogLabel": "ŽURNĀLS",
+			"toggleLogAriaLabel": "Rādīt vai paslēpt žurnālu",
+			"logHeader": "Pēdējie 100 darbību žurnāla ieraksti",
+			"loading": "Ielādē žurnālu..."
+		},
+		"settings": {
+			"invitation": {
+				"title": "Komandas paplašināšana: uzaiciniet jaunus dalībniekus",
+				"description": "Uzaiciniet savā komandā vairāk cilvēku! Varat nosūtīt uzaicinājumus e-pastā vai atrast un pievienot cilvēkus, kuri jau izmanto platformu. <br></br> Tā jūsu komandai ir viegli augt un uzņemt jaunus dalībniekus.",
+				"pendingInvitations": {
+					"title": "Neapstiprinātie uzaicinājumi"
+				},
+				"inviteByEmail": {
+					"title": "Uzaicināt pa e-pastu",
+					"description": "Uzaicinātajiem lietotājiem, kuri vēl nav reģistrēti lietotnē, būs jāreģistrējas, izmantojot uzaicinājuma e-pastā norādīto saiti. Saite ir derīga 24 stundas.",
+					"emailPlaceholder": "E-pasta adrese",
+					"emailDescription": "Ievadiet tās personas e-pasta adresi, kuru vēlaties uzaicināt",
+					"selectRoleDescription": "Izvēlieties lietotāja lomu"
+				},
+				"inviteSiteUser": {
+					"title": "Uzaicināt esošos lietotājus",
+					"description": "Organizācijai var pievienot tikai tos lietotājus, kuri jau ir reģistrēti lietotnē",
+					"inputFields": {
+						"searchUser": {
+							"title": "Atrodiet lietotāju, kuru vēlaties pievienot",
+							"placeholder": "Meklēt lietotāju"
+						},
+						"userRole": {
+							"title": "Izvēlieties lietotāja lomu"
+						}
+					}
+				}
+			},
+			"allowAdminDelete": {
+				"title": "Ļaut citiem sistēmas administratoriem dzēst šo organizāciju",
+				"description": "Ja opcija ir ieslēgta, ikviens šīs ZTNET sistēmas administrators var neatgriezeniski dzēst šo organizāciju un visus tās tīklus, pat ja nav tās dalībnieks. Šo darbību nevar atsaukt. Iestatījumu varat mainīt tikai jūs kā īpašnieks."
+			},
+			"network": {
+				"globalNodeNaming": {
+					"title": "Ieslēgt globālos mezglu nosaukumus",
+					"description": "Ja šī funkcija ir ieslēgta, tā:",
+					"bulletPoints": "uztur vienādu mezgla nosaukumu visos organizācijas tīklos;\natjaunina mezgla nosaukumu visos tīklos, kad to maināt vienā tīklā;\nreģistrējot dalībnieku, pārbauda, vai tas jau ir organizācijā, un izmanto pirmo atrasto nosaukumu.",
+					"note": "Piezīme: tas attiecas tikai uz šīs organizācijas tīkliem."
+				},
+				"networkConfigRole": {
+					"title": "Zemākā loma, kas ļauj mainīt tīkla konfigurāciju",
+					"description": "Lai šīs organizācijas tīklos mainītu pārvaldītos maršrutus, DNS, IP piešķiršanu un plūsmas noteikumus, dalībniekam vajadzīga vismaz šī loma. Dalībnieki ar zemāku lomu tos var tikai skatīt."
+				}
+			},
+			"notifications": {
+				"adminNotifications": {
+					"title": "Administratoru paziņojumi",
+					"description": "Norādiet, par kuriem svarīgiem notikumiem organizācijas administratoriem jāsaņem paziņojumi. Tā administratori uzzina par izmaiņām un darbībām organizācijā."
+				},
+				"nodeEvents": {
+					"title": "Mezglu notikumi",
+					"nodeAdded": {
+						"title": "Mezgls pievienots",
+						"description": "Paziņot administratoriem, kad kādam organizācijas tīklam pievienojas jauns mezgls"
+					},
+					"nodeDeleted": {
+						"title": "Mezgls arhivēts",
+						"description": "Paziņot administratoriem, kad kādā organizācijas tīklā tiek arhivēts mezgls"
+					},
+					"nodePermanentlyDeleted": {
+						"title": "Mezgls neatgriezeniski dzēsts",
+						"description": "Paziņot administratoriem, kad no kāda organizācijas tīkla tiek neatgriezeniski dzēsts mezgls"
+					}
+				},
+				"userEvents": {
+					"title": "Lietotāju notikumi",
+					"userAdded": {
+						"title": "Lietotājs pievienots organizācijai",
+						"description": "Paziņot administratoriem, kad organizācijai pievienojas jauns lietotājs"
+					},
+					"userRemoved": {
+						"title": "Lietotājs noņemts no organizācijas",
+						"description": "Paziņot administratoriem, kad lietotājs pamet organizāciju vai tiek noņemts no tās"
+					},
+					"permissionChanged": {
+						"title": "Mainītas lietotāja atļaujas",
+						"description": "Paziņot administratoriem, kad organizācijā tiek mainīta lietotāja loma vai atļaujas"
+					}
+				},
+				"networkEvents": {
+					"title": "Tīklu notikumi",
+					"networkCreated": {
+						"title": "Tīkls izveidots",
+						"description": "Paziņot administratoriem, kad organizācijā tiek izveidots jauns tīkls"
+					},
+					"networkDeleted": {
+						"title": "Tīkls dzēsts",
+						"description": "Paziņot administratoriem, kad organizācijā tiek dzēsts tīkls"
+					}
+				},
+				"emailSettings": {
+					"title": "E-pasta piegādes iestatījumi",
+					"description": "Norādiet, kā organizācijas administratoriem piegādāt paziņojumus.",
+					"enableEmails": {
+						"title": "Ieslēgt e-pasta paziņojumus",
+						"description": "Sūtīt paziņojumus e-pastā visiem organizācijas administratoriem"
+					}
+				},
+				"templates": {
+					"editTemplate": "Rediģēt e-pasta veidni",
+					"availableTags": "Pieejamās veidnes birkas:",
+					"subject": "Temats",
+					"subjectPlaceholder": "Ievadiet e-pasta tematu...",
+					"htmlBody": "E-pasta saturs (HTML)",
+					"bodyPlaceholder": "Ievadiet e-pasta saturu...",
+					"saveTemplate": "Saglabāt veidni",
+					"resetToDefault": "Atjaunot noklusējumu",
+					"sendTest": "Nosūtīt testa e-pastu",
+					"sendingTest": "Sūta...",
+					"successToastTemplateSaved": "Veidne veiksmīgi saglabāta",
+					"successToastTestSent": "Testa e-pasts veiksmīgi nosūtīts",
+					"errorFields": "Jānorāda temats un saturs",
+					"errorSaveFirst": "Pirms testa e-pasta sūtīšanas saglabājiet izmaiņas"
+				}
+			}
+		},
+		"webhook": {
+			"title": "Organizācijas tīmekļa aizķeres",
+			"description": "Ar tīmekļa aizķerēm organizācija var saņemt reāllaika paziņojumus par svarīgiem notikumiem.<br></br>Jaunākā informācija nonāk tieši jūsu sistēmā, tāpēc varat nekavējoties reaģēt un nepārtraukt darbu.",
+			"createWebhook": {
+				"editWebhookTitle": "Rediģēt tīmekļa aizķeri",
+				"createWebhookTitle": "Izveidot tīmekļa aizķeri organizācijai <span>{organization}</span>",
+				"webhookName": "Tīmekļa aizķeres nosaukums",
+				"webhookNameDescription": "Ievadiet tīmekļa aizķeres nosaukumu. Tam jābūt pietiekami aprakstošam, lai aizķeri varētu atšķirt no citām.",
+				"selectWebhookActions": "Izvēlieties tīmekļa aizķeres darbības",
+				"selectWebhookActionsDescription": "Nolaižamajā izvēlnē izvēlieties darbības, par kurām tīmekļa aizķerei jāziņo. Katra opcija atbilst citam darbības veidam.",
+				"webhookUrl": "Tīmekļa aizķeres URL (HTTPS)",
+				"webhookUrlDescription": "Ievadiet URL adresi, uz kuru tīmekļa aizķere sūtīs datus. Tai jābūt derīgai un pieejamai, un tai jāspēj saņemt un apstrādāt ienākošos tīmekļa aizķeres datus."
+			},
+			"listWebhooks": {
+				"activeWebhooks": "Aktīvās tīmekļa aizķeres",
+				"description": "Apraksts",
+				"url": "URL",
+				"lastDelivery": "Pēdējā piegāde",
+				"events": "Notikumi"
+			}
+		},
+		"kickUserPlaceholder": "Lai apstiprinātu, ievadiet lietotāja vārdu"
+	},
+	"errorPages": {
+		"404": {
+			"title": "404",
+			"heading": "Lapa nav atrasta",
+			"description": "Meklētā lapa neeksistē. Iespējams, tā ir pārvietota vai dzēsta.",
+			"goHome": "Uz sākumlapu"
+		}
+	},
+	"common": {
+		"none": "Nav",
+		"no": "Nē",
+		"warning": "Brīdinājums",
+		"error": "Kļūda",
+		"expired": "Termiņš beidzies",
+		"working": "Notiek apstrāde...",
+		"selectedCount": "(atlasīti: {count})",
+		"moreInfo": "Vairāk informācijas",
+		"redirectingToPasswordChange": "Notiek pāreja uz paroles maiņu...",
+		"allRightsReserved": "Visas tiesības aizsargātas",
+		"online": "Tiešsaistē",
+		"flowRules": "Plūsmas noteikumi",
+		"expires": "Termiņš beidzas",
+		"neverSeen": "Nekad"
+	},
+	"dashboard": {
+		"welcome": "Laipni lūdzam {siteName}",
+		"members": "Savienojiet komandas dalībniekus jebkur pasaulē un jebkurā ierīcē. ZeroTier veido drošus tīklus starp lokālām, mākoņa, galddatoru un mobilajām ierīcēm.",
+		"everywhereTitle": "Visur",
+		"everywhere": "Drošs savienojums visur: ZeroTier, jūsu globālais tīkla risinājums",
+		"possibilitiesTitle": "Neierobežotas iespējas",
+		"possibilities": "Netraucēti savienojumi jebkur un visur"
+	}
+}
