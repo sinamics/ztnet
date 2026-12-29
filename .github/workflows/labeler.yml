@@ -1,12 +1,40 @@
+# Labels pull requests by the files they change (.github/labeler.yml).
+#
+# A pull request from a fork gets no write access, and GitHub blocks
+# pull_request_target by default since December 2026. So this starts from the
+# checks below, which together run on every pull request. It has write access: never
+# check out or run code from the pull request here.
 name: "Pull Request Labeler"
+
 on:
-- pull_request_target
+  workflow_run:
+    workflows: ["On pull request", "Docs PR validation"]
+    types: [in_progress]
+
+permissions: {}
 
 jobs:
   labeler:
+    if: github.event.workflow_run.event == 'pull_request'
     permissions:
       contents: read
       pull-requests: write
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/labeler@v5
+      # GitHub leaves out the number when the pull request comes from a fork.
+      - name: Find the pull request
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD: ${{ github.event.workflow_run.head_repository.owner.login }}:${{ github.event.workflow_run.head_branch }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          number=$(gh api -X GET "repos/$GITHUB_REPOSITORY/pulls" -f state=all -f head="$HEAD" -f per_page=100 \
+            --jq '[.[] | select(.head.sha == env.SHA)][0].number // empty')
+          [ -n "$number" ] || echo "No pull request has $SHA as its latest commit"
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/labeler@v7
+        if: steps.pr.outputs.number
+        with:
+          pr-number: ${{ steps.pr.outputs.number }}
