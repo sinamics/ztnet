@@ -2,8 +2,9 @@
 #
 # A pull request from a fork gets no write access, and GitHub blocks
 # pull_request_target by default since December 2026. So this starts from the
-# checks below, which together run on every pull request. It has write access: never
-# check out or run code from the pull request here.
+# checks below, which together cover every change. No checks, no label: that is so
+# while a pull request has conflicts or waits for approval of its checks.
+# This has write access: never check out or run code from the pull request here.
 name: "Pull Request Labeler"
 
 on:
@@ -29,9 +30,9 @@ jobs:
           HEAD: ${{ github.event.workflow_run.head_repository.owner.login }}:${{ github.event.workflow_run.head_branch }}
           SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
-          number=$(gh api -X GET "repos/$GITHUB_REPOSITORY/pulls" -f state=all -f head="$HEAD" -f per_page=100 \
+          number=$(gh api -X GET "repos/$GITHUB_REPOSITORY/pulls" -f state=open -f head="$HEAD" -f per_page=100 \
             --jq '[.[] | select(.head.sha == env.SHA)][0].number // empty')
-          [ -n "$number" ] || echo "No pull request has $SHA as its latest commit"
+          [ -n "$number" ] || echo "No open pull request has $SHA as its latest commit"
           echo "number=$number" >> "$GITHUB_OUTPUT"
 
       - uses: actions/labeler@v7
