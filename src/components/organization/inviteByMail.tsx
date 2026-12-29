@@ -62,7 +62,7 @@ const InviteByMail = ({ organizationId }: Iprops) => {
 					{
 						name: "role",
 						elementType: "select",
-						placeholder: "user role",
+						placeholder: t("membersSection.role"),
 						description: t("settings.invitation.inviteByEmail.selectRoleDescription"),
 						initialValue: "READ_ONLY",
 						selectOptions: UserRolesList,

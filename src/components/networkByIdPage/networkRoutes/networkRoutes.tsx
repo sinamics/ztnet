@@ -83,7 +83,7 @@ export const NetworkRoutes = ({ central = false, organizationId }: IProp) => {
 		);
 	};
 
-	if (isLoading) return <div>Loading</div>;
+	if (isLoading) return <div>{t("loading")}</div>;
 
 	return (
 		<div className="collapse-arrow collapse w-full border border-base-300 bg-base-200">

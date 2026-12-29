@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState, useEffect, useRef } from "react";
 
 interface MultiSelectDropdownProps {
@@ -7,7 +8,7 @@ interface MultiSelectDropdownProps {
 	value: string[];
 	options: string[];
 	onChange: (value: string[]) => void;
-	prompt?: string;
+	prompt: string;
 }
 
 export default function MultiSelectDropdown({
@@ -15,8 +16,10 @@ export default function MultiSelectDropdown({
 	value = [],
 	options,
 	onChange,
-	prompt = "Select one or more options",
+	prompt,
 }: MultiSelectDropdownProps) {
+	const c = useTranslations("common");
+	const b = useTranslations("commonButtons");
 	const [isJsEnabled, setIsJsEnabled] = useState(false);
 	const [selectedOptions, setSelectedOptions] = useState([]);
 	const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -103,7 +106,9 @@ export default function MultiSelectDropdown({
 			>
 				<span>{prompt}</span>
 				{isJsEnabled ? (
-					<span className="ml-1 text-blue-500">{`(${selectedOptions.length} selected)`}</span>
+					<span className="ml-1 text-blue-500">
+						{c("selectedCount", { count: selectedOptions.length })}
+					</span>
 				) : null}
 			</div>
 			<div className="relative">
@@ -117,7 +122,7 @@ export default function MultiSelectDropdown({
 										disabled={!isSelectAllEnabled}
 										className="btn-block btn-xs btn rounded-none text-left px-2 py-1 "
 									>
-										Select All
+										{b("selectAll")}
 									</button>
 								</li>
 								<li>
@@ -126,7 +131,7 @@ export default function MultiSelectDropdown({
 										disabled={!isClearSelectionEnabled}
 										className="btn-block btn-xs btn rounded-none text-left px-2 py-1 "
 									>
-										Clear selection
+										{b("clearSelection")}
 									</button>
 								</li>
 							</ul>

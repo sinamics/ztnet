@@ -95,7 +95,7 @@ const NetworkById = ({ orgIds }: IProps) => {
 						<li>{t("networkById.errorSteps.step2")}</li>
 					</ul>
 					<div className="divider mx-auto flex px-4 py-4 text-sm sm:w-4/5 sm:px-10 md:text-base">
-						Network Actions
+						{t("networkById.networkActions")}
 					</div>
 					<div className="mx-auto px-4 py-4 text-sm sm:w-4/5 sm:px-10 md:flex-row md:text-base">
 						<div className="flex items-end md:justify-end">
@@ -103,8 +103,7 @@ const NetworkById = ({ orgIds }: IProps) => {
 								onClick={() =>
 									callModal({
 										title: `${t("commonButtons.deleteNetwork")}: ${query.id as string}`,
-										description:
-											"Are you sure you want to delete this network? This cannot be undone and all members will be deleted from this network",
+										description: t("networkById.deleteNetwork.description"),
 										yesAction: () => {
 											deleteNetwork(
 												{ nwid: query.id as string },

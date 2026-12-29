@@ -49,7 +49,7 @@ Use this when the app is running normally.
 2. Either click **Restore** on a backup in the list, or upload a `.tar.gz` file.
 3. Choose what to restore (**Database** / **ZeroTier**) and confirm.
 
-The previous ZeroTier folder is moved aside to `ZT_FOLDER.backup.<timestamp>` before restoring, so nothing is destroyed in place. After a database restore, refresh the page (you may need to log in again).
+The previous ZeroTier folder is moved aside to `ZT_FOLDER.backup.<timestamp>` before restoring, so nothing is destroyed in place. After a database restore, refresh the page (you may need to log in again). If the database restore fails, the current database stays as it was.
 
 If the backup was made with an older ZTNET version, also bring the restored database up to date with the version you run now:
 
@@ -89,18 +89,20 @@ ls restore   # database_dump.sql  zerotier/  backup_metadata.json
 
 ### 3. Restore the database
 
-The dump drops and recreates objects (including the migration history), so restore it onto the same database named in your `DATABASE_URL`.
+Restore the dump onto the same database named in your `DATABASE_URL`. First empty that database: the dump cannot replace tables that newer tables refer to. This deletes the current data, so check that `restore/database_dump.sql` exists before you continue.
 
 **Docker** (replace `postgres` with your compose database service name, and use the user/db from `DATABASE_URL`):
 
 ```bash
 docker compose cp restore/database_dump.sql postgres:/tmp/dump.sql
+docker compose exec -T postgres psql -U <user> -d <database> -c 'DROP SCHEMA public CASCADE' -c 'CREATE SCHEMA public'
 docker compose exec -T postgres sh -c 'psql -U <user> -d <database> < /tmp/dump.sql'
 ```
 
-**Standalone** (uses your `DATABASE_URL` credentials):
+**Standalone** (the first command runs as the PostgreSQL administrator, the second uses your `DATABASE_URL` credentials):
 
 ```bash
+sudo -u postgres psql -d <database> -c 'DROP SCHEMA public CASCADE' -c 'CREATE SCHEMA public AUTHORIZATION <user>'
 PGPASSWORD=<password> psql -h <host> -p 5432 -U <user> -d <database> < restore/database_dump.sql
 ```
 

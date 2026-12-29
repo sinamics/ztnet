@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { toast } from "react-hot-toast";
 import { api } from "~/utils/api";
 import CodeMirror from "@uiw/react-codemirror";
@@ -20,6 +21,8 @@ interface IProp {
 
 const initialErrorState = { error: null, line: null };
 export const CentralFlowRules = ({ central = true }: IProp) => {
+	const c = useTranslations("common");
+	const b = useTranslations("commonButtons");
 	const { query } = useRouter();
 	const utils = api.useUtils();
 
@@ -123,7 +126,7 @@ export const CentralFlowRules = ({ central = true }: IProp) => {
 	return (
 		<div className="collapse-arrow collapse w-full border border-base-300 bg-base-200">
 			<input type="checkbox" />
-			<div className="collapse-title">Flow Rules</div>
+			<div className="collapse-title">{c("flowRules")}</div>
 			<div className="collapse-content" style={{ width: "100%" }}>
 				<CodeMirror
 					tabIndex={0}
@@ -152,10 +155,10 @@ export const CentralFlowRules = ({ central = true }: IProp) => {
 						}
 						className="btn my-3 bg-base-300"
 					>
-						Save Changes
+						{b("saveChanges")}
 					</button>
 					<button onClick={() => handleReset()} className="btn btn-outline my-3 ">
-						Reset
+						{b("reset")}
 					</button>
 				</div>
 			</div>

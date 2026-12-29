@@ -42,12 +42,12 @@ const MfaRecoveryReset = () => {
 				void router.push("/auth/login");
 				break;
 			case ErrorCode.TooManyRequests:
-				toast.error("Too many requests, please try again later");
+				toast.error(t("authPages.toast.tooManyRequests"));
 				break;
 			default:
 				toast.error(tokenData.error);
 		}
-	}, [tokenData, router.push]);
+	}, [tokenData, router.push, t]);
 
 	useEffect(() => {
 		if (validateTokenError) toast.error(validateTokenError.message);
@@ -62,7 +62,7 @@ const MfaRecoveryReset = () => {
 			},
 			{
 				onSuccess: () => {
-					toast.success("Password reset successfully");
+					toast.success(t("authPages.toast.passwordReset"));
 					void router.push("/");
 				},
 				onError: (error) => {
@@ -81,7 +81,7 @@ const MfaRecoveryReset = () => {
 					} else if (error.message) {
 						toast.error(error.message);
 					} else {
-						toast.error("An unknown error occurred");
+						toast.error(t("commonToast.errorOccurred"));
 					}
 				},
 			},

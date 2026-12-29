@@ -6,7 +6,7 @@ import Tablet from "~/icons/tablet";
 import { api } from "~/utils/api";
 import { useTranslations } from "next-intl";
 import { signOut } from "~/lib/authClient";
-import TimeAgo from "react-timeago";
+import { RelativeTime } from "~/components/shared/relativeTime";
 import { useTrpcApiErrorHandler } from "~/hooks/useTrpcApiHandler";
 
 const formatLastActive = (date) => {
@@ -41,11 +41,11 @@ const DeviceInfo = ({ device, isCurrentDevice }) => {
 				</p>
 			)}
 			{!isCurrentDevice && isRecent && (
-				<p className="text-xs text-green-600 font-semibold">Online</p>
+				<p className="text-xs text-green-600 font-semibold">{t("common.online")}</p>
 			)}
 			{!isCurrentDevice && !isRecent && (
 				<p className="text-xs text-gray-500">
-					<TimeAgo date={device.lastActive} />
+					<RelativeTime date={device.lastActive} />
 				</p>
 			)}
 		</div>

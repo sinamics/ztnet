@@ -65,7 +65,9 @@ export const IpAssignmentsCell = ({
 								{original?.peers?.latency > 0 && ` (${original?.peers.latency}ms)`}
 							</div>
 							{original?.ipAssignments.length > 0 && !disabled && (
-								<div title="delete ip assignment">
+								<div
+									title={t("networkById.networkIpAssignments.ipv4.delete_ip_assignment")}
+								>
 									<svg
 										xmlns="http://www.w3.org/2000/svg"
 										fill="none"
@@ -88,14 +90,20 @@ export const IpAssignmentsCell = ({
 						</div>
 						<div className="flex gap-1 pl-1">
 							{noAutoAssignIps ? (
-								<kbd title="Do Not Auto-Assign IPs" className="kbd kbd-xs">
+								<kbd
+									title={t("networkById.memberOptionModal.doNotAutoAssignIPs.header")}
+									className="kbd kbd-xs"
+								>
 									AA
 								</kbd>
 							) : (
 								""
 							)}
 							{activeBridge ? (
-								<kbd title="Allow Ethernet Bridging" className="kbd kbd-xs">
+								<kbd
+									title={t("networkById.memberOptionModal.allowEthernetBridging.header")}
+									className="kbd kbd-xs"
+								>
 									EB
 								</kbd>
 							) : (

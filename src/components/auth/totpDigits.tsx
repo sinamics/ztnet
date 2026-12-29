@@ -1,8 +1,9 @@
+import { useTranslations } from "next-intl";
 import React, { useState, useRef, KeyboardEvent, ChangeEvent, useEffect } from "react";
 import { z } from "zod";
 
 const TwoFactAuthSchema = z.object({
-	code: z.string().regex(/^\d{6}$/, "Code must be exactly 6 digits"),
+	code: z.string().regex(/^\d{6}$/),
 });
 
 // type TwoFactAuthSchemaType = z.infer<typeof TwoFactAuthSchema>;
@@ -14,6 +15,7 @@ export default function TwoFactAuth({
 	value: string;
 	onChange: (value: string) => void;
 }) {
+	const t = useTranslations("authPages.form");
 	const [digits, setDigits] = useState<string[]>(
 		value.split("").concat(Array(6 - value.length).fill("")),
 	);
@@ -26,8 +28,7 @@ export default function TwoFactAuth({
 			setError(null);
 		} catch (err) {
 			if (err instanceof z.ZodError) {
-				const issues = err.issues;
-				setError(issues?.[0]?.message || "Invalid code");
+				setError(t("codeSixDigits"));
 			}
 		}
 	};

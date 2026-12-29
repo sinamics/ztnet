@@ -22,6 +22,7 @@ const CreatePlanet = ({
 	closeForm,
 }: IProps) => {
 	const t = useTranslations("admin");
+	const b = useTranslations("commonButtons");
 
 	if (getPlanet?.error) {
 		return (
@@ -42,7 +43,7 @@ const CreatePlanet = ({
 				<span>{getPlanet?.error?.message}</span>
 				<div>
 					<button onClick={() => resetWorld()} className="btn btn-sm">
-						Reset
+						{b("reset")}
 					</button>
 				</div>
 			</div>

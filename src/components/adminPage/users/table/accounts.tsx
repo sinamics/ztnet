@@ -21,8 +21,8 @@ import { UserNotesButton } from "~/components/notes/userNotes";
 import CreateUserModal from "../createUserModal";
 import { getLocalStorageItem, setLocalStorageItem } from "~/utils/localstorage";
 import TableFooter from "~/components/shared/tableFooter";
-import TimeAgo from "react-timeago";
-import { timeAgoFormatter } from "~/utils/time";
+import { RelativeTime } from "~/components/shared/relativeTime";
+
 import Verified from "~/icons/verified";
 
 type ExtendedUser = {
@@ -46,6 +46,7 @@ export const Accounts = () => {
 
 	const ct = useTranslations("commonTable");
 	const t = useTranslations("admin");
+	const c = useTranslations("common");
 
 	const [globalFilter, setGlobalFilter] = useState("");
 	const callModal = useModalStore((state) => state.callModal);
@@ -59,7 +60,7 @@ export const Accounts = () => {
 	const columns = useMemo<ColumnDef<ExtendedUser>[]>(
 		() => [
 			columnHelper.accessor("name", {
-				header: () => <span>{ct("header.name")}</span>,
+				header: () => <span>{ct("header.personName")}</span>,
 				id: "name",
 				minSize: 350,
 				cell: ({ getValue }) => {
@@ -78,7 +79,7 @@ export const Accounts = () => {
 						<div className="flex items-center space-x-1">
 							<div>{email}</div>
 							{mailIsVerified && (
-								<span title="Email verification completed">
+								<span title={t("users.users.table.emailVerified")}>
 									<Verified />
 								</span>
 							)}
@@ -97,7 +98,7 @@ export const Accounts = () => {
 				id: "createdAt",
 				cell: ({ getValue }) => {
 					const date = getValue();
-					return date ? <TimeAgo date={date} formatter={timeAgoFormatter} /> : "N/A";
+					return date ? <RelativeTime date={date} style="short" /> : "N/A";
 				},
 			}),
 			columnHelper.accessor("expiresAt", {
@@ -106,7 +107,7 @@ export const Accounts = () => {
 				cell: ({ getValue }) => {
 					const date = getValue();
 					return date ? (
-						<TimeAgo date={date} formatter={timeAgoFormatter} />
+						<RelativeTime date={date} style="short" />
 					) : (
 						t("users.users.table.values.never")
 					);
@@ -137,11 +138,7 @@ export const Accounts = () => {
 				id: "lastseen",
 				cell: ({ getValue }) => {
 					const date = getValue();
-					return date ? (
-						<TimeAgo date={date} formatter={timeAgoFormatter} />
-					) : (
-						t("users.users.table.values.never")
-					);
+					return date ? <RelativeTime date={date} style="short" /> : c("neverSeen");
 				},
 			}),
 			columnHelper.accessor("userGroupId", {
@@ -153,7 +150,7 @@ export const Accounts = () => {
 						original: { userGroup },
 					},
 				}) => {
-					return userGroup?.name ?? "None";
+					return userGroup?.name ?? c("none");
 				},
 			}),
 			columnHelper.accessor("isActive", {
@@ -216,7 +213,7 @@ export const Accounts = () => {
 				},
 			}),
 		],
-		[],
+		[c, ct, t],
 	);
 
 	// Save to localStorage whenever sorting changes

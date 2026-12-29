@@ -99,7 +99,7 @@ export const NetworkMTU = ({ central = false, organizationId }: IProp) => {
 						value={state.mtu}
 						onChange={onChangeHandler}
 						className="input join-item input-sm input-bordered w-full"
-						placeholder="Default 2800"
+						placeholder={t("networkMtu.placeholder", { value: "2800" })}
 						type="number"
 					/>
 					<button

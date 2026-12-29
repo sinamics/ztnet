@@ -14,7 +14,7 @@ import {
 	useTrpcApiSuccessHandler,
 } from "~/hooks/useTrpcApiHandler";
 import { RoutesEntity } from "~/types/local/network";
-import TimeAgo from "react-timeago";
+import { RelativeTime } from "~/components/shared/relativeTime";
 import { NetworkManageFieldset } from "~/components/networkByIdPage/networkConfigFieldset";
 import { NetworkMemberStatusLog } from "~/components/memberStatusLog/networkMemberStatusLog";
 
@@ -196,7 +196,7 @@ export const MemberOptionsModal: React.FC<ModalContentProps> = ({
 		};
 
 		if (!caps || !Object.entries(caps).length)
-			return <p className="text-xs text-base-content/70">None</p>;
+			return <p className="text-xs text-base-content/70">{t("common.none")}</p>;
 		return (
 			<div className="grid grid-cols-1 gap-1">
 				{Object.entries(caps).map(([capability, capId]) => {
@@ -224,21 +224,6 @@ export const MemberOptionsModal: React.FC<ModalContentProps> = ({
 		);
 	};
 	const createdDate = new Date(memberById?.creationTime);
-	const formatTime = (value: string, unit: string) => {
-		// Map full unit names to their abbreviations
-		const unitAbbreviations: { [key: string]: string } = {
-			second: "sec ago",
-			minute: "min ago",
-			hour: "hours ago",
-			day: "days ago",
-			week: "weeks ago",
-			month: "months ago",
-			year: "years ago",
-		};
-		const abbreviation = unitAbbreviations[unit] || unit;
-
-		return `${value} ${abbreviation}`;
-	};
 
 	return (
 		<div className="space-y-3">
@@ -252,11 +237,7 @@ export const MemberOptionsModal: React.FC<ModalContentProps> = ({
 				<div className="flex items-center justify-between mb-4 pb-2 border-b border-base-200">
 					<div className="flex items-center space-x-2 text-xs text-base-content/70">
 						<p>{t("networkById.memberOptionModal.header.created")}</p>
-						<TimeAgo
-							date={createdDate}
-							formatter={formatTime}
-							title={createdDate.toString()}
-						/>
+						<RelativeTime date={createdDate} title={createdDate.toString()} />
 					</div>
 				</div>
 
@@ -401,7 +382,9 @@ export const MemberOptionsModal: React.FC<ModalContentProps> = ({
 						{/* Network Settings Section */}
 						<div className="card bg-base-100 border border-base-200 shadow-sm">
 							<div className="card-body p-4">
-								<h3 className="card-title text-base mb-3">Network Settings</h3>
+								<h3 className="card-title text-base mb-3">
+									{t("networkById.networkSettings")}
+								</h3>
 
 								<div className="space-y-3">
 									{/* Ethernet Bridging */}
@@ -474,7 +457,7 @@ export const MemberOptionsModal: React.FC<ModalContentProps> = ({
 								Object.entries(networkById?.network?.tagsByName).length > 0)) && (
 							<div className="card bg-base-100 border border-base-200 shadow-sm">
 								<div className="card-body p-4">
-									<h3 className="card-title text-base mb-4">Flow Rules</h3>
+									<h3 className="card-title text-base mb-4">{t("common.flowRules")}</h3>
 
 									{/* Capabilities Subsection */}
 									{networkById?.network?.capabilitiesByName &&

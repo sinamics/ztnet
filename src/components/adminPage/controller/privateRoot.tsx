@@ -19,7 +19,7 @@ const PrivateRoot = () => {
 	const { mutate: resetWorld } = api.admin.resetWorld.useMutation({
 		onSuccess: () => {
 			refetchPlanet();
-			toast.success("Planet file has been restored!");
+			toast.success(t("controller.generatePlanet.planetRestored"));
 		},
 		onError: handleApiError,
 	});
@@ -160,15 +160,20 @@ const PrivateRoot = () => {
 												</div>
 											</div>
 										) : null}
-										<p className="tracking-wide font-medium">Root #{i + 1}</p>
-										<p>
-											<strong>Comments:</strong> {node.comments}
+										<p className="tracking-wide font-medium">
+											{t("controller.generatePlanet.rootNumber", { number: i + 1 })}
 										</p>
 										<p>
-											<strong>Endpoints:</strong> {node.endpoints.toString()}
+											<strong>{t("controller.generatePlanet.fields.comments")}:</strong>{" "}
+											{node.comments}
 										</p>
 										<p>
-											<strong>Identity:</strong> {node.identity.substring(0, 50)}
+											<strong>{t("controller.generatePlanet.fields.endpoints")}:</strong>{" "}
+											{node.endpoints.toString()}
+										</p>
+										<p>
+											<strong>{t("controller.generatePlanet.fields.identity")}:</strong>{" "}
+											{node.identity.substring(0, 50)}
 										</p>
 									</div>
 								))}

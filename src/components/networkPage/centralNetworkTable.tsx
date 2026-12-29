@@ -102,8 +102,7 @@ export const CentralNetworkTable = ({ tableData = [] }) => {
 				cell: (info) => info.getValue(),
 			}),
 		],
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-		[],
+		[t],
 	);
 
 	// Save to localStorage whenever sorting changes

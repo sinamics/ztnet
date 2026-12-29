@@ -1,11 +1,13 @@
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import toast from "react-hot-toast";
-import { ErrorCode, getErrorMessage } from "~/utils/errorCode";
+import { ErrorCode } from "~/utils/errorCode";
 import { useModalStore } from "~/utils/store";
 import TwoFactAuth from "./totpDigits";
 import { api } from "~/utils/api";
 
 const DisableTwoFactSetupModal = () => {
+	const t = useTranslations();
 	const closeModal = useModalStore((state) => state.closeModal);
 	const [totpCode, setTotpCode] = useState("");
 	const [isSubmitting, setIsSubmitting] = useState(false);
@@ -31,19 +33,19 @@ const DisableTwoFactSetupModal = () => {
 			const body = await response.json();
 
 			if (body.error === ErrorCode.IncorrectTwoFactorCode) {
-				toast.error("Incorrect code. Please try again");
+				toast.error(t("authPages.toast.incorrectCode"));
 			} else if (body.error === ErrorCode.TooManyRequests) {
-				toast.error(getErrorMessage(ErrorCode.TooManyRequests));
+				toast.error(t("authPages.toast.tooManyRequests"));
 			} else if (body.error) {
-				toast.error("Sorry something went wrong");
+				toast.error(t("commonToast.errorOccurred"));
 			} else {
-				toast.success("Successfully disabled 2FA");
+				toast.success(t("userSettings.account.totp.disabled"));
 			}
 
 			refetchMe();
 			closeModal();
 		} catch (error) {
-			toast.error("Sorry something went wrong");
+			toast.error(t("commonToast.errorOccurred"));
 			console.error(error);
 		} finally {
 			setIsSubmitting(false);
@@ -52,9 +54,7 @@ const DisableTwoFactSetupModal = () => {
 
 	return (
 		<form className="space-y-10">
-			<p className="text-sm ">
-				Enter your current 2FA code to confirm and disable Multifactor Authentication
-			</p>
+			<p className="text-sm ">{t("userSettings.account.totp.disableDescription")}</p>
 			<TwoFactAuth value={totpCode} onChange={(val) => setTotpCode(val)} />
 			<div className="flex justify-end">
 				<button
@@ -63,7 +63,7 @@ const DisableTwoFactSetupModal = () => {
 					type="submit"
 					className="btn btn-sm ml-2 rounded px-4 py-2 btn-primary"
 				>
-					{isSubmitting ? "Working..." : "Disable"}
+					{isSubmitting ? t("common.working") : t("commonButtons.disable2fa")}
 				</button>
 			</div>
 		</form>

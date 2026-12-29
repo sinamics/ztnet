@@ -156,7 +156,7 @@ const RegisterOrganizationInviteForm: React.FC<Iprops> = ({
 					onClick={() => router.push("/auth/login")}
 					className="btn btn-primary btn-sm"
 				>
-					GOTO LOGIN
+					{t("authPages.form.goToLogin")}
 				</button>
 			</div>
 		);

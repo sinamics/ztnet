@@ -155,15 +155,27 @@ Organization Role: ${createdUser.organizationRole}`;
 		e.preventDefault();
 
 		if (!formData.name.trim()) {
-			toast.error("Name is required");
+			toast.error(
+				t("users.users.createUser.toast.fieldRequired", {
+					field: t("users.users.createUser.nameLabel"),
+				}),
+			);
 			return;
 		}
 		if (!formData.email.trim()) {
-			toast.error("Email is required");
+			toast.error(
+				t("users.users.createUser.toast.fieldRequired", {
+					field: t("users.users.createUser.emailLabel"),
+				}),
+			);
 			return;
 		}
 		if (!formData.password.trim()) {
-			toast.error("Password is required");
+			toast.error(
+				t("users.users.createUser.toast.fieldRequired", {
+					field: t("users.users.createUser.passwordLabel"),
+				}),
+			);
 			return;
 		}
 
@@ -216,19 +228,19 @@ Organization Role: ${createdUser.organizationRole}`;
 								<div className="space-y-3 font-mono text-sm">
 									<div className="flex flex-col">
 										<span className="font-semibold text-base-content/70 text-xs uppercase tracking-wide">
-											Name
+											{t("users.users.createUser.nameLabel")}
 										</span>
 										<span className="text-base">{createdUser.name}</span>
 									</div>
 									<div className="flex flex-col">
 										<span className="font-semibold text-base-content/70 text-xs uppercase tracking-wide">
-											Email
+											{t("users.users.createUser.emailLabel")}
 										</span>
 										<span className="text-base">{createdUser.email}</span>
 									</div>
 									<div className="flex flex-col">
 										<span className="font-semibold text-base-content/70 text-xs uppercase tracking-wide">
-											Password
+											{t("users.users.createUser.passwordLabel")}
 										</span>
 										<span className="text-base font-mono bg-base-300 px-2 py-1 rounded">
 											{createdUser.password}
@@ -238,14 +250,14 @@ Organization Role: ${createdUser.organizationRole}`;
 								<div className="space-y-3 font-mono text-sm">
 									<div className="flex flex-col">
 										<span className="font-semibold text-base-content/70 text-xs uppercase tracking-wide">
-											Role
+											{t("users.users.createUser.roleLabel")}
 										</span>
 										<span className="text-base">{createdUser.role}</span>
 									</div>
 									{createdUser.organizationName && (
 										<div className="flex flex-col">
 											<span className="font-semibold text-base-content/70 text-xs uppercase tracking-wide">
-												Organization
+												{t("users.users.createUser.organizationLabel")}
 											</span>
 											<span className="text-base">{createdUser.organizationName}</span>
 										</div>
@@ -253,7 +265,7 @@ Organization Role: ${createdUser.organizationRole}`;
 									{createdUser.organizationRole && (
 										<div className="flex flex-col">
 											<span className="font-semibold text-base-content/70 text-xs uppercase tracking-wide">
-												Organization Role
+												{t("users.users.createUser.organizationRoleLabel")}
 											</span>
 											<span className="text-base">{createdUser.organizationRole}</span>
 										</div>
@@ -279,7 +291,7 @@ Organization Role: ${createdUser.organizationRole}`;
 					<div className="text-center pb-4 border-b border-base-300">
 						<h2 className="text-xl font-semibold">{t("users.users.createUser.title")}</h2>
 						<p className="text-sm text-base-content/70 mt-1">
-							Fill in the details below to create a new user account
+							{t("users.users.createUser.subtitle")}
 						</p>
 					</div>
 
@@ -289,10 +301,10 @@ Organization Role: ${createdUser.organizationRole}`;
 						<div className="space-y-6">
 							<div className="pb-2 border-b border-base-200">
 								<h3 className="text-lg font-medium text-base-content">
-									Basic Information
+									{t("users.users.createUser.basicInformation")}
 								</h3>
 								<p className="text-sm text-base-content/70">
-									Personal details and credentials
+									{t("users.users.createUser.basicInformationDescription")}
 								</p>
 							</div>
 
@@ -398,10 +410,10 @@ Organization Role: ${createdUser.organizationRole}`;
 						<div className="space-y-6">
 							<div className="pb-2 border-b border-base-200">
 								<h3 className="text-lg font-medium text-base-content">
-									Permissions & Organization
+									{t("users.users.createUser.permissions")}
 								</h3>
 								<p className="text-sm text-base-content/70">
-									Access levels and group assignments
+									{t("users.users.createUser.permissionsDescription")}
 								</p>
 							</div>
 

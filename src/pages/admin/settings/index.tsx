@@ -51,13 +51,13 @@ const Settings = () => {
 					<div className="space-y-5">
 						<EditableField
 							isLoading={false}
-							label="Sitename"
+							label={t("settings.application.siteName")}
 							size="sm"
 							placeholder={options?.siteName || "ZTNET"}
 							fields={[
 								{
 									name: "siteName",
-									description: "Max 30 Char",
+									description: t("settings.maxCharacters", { count: 30 }),
 									type: "text",
 									value: options?.siteName,
 								},
@@ -99,15 +99,15 @@ const Settings = () => {
 					<div className="space-y-5">
 						<EditableField
 							isLoading={false}
-							label="Title"
+							label={t("settings.publicPages.titleLabel")}
 							size="sm"
 							placeholder={options?.welcomeMessageTitle || "ZTNET"}
 							fields={[
 								{
 									name: "welcomeMessageTitle",
-									description: "Max 50 Char",
+									description: t("settings.maxCharacters", { count: 50 }),
 									type: "text",
-									placeholder: "Write a cool title ....",
+									placeholder: t("settings.publicPages.titlePlaceholder"),
 									value: options?.welcomeMessageTitle,
 								},
 							]}
@@ -120,7 +120,7 @@ const Settings = () => {
 						/>
 						<EditableField
 							isLoading={false}
-							label="Content"
+							label={t("settings.publicPages.contentLabel")}
 							size="sm"
 							placeholder={
 								options?.welcomeMessageBody ||
@@ -129,8 +129,8 @@ const Settings = () => {
 							fields={[
 								{
 									name: "welcomeMessageBody",
-									description: "Max 350 Char",
-									placeholder: "Write something ....",
+									description: t("settings.maxCharacters", { count: 350 }),
+									placeholder: t("settings.publicPages.contentPlaceholder"),
 									elementType: "textarea",
 									value: options?.welcomeMessageBody,
 								},

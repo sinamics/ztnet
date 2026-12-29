@@ -36,7 +36,7 @@ const MfaRecoveryForm: React.FC = () => {
 			onSuccess: () => {
 				setLoading(false);
 				setFormData({ email: "" });
-				toast.success("2FA reset procedure sent to your email if the account exist!", {
+				toast.success(t("authPages.toast.mfaResetSent"), {
 					duration: 10000,
 				});
 			},

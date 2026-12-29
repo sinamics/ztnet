@@ -23,6 +23,7 @@ import { globalSiteVersion } from "~/utils/global";
 import { isBackupVersionMismatch } from "~/utils/backupVersion";
 import { removeBackupLeftovers } from "~/utils/backupLeftovers";
 import { getBackupPath } from "~/utils/backupPath";
+import { restoreDatabaseDump } from "~/utils/databaseRestore";
 import { parseDatabaseUrl } from "~/utils/databaseUrl";
 import { detectServerMajor, resolvePgDumpPath } from "~/utils/pgVersion";
 import { getNetworkClassCIDR } from "~/utils/IPv4gen";
@@ -1906,45 +1907,7 @@ export const adminRouter = createTRPCRouter({
 							throw new Error("Database dump file is empty");
 						}
 
-						// Parse PostgreSQL URL
-						const { host, port, username, password, database } = parseDatabaseUrl(dbUrl);
-
-						// Set environment variables for psql
-						const env = {
-							...process.env,
-							PGPASSWORD: password,
-						};
-
-						// Run without a shell and feed the dump via stdin, so connection
-						// values with special characters cannot break the command.
-						const sqlFd = fs.openSync(sqlDumpPath, "r");
-						try {
-							execFileSync(
-								"psql",
-								[
-									"-h",
-									host,
-									"-p",
-									port,
-									"-U",
-									username,
-									"-d",
-									database,
-									// A dump holds only SQL and COPY data. pg_dump sets the same
-									// mode in the dump itself; older psql versions ignore it.
-									"-c",
-									`\\restrict ${crypto.randomBytes(32).toString("hex")}`,
-									"-f",
-									"-",
-								],
-								{
-									env,
-									stdio: [sqlFd, "pipe", "inherit"],
-								},
-							);
-						} finally {
-							fs.closeSync(sqlFd);
-						}
+						restoreDatabaseDump(sqlDumpPath, dbUrl);
 					}
 				}
 

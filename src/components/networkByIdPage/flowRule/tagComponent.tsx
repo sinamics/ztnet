@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import React from "react";
 import { TagDetails } from "~/types/local/member";
 
@@ -23,6 +24,8 @@ const TagComponent: React.FC<TagComponentProps> = ({
 	handleEnumChange,
 	handleFlagsCheckboxChange,
 }) => {
+	const c = useTranslations("common");
+	const t = useTranslations("networkById");
 	const tagValue = tagFlags[tagDetails.id] ?? 0;
 	const selectedOption =
 		Object.entries(tagDetails.enums).find(([, value]) => value === tagValue)?.[0] ??
@@ -40,7 +43,7 @@ const TagComponent: React.FC<TagComponentProps> = ({
 						onChange={(e) => handleEnumChange(e, tagDetails)}
 						value={selectedOption}
 					>
-						<option value="None">None</option>
+						<option value="None">{c("none")}</option>
 						{Object.entries(tagDetails.enums).map(([option]) => (
 							<option key={option} value={option}>
 								{option}
@@ -49,13 +52,12 @@ const TagComponent: React.FC<TagComponentProps> = ({
 					</select>
 					<input
 						type="text"
-						placeholder="Type here"
 						readOnly
 						className="input input-sm input-bordered w-2/5"
 						value={
 							selectedOption in tagDetails.enums
 								? tagDetails.enums[selectedOption]
-								: tagValue || "None"
+								: tagValue || c("none")
 						}
 					/>
 				</div>
@@ -63,7 +65,7 @@ const TagComponent: React.FC<TagComponentProps> = ({
 
 			<div>
 				<label className="label">
-					<span className="label-text">Flags:</span>
+					<span className="label-text">{t("flags")}:</span>
 				</label>
 				<div className="flex flex-wrap">
 					{Object.entries(tagDetails.flags)

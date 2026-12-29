@@ -7,7 +7,7 @@ import InviteByMail from "~/components/organization/inviteByMail";
 import InviteByUser from "~/components/organization/inviteByUser";
 import { getServerSideProps } from "~/server/getServerSideProps";
 import { api } from "~/utils/api";
-import TimeAgo from "react-timeago";
+import { RelativeTime } from "~/components/shared/relativeTime";
 import cn from "classnames";
 import HeadSection from "~/components/shared/metaTags";
 import MenuSectionDividerWrapper from "~/components/shared/menuSectionDividerWrapper";
@@ -44,11 +44,12 @@ const ExpiryCountdown = ({ date, onExpire }) => {
 		// biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
 	}, [timeLeft, onExpire, calculateTimeLeft]);
 
-	return timeLeft <= 0 ? <span>{b("resend")}</span> : <span>{timeLeft} seconds</span>;
+	return timeLeft <= 0 ? <span>{b("resend")}</span> : <span>{timeLeft} s</span>;
 };
 
 const InviteCard = ({ invite, organizationId }) => {
 	const [resendable, setResendable] = useState(false);
+	const t = useTranslations();
 	const b = useTranslations("commonButtons");
 	const handleApiError = useTrpcApiErrorHandler();
 	const { refetch: refetchInvites } = api.org.getInvites.useQuery({
@@ -60,7 +61,7 @@ const InviteCard = ({ invite, organizationId }) => {
 			onSuccess: () => {
 				refetchInvites();
 				setResendable(false);
-				toast.success("Invitation resent successfully");
+				toast.success(t("commonToast.sentSuccessfully"));
 			},
 			onError: handleApiError,
 		});
@@ -95,10 +96,10 @@ const InviteCard = ({ invite, organizationId }) => {
 				</div>
 				<p className="text-sm">
 					{invite.hasExpired ? (
-						"EXPIRED"
+						t("common.expired")
 					) : (
 						<span>
-							Expires: <TimeAgo date={invite.invitation.expiresAt} />
+							{t("common.expires")} <RelativeTime date={invite.invitation.expiresAt} />
 						</span>
 					)}
 				</p>
@@ -107,7 +108,7 @@ const InviteCard = ({ invite, organizationId }) => {
 				<button
 					// set disabled if invite.mailsentAt is less than 5min ago
 					// or if invite.mailsentAt is null
-					title="Resend invitation email"
+					title={b("resend")}
 					disabled={!resendable || resendLoading}
 					onClick={() => resendInvite({ invitationId: invite.id, organizationId })}
 					className="btn btn-primary btn-xs"
