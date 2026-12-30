@@ -170,7 +170,7 @@ export const CheckExpiredUsers = async () => {
  * Reconciles the networks of every user that has been inactive for five
  * minutes. Viewed networks are synced by the SyncManager, so this is only the
  * backstop that keeps idle networks converged with the controller.
- * Returns the ids of the networks that were reconciled.
+ * Returns the ids of the networks it went through.
  */
 export const reconcileInactiveUsersNetworks = async (): Promise<string[]> => {
 	// fetch all users
@@ -199,14 +199,6 @@ export const reconcileInactiveUsersNetworks = async (): Promise<string[]> => {
 	const fiveMinutesAgo = new Date(now.getTime() - 5 * 60000);
 	const inactiveUsers = users.filter((user) => {
 		return !user?.lastseen || new Date(user.lastseen) < fiveMinutesAgo;
-	});
-
-	if (inactiveUsers.length === 0) return [];
-
-	// A network that is gone from the controller cannot be reconciled. Asking for
-	// it would end the run and leave the networks after it without the backstop.
-	const onController = await controllerNetworkIds({
-		session: { user: { id: inactiveUsers[0].id } },
 	});
 
 	// keep track of processed networks
@@ -240,7 +232,7 @@ export const reconcileInactiveUsersNetworks = async (): Promise<string[]> => {
 
 		// fetch all members for each network
 		for (const network of allNetworks) {
-			if (onController.has(network.nwid) && !processedNetworks.has(network.nwid)) {
+			if (network && !processedNetworks.has(network.nwid)) {
 				processedNetworks.add(network.nwid);
 				const context: FakeContext = {
 					session: {
@@ -254,11 +246,17 @@ export const reconcileInactiveUsersNetworks = async (): Promise<string[]> => {
 				// self-healing). Replaces the old per-member N+1 fetch + write storm,
 				// and serves as the periodic backstop that keeps idle networks' caches
 				// converged with the controller.
-				await reconcileNetworkMembers(
-					// @ts-expect-error fake context for the cron
-					context,
-					network.nwid,
-				);
+				try {
+					await reconcileNetworkMembers(
+						// @ts-expect-error fake context for the cron
+						context,
+						network.nwid,
+					);
+				} catch (error) {
+					// A network that is gone from the controller cannot be reconciled,
+					// the ones after it still need the backstop.
+					if ((await controllerNetworkIds(context)).has(network.nwid)) throw error;
+				}
 			}
 		}
 	}

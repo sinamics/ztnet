@@ -44,27 +44,26 @@ const mockNetworksByAuthor = (byAuthor: Record<string, string[]>) => {
 };
 
 describe("reconcileInactiveUsersNetworks", () => {
-	beforeEach(() => {
-		controllerList.mockResolvedValue(["nw1", "nw-a", "nw-b", "org-nw"]);
-	});
-
 	test("a network that is gone from the controller does not stop the ones after it", async () => {
-		db.user.findMany = jest.fn().mockResolvedValue([user("a"), user("b")]);
-		mockNetworksByAuthor({ a: ["gone", "nw-a"], b: ["nw-b"] });
+		db.user.findMany = jest
+			.fn()
+			.mockResolvedValue([user("a", ["gone"]), user("b", ["gone"])]);
+		mockNetworksByAuthor({ b: ["nw-b"] });
+		reconcileMock.mockRejectedValueOnce(new Error("Network or Member Not Found"));
+		controllerList.mockResolvedValue(["nw-b"]);
 
-		expect(await reconcileInactiveUsersNetworks()).toEqual(["nw-a", "nw-b"]);
-		expect(reconcileMock.mock.calls.map(([, nwid]) => nwid)).toEqual(["nw-a", "nw-b"]);
-		// one request, however many users and networks there are
-		expect(controllerList).toHaveBeenCalledTimes(1);
+		await reconcileInactiveUsersNetworks();
+		expect(reconcileMock.mock.calls.map(([, nwid]) => nwid)).toEqual(["gone", "nw-b"]);
 	});
 
-	test("reconciles nothing when the controller does not answer", async () => {
-		controllerList.mockRejectedValue(new Error("connect ECONNREFUSED"));
+	test("stops when the controller does not answer", async () => {
 		db.user.findMany = jest.fn().mockResolvedValue([user("a")]);
-		mockNetworksByAuthor({ a: ["nw-a"] });
+		mockNetworksByAuthor({ a: ["nw-a", "nw-b"] });
+		reconcileMock.mockRejectedValueOnce(new Error("connect ECONNREFUSED"));
+		controllerList.mockRejectedValue(new Error("connect ECONNREFUSED"));
 
 		await expect(reconcileInactiveUsersNetworks()).rejects.toThrow("ECONNREFUSED");
-		expect(reconcileMock).not.toHaveBeenCalled();
+		expect(reconcileMock).toHaveBeenCalledTimes(1);
 	});
 
 	test("an inactive user without networks does not stop the users after them", async () => {
