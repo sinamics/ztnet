@@ -154,7 +154,11 @@ export const removeNetworkFromController = async (
 		if (!central && notFound && (await isGoneFromController(ctx, nwid))) return;
 		throw error;
 	}
-	for (const memberId in members) {
+	// Central returns a list of members, the local controller an object keyed by id
+	const memberIds = Array.isArray(members)
+		? members.map((member) => member.nodeId)
+		: Object.keys(members);
+	for (const memberId of memberIds) {
 		await ztController.member_update({
 			ctx,
 			nwid,
@@ -162,7 +166,7 @@ export const removeNetworkFromController = async (
 			memberId,
 			// The whole network goes away. Waiting between members would take minutes.
 			immediate: true,
-			updateParams: { authorized: false },
+			updateParams: central ? { config: { authorized: false } } : { authorized: false },
 		});
 	}
 	await ztController.network_delete(ctx, nwid, central);

@@ -12,9 +12,10 @@ type User = {
 };
 interface IProps {
 	organizationId?: string;
+	central?: boolean;
 }
 
-export const InviteMemberByMail = ({ organizationId }: IProps) => {
+export const InviteMemberByMail = ({ organizationId, central = false }: IProps) => {
 	const t = useTranslations("networkById");
 	const [user, setUser] = useState<User>({ email: "" });
 	const { query } = useRouter();
@@ -66,6 +67,7 @@ export const InviteMemberByMail = ({ organizationId }: IProps) => {
 								email: user.email,
 								nwid: query.id as string,
 								organizationId,
+								central,
 							},
 							{
 								onSuccess: () => {

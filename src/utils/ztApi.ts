@@ -747,7 +747,7 @@ type memberUpdate = {
 	ctx: UserContext;
 	nwid: string;
 	memberId: string;
-	updateParams: Partial<MemberEntity> | Partial<CentralMemberConfig>;
+	updateParams: Partial<MemberEntity> | { config: Partial<CentralMemberConfig> };
 	central?: boolean;
 	/** Sends a deauthorization right away, also when others were just sent. */
 	immediate?: boolean;

@@ -291,7 +291,7 @@ const CentralNetworkById = ({ orgIds }) => {
 			<div className="mx-auto grid grid-cols-1 space-y-3 px-4 py-4 text-sm sm:px-10 md:text-base xl:flex xl:space-y-0">
 				{/* Ipv4 assignment  */}
 				<div className="flex w-full flex-wrap space-x-0 space-y-5 xl:space-x-5 xl:space-y-0">
-					<InviteMemberByMail />
+					<InviteMemberByMail central />
 					<AddMemberById central />
 				</div>
 			</div>
