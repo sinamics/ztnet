@@ -3,7 +3,6 @@ import { appRouter } from "../../root";
 import type { Session } from "~/lib/authTypes";
 import { PrismaClient } from "@prisma/client";
 import { type PartialDeep } from "type-fest";
-import { MemberCounts } from "~/types/local/member";
 
 const mockSession: PartialDeep<Session> = {
 	expires: new Date().toISOString(),
@@ -14,59 +13,18 @@ const mockSession: PartialDeep<Session> = {
 	},
 };
 
-// Mock the ZeroTier controller
-jest.mock("~/utils/ztApi", () => ({
-	member_details: jest.fn().mockImplementation((_ctx, nwid, memberId) => {
-		// Mock both members as authorized for this test
-		return Promise.resolve({
-			authorized: true,
-			// Add other required properties that your implementation might need
-			id: memberId,
-			nwid: nwid,
-		});
-	}),
-}));
-
-test("getUserNetworks", async () => {
+test("getUserNetworks counts active members without loading them", async () => {
 	const prismaMock = new PrismaClient();
+	const network = { nwid: "1", name: "test", authorId: "userid" };
+	const emptyNetwork = { nwid: "2", name: "empty", authorId: "userid" };
 
-	interface Network {
-		nwid: string;
-		name: string;
-		authorId: number;
-		networkMembers: NetworkMember[];
-		memberCounts: MemberCounts;
-	}
-
-	interface NetworkMember {
-		id: string;
-		authorized: boolean;
-	}
-
-	const mockOutput: Network[] = [
-		{
-			nwid: "1",
-			name: "test",
-			authorId: 10,
-			memberCounts: {
-				display: "2 (2)",
-				authorized: 2,
-				total: 2,
-			},
-			networkMembers: [
-				{
-					id: "4ef7287f63",
-					authorized: true,
-				},
-				{
-					id: "efcc1b0947",
-					authorized: true,
-				},
-			],
-		},
-	];
-
-	prismaMock.network.findMany = jest.fn().mockResolvedValue(mockOutput);
+	prismaMock.network.findMany = jest.fn().mockResolvedValue([network, emptyNetwork]);
+	(prismaMock.network_members as unknown as { groupBy: jest.Mock }).groupBy = jest
+		.fn()
+		.mockResolvedValue([
+			{ nwid: "1", authorized: true, _count: { _all: 2 } },
+			{ nwid: "1", authorized: false, _count: { _all: 3 } },
+		]);
 
 	const caller = appRouter.createCaller({
 		session: mockSession as Session,
@@ -76,10 +34,19 @@ test("getUserNetworks", async () => {
 		req: null,
 	});
 
-	const result = await caller.network.getUserNetworks({
-		central: false,
-	});
+	const result = await caller.network.getUserNetworks({ central: false });
 
-	expect(result).toHaveLength(mockOutput.length);
-	expect(result).toStrictEqual(mockOutput);
+	expect(result).toStrictEqual([
+		{ ...network, memberCounts: { authorized: 2, total: 5, display: "2 (5)" } },
+		{ ...emptyNetwork, memberCounts: { authorized: 0, total: 0, display: "0 (0)" } },
+	]);
+	expect(prismaMock.network.findMany).toHaveBeenCalledWith({
+		where: { authorId: "userid" },
+	});
+	// Stashed and permanently deleted members are not counted
+	expect(prismaMock.network_members.groupBy as jest.Mock).toHaveBeenCalledWith(
+		expect.objectContaining({
+			where: { nwid: { in: ["1", "2"] }, deleted: false, permanentlyDeleted: false },
+		}),
+	);
 });
