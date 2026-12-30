@@ -46,11 +46,7 @@ const InviteByUsers = () => {
 		});
 	};
 
-	const renderUsers = (user) => (
-		<span>
-			{user.name} ({user.email})
-		</span>
-	);
+	const renderUsers = (user) => <span>{user.name}</span>;
 	return (
 		<div className="space-y-5">
 			<div className="form-control w-full space-y-5">
@@ -73,9 +69,6 @@ const InviteByUsers = () => {
 							"settings.invitation.inviteSiteUser.inputFields.searchUser.placeholder",
 						)}
 						renderItem={renderUsers}
-						filterFunction={(user, value) =>
-							`${user.name} ${user.email}`.toLowerCase().includes(value.toLowerCase())
-						}
 						onOptionSelect={(selectedItem) => {
 							setState({
 								...state,

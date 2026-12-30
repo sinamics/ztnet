@@ -6,9 +6,8 @@ import enTranslation from "~/locales/en/common.json";
 
 const mockAddUser = jest.fn();
 const mockUsers = [
-	{ id: "u1", name: "Alex", email: "alex@office.example" },
-	{ id: "u2", name: "Alex", email: "alex@warehouse.example" },
-	{ id: "u3", name: "Kim", email: "kim@office.example" },
+	{ id: "u1", name: "Alex" },
+	{ id: "u2", name: "Kim" },
 ];
 
 jest.mock("next/router", () => ({ useRouter: () => ({ query: { orgid: "org-1" } }) }));
@@ -34,14 +33,14 @@ describe("Invite site users", () => {
 		);
 	});
 
-	it("tells users with the same name apart and adds the chosen one", () => {
+	it("adds the chosen user, and nobody before one is chosen", () => {
 		expect(submit()).toBeDisabled();
-		fireEvent.change(search(), { target: { value: "warehouse" } });
+		fireEvent.change(search(), { target: { value: "ki" } });
 		expect(screen.getAllByRole("listitem")).toHaveLength(1);
-		fireEvent.click(screen.getByText("Alex (alex@warehouse.example)"));
+		fireEvent.click(screen.getByText("Kim"));
 		fireEvent.click(submit());
 		expect(mockAddUser).toHaveBeenCalledWith(
-			expect.objectContaining({ userId: "u2", userName: "Alex" }),
+			expect.objectContaining({ userId: "u2", userName: "Kim" }),
 		);
 	});
 
@@ -50,7 +49,7 @@ describe("Invite site users", () => {
 		["opening the list again", () => fireEvent.click(screen.getByText("▼"))],
 	])("forgets the chosen user after %s", (_, change) => {
 		fireEvent.focus(search());
-		fireEvent.click(screen.getByText("Alex (alex@office.example)"));
+		fireEvent.click(screen.getByText("Alex"));
 		expect(submit()).toBeEnabled();
 		change();
 		expect(submit()).toBeDisabled();
