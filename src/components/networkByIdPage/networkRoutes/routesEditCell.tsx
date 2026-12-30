@@ -38,7 +38,7 @@ export const useEditableColumn = ({
 	const utils = api.useUtils();
 	const { query } = useRouter();
 
-	const { mutate: updateManageRoutes } = api.network.managedRoutes.useMutation({
+	const { mutateAsync: updateManageRoutes } = api.network.managedRoutes.useMutation({
 		onSuccess: async () => {
 			await utils.network.getNetworkById.invalidate({
 				nwid: query.id as string,
@@ -85,14 +85,11 @@ interface EditableCellProps {
 	getValue: () => any;
 	original: RoutesEntity;
 	columnConfig: EditableColumnConfig;
-	updateManageRoutes: (
-		params: {
-			nwid: string;
-			// biome-ignore lint/suspicious/noExplicitAny: <explanation>
-			updateParams: Record<string, any>;
-		},
-		options: { onError: () => void },
-	) => void;
+	updateManageRoutes: (params: {
+		nwid: string;
+		// biome-ignore lint/suspicious/noExplicitAny: <explanation>
+		updateParams: Record<string, any>;
+	}) => Promise<unknown>;
 }
 
 const EditableCell: React.FC<EditableCellProps> = ({
@@ -117,17 +114,16 @@ const EditableCell: React.FC<EditableCellProps> = ({
 
 	const handleUpdate = () => {
 		if (value !== initialValue) {
-			updateManageRoutes(
-				{
-					nwid,
-					updateParams: {
-						[columnConfig.updateParam]: value,
-						routeId: original.id,
-					},
+			updateManageRoutes({
+				nwid,
+				updateParams: {
+					[columnConfig.updateParam]: value,
+					routeId: original.id,
 				},
-				// A refused value must not look saved
-				{ onError: () => setValue(initialValue) },
-			);
+			}).catch(() => {
+				// A refused value must not look saved. A newer one stays.
+				setValue((shown) => (shown === value ? initialValue : shown));
+			});
 		}
 	};
 

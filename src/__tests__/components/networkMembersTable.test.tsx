@@ -90,6 +90,21 @@ describe("<NetworkMembersTable />", () => {
 		expect(input).toHaveValue("office");
 	});
 
+	it("keeps a newer name when the server refuses an older one", () => {
+		members = [member("aaaaaaaa01", "office")];
+		render(table());
+		const input = nameOf("aaaaaaaa01");
+		for (const value of ["ghost", "home"]) {
+			fireEvent.focus(input);
+			fireEvent.change(input, { target: { value } });
+			fireEvent.blur(input);
+		}
+		const options = (api.networkMember.Update.useMutation as jest.Mock).mock.lastCall[0];
+		act(() => options.onError({ message: "No answer" }, update.mock.calls[0][0]));
+
+		expect(input).toHaveValue("home");
+	});
+
 	it("keeps an edited name on its device when another one joins above it", () => {
 		members = [member("aaaaaaaa01", "office")];
 		const { rerender } = render(table());

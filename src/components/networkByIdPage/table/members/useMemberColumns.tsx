@@ -24,8 +24,8 @@ interface IProp {
 	/** Signals when an inline editor gains/loses focus, so the table can pause
 	 * applying background data refreshes while editing. */
 	onEditingChange?: (editing: boolean) => void;
-	/** Called when the server refuses a change, with the fields it was about. */
-	onUpdateFailed?: (memberId: string, fields: string[]) => void;
+	/** Called when the server refuses a change, with the refused values. */
+	onUpdateFailed?: (memberId: string, refused: Record<string, unknown>) => void;
 }
 
 const leftAligned = { meta: { style: { textAlign: "left" as const } } };
@@ -76,7 +76,7 @@ export const useMemberColumns = ({
 	const { mutate: updateMember } = api.networkMember.Update.useMutation({
 		onError: (error, change) => {
 			handleApiError(error);
-			if (change) onUpdateFailed?.(change.memberId, Object.keys(change.updateParams));
+			if (change) onUpdateFailed?.(change.memberId, change.updateParams);
 		},
 		onSuccess: async () => {
 			await utils.network.getNetworkById.invalidate({ nwid, central });

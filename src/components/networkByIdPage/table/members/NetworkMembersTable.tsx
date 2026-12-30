@@ -183,15 +183,23 @@ export const NetworkMembersTable = ({ nwid, central = false, organizationId }: I
 		[],
 	);
 
-	// A refused edit goes back to what the server has.
+	// A refused value goes back to what the server has, unless a newer one is shown.
 	const handleUpdateFailed = useCallback(
-		(memberId: string, columnIds: string[]) => {
+		(memberId: string, refused: Record<string, unknown>) => {
 			const saved = memoizedMembers.find((row) => row.id === memberId);
-			for (const columnId of saved ? columnIds : []) {
-				updateMember(memberId, columnId, saved[columnId]);
-			}
+			if (!saved) return;
+			setData((old = []) =>
+				old.map((row) => {
+					if (row.id !== memberId) return row;
+					const columnIds = Object.keys(refused).filter((id) => row[id] === refused[id]);
+					return {
+						...row,
+						...Object.fromEntries(columnIds.map((id) => [id, saved[id]])),
+					};
+				}),
+			);
 		},
-		[memoizedMembers, updateMember],
+		[memoizedMembers],
 	);
 
 	const columns = useMemberColumns({
