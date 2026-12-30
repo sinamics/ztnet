@@ -109,7 +109,7 @@ SILENT_MODE=No
 TEMP_INSTALL_DIR="$(mktemp -d /tmp/ztnet.XXXXXX)"
 TEMP_REPO_DIR="$TEMP_INSTALL_DIR/repo"
 TARGET_DIR="/opt/ztnet"
-NODE_MAJOR=20
+NODE_MAJOR=24
 UNINSTALL=0
 
 # Architecture and OS

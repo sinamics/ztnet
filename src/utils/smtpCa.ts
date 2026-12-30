@@ -130,7 +130,7 @@ export function normalizeSmtpCaCertificate(input: string): string {
 }
 
 function getDefaultCertificates(): readonly string[] {
-	// getCACertificates needs Node 22.15, the standalone installer still uses Node 20
+	// getCACertificates needs Node 22.15
 	return tls.getCACertificates?.("default") ?? tls.rootCertificates;
 }
 
