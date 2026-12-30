@@ -25,7 +25,6 @@ import { NetworkTableMemberCount } from "./networkTableMemberCount";
 
 const LOCAL_STORAGE_KEY = "networkTableSorting";
 
-// import { makeNetworkData } from "../../utils/fakeData";
 const TruncateText = ({ text }: { text: string }) => {
 	if (!text) return null;
 
@@ -91,9 +90,7 @@ export const NetworkTable = ({ tableData = [], onCreateNetwork }) => {
 				header: () => <span>{t("commonTable.header.description")}</span>,
 			}),
 			columnHelper.accessor("nwid", {
-				// cell: (info) => info.getValue(),
 				header: () => <span>{t("commonTable.header.networkId")}</span>,
-				// footer: (info) => info.column.id,
 				cell: ({ row: { original } }) => {
 					return (
 						<div onClick={(e) => e.stopPropagation()}>

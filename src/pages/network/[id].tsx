@@ -406,13 +406,6 @@ const NetworkById = ({ orgIds }: IProps) => {
 			<div className="mx-auto flex px-4 py-4 text-sm sm:px-10 md:text-base">
 				<NetworkHelpText />
 			</div>
-			{/* <div className="divider mx-auto flex px-4 py-4 text-sm sm:px-10 md:text-base">
-				DEBUG
-			</div>
-			<div className="mx-auto px-4 py-4 text-sm sm:px-10 md:text-base space-y-8">
-				<DebugMirror data={networkById?.network} title="Controler Networks" />
-				<DebugMirror data={networkById?.members} title="Controler Members" />
-			</div> */}
 
 			<div className="divider mx-auto flex px-4 py-4 text-sm sm:px-10 md:text-base">
 				{t("networkById.networkActions")}

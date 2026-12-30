@@ -954,7 +954,6 @@ export const adminRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			try {
-				// console.log(ipAssignmentPools);
 				// Store the created network in the database
 				const updatedUser = await ctx.prisma.user.update({
 					where: {
@@ -973,8 +972,6 @@ export const adminRouter = createTRPCRouter({
 					},
 				});
 				return updatedUser;
-
-				// return ipAssignmentPools;
 			} catch (err: unknown) {
 				if (err instanceof Error) {
 					// Log the error and throw a custom error message
@@ -1415,7 +1412,6 @@ export const adminRouter = createTRPCRouter({
 						fs.copyFileSync(planetPath, `${backupDir}/planet.bak.${timestamp}`);
 					}
 				}
-				// const identity = fs.readFileSync(`${ZT_FOLDER}/identity.public`, "utf-8").trim();
 
 				/*
 				 *

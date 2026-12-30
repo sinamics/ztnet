@@ -1431,7 +1431,6 @@ export const networkRouter = createTRPCRouter({
 				updateParams: z.object({
 					multicastLimit: z.number().optional(),
 					enableBroadcast: z.boolean().optional(),
-					// changeCidr: z.string().optional(),
 				}),
 			}),
 		)

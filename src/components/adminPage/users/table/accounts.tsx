@@ -113,18 +113,6 @@ export const Accounts = () => {
 					);
 				},
 			}),
-			// columnHelper.accessor("emailVerified", {
-			// 	header: () => <span>{t("users.users.table.emailVerified")}</span>,
-			// 	id: "emailVerified",
-			// 	size: 140,
-			// 	cell: ({ getValue }) => {
-			// 		if (getValue()) {
-			// 			return t("users.users.table.emailVerifiedYes");
-			// 		}
-
-			// 		return t("users.users.table.emailVerifiedNo");
-			// 	},
-			// }),
 			columnHelper.accessor((row: ExtendedUser) => row._count?.network, {
 				header: () => <span>{ct("header.networks")}</span>,
 				id: "Networks",

@@ -22,7 +22,6 @@ import CopyIcon from "~/icons/copy";
 import { MemberCounts } from "~/types/local/member";
 import { NetworkTableMemberCount } from "../networkPage/networkTableMemberCount";
 
-// import { makeNetworkData } from "../../utils/fakeData";
 const TruncateText = ({ text }: { text: string }) => {
 	if (!text) return null;
 	const shouldTruncate = text?.length > 100;

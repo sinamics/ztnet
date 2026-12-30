@@ -124,21 +124,6 @@ export const NetworkMulticast = ({ central = false, organizationId }: IProp) => 
 								</button>
 							</div>
 						</div>
-						{/* <div className="form-control">
-              <label>
-                <span className="label-text text-xs">
-                  Multicast Recipient Limit ( Hit Enter to submit )
-                </span>
-              </label>
-              <input
-                type="number"
-                name="multicastLimit"
-                value={state.multicastLimit}
-                placeholder="Number"
-                className="input input-bordered input-sm w-3/6"
-                onChange={onChangeHandler}
-              />
-            </div> */}
 						<div className="form-control">
 							<label htmlFor="enableBroadcast">
 								<span className="label-text text-xs">

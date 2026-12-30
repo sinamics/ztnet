@@ -157,8 +157,6 @@ export async function sendOrganizationAdminNotification(
 				},
 			});
 		}
-
-		// console.log(`Organization admin notification sent for ${data.eventType} in organization ${data.organizationId}`);
 	} catch (error) {
 		console.error("Failed to send organization admin notification:", error);
 	}
