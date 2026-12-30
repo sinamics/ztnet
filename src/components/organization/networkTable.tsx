@@ -41,7 +41,6 @@ const TruncateText = ({ text }: { text: string }) => {
 const LOCAL_STORAGE_KEY = "centralNetworkTableSorting";
 
 interface OrgMemberEntity extends CentralMemberEntity {
-	networkMembers: string[];
 	memberCounts: MemberCounts;
 }
 

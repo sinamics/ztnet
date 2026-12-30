@@ -16,16 +16,7 @@ import {
 	generateInstanceSecret,
 } from "~/utils/encryption";
 import { sendMailWithTemplate } from "~/utils/mail";
-import {
-	Invitation,
-	network,
-	network_members,
-	Organization,
-	Role,
-	User,
-	UserOrganizationRole,
-	Webhook,
-} from "@prisma/client";
+import { Role } from "@prisma/client";
 import { checkUserOrganizationRole } from "~/utils/role";
 import { emailSchema } from "./_schema";
 import { normalizeEmail } from "~/utils/email";
@@ -38,6 +29,8 @@ import {
 	withOrgNetworkQuota,
 } from "../services/organizationQuotaService";
 import { anyAdminMayDeleteOrganization } from "../services/organizationService";
+import { countMembersByNetwork, toMemberCounts } from "../services/memberCountService";
+import { orphanCutoff } from "../services/memberService";
 import { sendWebhook } from "~/utils/webhook";
 import { assertPublicHttpsUrl } from "~/utils/ssrfGuard";
 import { nameGeneratorConfig } from "../services/networkService";
@@ -45,7 +38,6 @@ import rateLimit from "~/utils/rateLimit";
 import { RoutesEntity } from "~/types/local/network";
 import { MailTemplateKey } from "~/utils/enums";
 import { TRPCError } from "@trpc/server";
-import { MemberCounts } from "~/types/local/member";
 import { UserContext } from "~/types/ctx";
 import { ORG_MEMBER_FIELDS, USER_SECRET_FIELDS } from "~/server/api/userFields";
 import { emitOrganizationMessage } from "~/server/sync/organizationChat";
@@ -84,57 +76,59 @@ const orgReconcileInFlight = new Set<string>();
  *
  * `getOrgById` counts members directly from the database for speed. This runs
  * fire-and-forget (not awaited) to remove members that no longer exist on the
- * controller (404 responses), which keeps the database from accumulating
- * orphaned rows without slowing down page load.
+ * controller, which keeps the database from accumulating orphaned rows without
+ * slowing down page load. The controller lists all members of a network in one
+ * request, so this costs one request per network, not one per member.
  */
 const reconcileOrgNetworkMembers = async (
 	ctx: UserContext,
 	organizationId: string,
-	networks: { nwid: string; networkMembers: network_members[] }[],
+	nwids: string[],
 ) => {
 	// Skip if a reconciliation for this org is already running.
 	if (orgReconcileInFlight.has(organizationId)) return;
 	orgReconcileInFlight.add(organizationId);
 
 	try {
-		for (const network of networks) {
-			for (const member of network.networkMembers) {
-				// Skip deleted or permanently deleted members
-				if (member.deleted || member.permanentlyDeleted) {
-					continue;
-				}
+		for (const nwid of nwids) {
+			try {
+				// Read before the controller, and without rows that were just created:
+				// those may not have reached the controller yet.
+				const members = await ctx.prisma.network_members.findMany({
+					where: {
+						nwid,
+						deleted: false,
+						permanentlyDeleted: false,
+						creationTime: { lt: orphanCutoff() },
+					},
+					select: { id: true },
+				});
+				if (members.length === 0) continue;
 
-				try {
-					await ztController.member_details(ctx, network.nwid, member.id);
-				} catch (error) {
-					// Get status code directly from APIError
-					// biome-ignore lint/suspicious/noExplicitAny: APIError exposes status
-					const statusCode = (error as any).status;
-					if (statusCode === 404) {
-						// Safe to delete - member or network doesn't exist in ZeroTier
-						try {
-							await ctx.prisma.network_members.delete({
-								where: {
-									id_nwid: {
-										id: member.id,
-										nwid: member.nwid,
-									},
-								},
-							});
-							console.error(`Cleaned up orphaned member ${member.id} from database`);
-						} catch (cleanupError) {
-							console.error(
-								`Failed to cleanup orphaned member ${member.id}:`,
-								cleanupError,
-							);
-						}
-					} else {
-						// For any other error, just log and skip
-						console.error(
-							`Skipping member ${member.id} due to error: ${(error as Error).message}`,
-						);
-					}
-				}
+				// Throws when the controller is down or does not know the network.
+				// Nothing is deleted then, only a member list can prove that a
+				// member is gone.
+				const controllerMembers = await ztController.network_members(ctx, nwid);
+				const orphanIds = members
+					.map(({ id }) => id)
+					.filter((id) => !(id in controllerMembers));
+				if (orphanIds.length === 0) continue;
+
+				await ctx.prisma.network_members.deleteMany({
+					where: {
+						nwid,
+						id: { in: orphanIds },
+						deleted: false,
+						permanentlyDeleted: false,
+					},
+				});
+				console.error(
+					`Cleaned up ${orphanIds.length} orphaned members of network ${nwid} from database`,
+				);
+			} catch (error) {
+				console.error(
+					`Skipping network ${nwid} due to error: ${(error as Error).message}`,
+				);
 			}
 		}
 	} finally {
@@ -474,21 +468,7 @@ export const organizationRouter = createTRPCRouter({
 				() => false,
 			);
 
-			// Define the interface for member counts
-
-			interface OrganizationWithCounts extends Organization {
-				userRoles: UserOrganizationRole[];
-				users: Pick<User, keyof typeof ORG_MEMBER_FIELDS>[];
-				webhooks: Webhook[];
-				invitations: Invitation[];
-				memberCounts: MemberCounts;
-				networks: (network & {
-					networkMembers: network_members[];
-					memberCounts: MemberCounts;
-				})[];
-			}
-
-			const rawOrganization = (await ctx.prisma.organization.findUnique({
+			const organization = await ctx.prisma.organization.findUnique({
 				where: {
 					id: input.organizationId,
 				},
@@ -498,76 +478,42 @@ export const organizationRouter = createTRPCRouter({
 					users: { select: ORG_MEMBER_FIELDS },
 					webhooks: canManageWebhooks,
 					invitations: true,
-					networks: {
-						include: {
-							networkMembers: true,
-						},
-					},
+					networks: true,
 				},
-			})) as unknown as Omit<OrganizationWithCounts, "memberCounts">;
+			});
 
-			if (!rawOrganization) {
+			if (!organization) {
 				throw new TRPCError({
 					code: "NOT_FOUND",
 					message: "Organization not found",
 				});
 			}
 
-			// Initialize organization with member counts
-			const organization: OrganizationWithCounts = {
-				...rawOrganization,
-				webhooks: rawOrganization.webhooks ?? [],
-				memberCounts: {
-					authorized: 0,
-					total: 0,
-					display: "0 (0)",
-				},
-				networks: rawOrganization.networks.map((network) => ({
-					...network,
-					memberCounts: {
-						authorized: 0,
-						total: 0,
-						display: "0 (0)",
-					},
-				})),
-			};
-
-			// Count authorized and total members directly from the database.
-			// This avoids one controller request per member on page load. The previous
-			// implementation called the ZeroTier controller sequentially for every
-			// member, which made this query extremely slow for large organizations.
-			// The `authorized`/`deleted` flags are kept in sync with the controller by
-			// the per-network page (see syncMemberPeersAndStatus).
-			for (const network of organization.networks) {
-				for (const member of network.networkMembers) {
-					// Skip deleted or permanently deleted members
-					if (member.deleted || member.permanentlyDeleted) {
-						continue;
-					}
-
-					if (member.authorized) {
-						network.memberCounts.authorized += 1;
-						organization.memberCounts.authorized += 1;
-					}
-					network.memberCounts.total += 1;
-					organization.memberCounts.total += 1;
-				}
-				network.memberCounts.display = `${network.memberCounts.authorized} (${network.memberCounts.total})`;
-			}
-			organization.memberCounts.display = `${organization.memberCounts.authorized} (${organization.memberCounts.total})`;
+			// Counted by the database, without a controller request and without
+			// loading the members: an organization can have thousands of them.
+			const nwids = organization.networks.map(({ nwid }) => nwid);
+			const countsByNetwork = await countMembersByNetwork(ctx.prisma, nwids);
+			const counts = [...countsByNetwork.values()];
 
 			// Fire-and-forget reconciliation against the controller to clean up
-			// members that no longer exist on ZeroTier (404). This intentionally does
-			// not block the response so the page loads from the database immediately.
-			void reconcileOrgNetworkMembers(
-				ctx,
-				input.organizationId,
-				organization.networks,
-			).catch((error) => {
+			// members that no longer exist on ZeroTier. This intentionally does not
+			// block the response so the page loads from the database immediately.
+			void reconcileOrgNetworkMembers(ctx, input.organizationId, nwids).catch((error) => {
 				console.error("Error reconciling organization network members:", error);
 			});
 
-			return organization;
+			return {
+				...organization,
+				webhooks: organization.webhooks ?? [],
+				memberCounts: toMemberCounts(
+					counts.reduce((sum, { authorized }) => sum + authorized, 0),
+					counts.reduce((sum, { total }) => sum + total, 0),
+				),
+				networks: organization.networks.map((network) => ({
+					...network,
+					memberCounts: countsByNetwork.get(network.nwid),
+				})),
+			};
 		}),
 	createOrgNetwork: protectedProcedure
 		.input(

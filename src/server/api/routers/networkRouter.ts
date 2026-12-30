@@ -15,7 +15,7 @@ import {
 	checkNetworkConfigAccess,
 	hasNetworkRole,
 } from "~/utils/networkAccess";
-import { type network, type network_members, Role } from "@prisma/client";
+import { Role } from "@prisma/client";
 import {
 	HookType,
 	type NetworkConfigChanged,
@@ -39,6 +39,7 @@ import {
 } from "../services/networkService";
 import { Address4, Address6 } from "ip-address";
 import { MailTemplateKey } from "~/utils/enums";
+import { countMembersByNetwork } from "../services/memberCountService";
 import { syncNetworkRoutesOnce } from "../services/routesService";
 import {
 	assertOrgNetworkCanBePublic,
@@ -190,58 +191,21 @@ export const networkRouter = createTRPCRouter({
 				return await ztController.get_controller_networks(ctx, input.central);
 			}
 
-			// Define the interface for member counts
-			interface MemberCounts {
-				authorized: number;
-				total: number;
-				display: string;
-			}
-
-			interface NetworkWithMemberCount extends network {
-				memberCounts: MemberCounts;
-				networkMembers: network_members[];
-			}
-
-			const rawNetworks = (await ctx.prisma.network.findMany({
+			const networks = await ctx.prisma.network.findMany({
 				where: {
 					authorId: ctx.session.user.id,
 				},
-				include: {
-					networkMembers: {
-						select: {
-							id: true,
-							deleted: true,
-							authorized: true,
-						},
-					},
-				},
-			})) as unknown as Omit<NetworkWithMemberCount, "memberCounts">[];
-
-			// Process all networks and calculate member counts
-			const networks: NetworkWithMemberCount[] = rawNetworks.map((network) => {
-				// Only count truly active members (not deleted and not permanently deleted)
-				const activeMembersFilter = (m: network_members) =>
-					!m.deleted && !m.permanentlyDeleted;
-
-				// Count authorized active members
-				const authorizedCount = network.networkMembers.filter(
-					(m) => m.authorized && activeMembersFilter(m),
-				).length;
-
-				// Count total active members
-				const totalCount = network.networkMembers.filter(activeMembersFilter).length;
-
-				return {
-					...network,
-					memberCounts: {
-						authorized: authorizedCount,
-						total: totalCount,
-						display: `${authorizedCount} (${totalCount})`,
-					},
-				};
 			});
+			// Counted by the database, a network can have thousands of members
+			const memberCounts = await countMembersByNetwork(
+				ctx.prisma,
+				networks.map(({ nwid }) => nwid),
+			);
 
-			return networks;
+			return networks.map((network) => ({
+				...network,
+				memberCounts: memberCounts.get(network.nwid),
+			}));
 		}),
 
 	getNetworkById: protectedProcedure

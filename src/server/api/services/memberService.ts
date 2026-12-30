@@ -384,6 +384,16 @@ export const fetchZombieMembers = async (
 const MEMBER_DETAIL_BATCH_SIZE = 5;
 
 /**
+ * A device that is added by hand is stored in the database first and sent to the
+ * controller after that. Rows this young are therefore not treated as orphans when
+ * the controller does not list them yet.
+ */
+const NEW_MEMBER_GRACE_MS = 60_000;
+
+/** Rows created after this may still be on their way to the controller. */
+export const orphanCutoff = () => new Date(Date.now() - NEW_MEMBER_GRACE_MS);
+
+/**
  * Fetches full member detail from the controller for the given ids, in small
  * batches (the controller has no bulk member endpoint). Failures are skipped.
  */
@@ -419,7 +429,8 @@ const fetchMemberDetailsBatched = async (
  *      their config (authorized, ipAssignments, flags, revision) in the DB,
  *   3. removes DB rows for members the controller no longer has (drift cleanup),
  *   4. computes live status from a single `peers` call (Map lookup, not O(n²)) and
- *      writes back only the members whose status actually changed.
+ *      writes back only the members whose status actually changed, in a fixed
+ *      number of statements however many members are online.
  *
  * Pass `{ full: true }` to ignore cached revisions and refetch every member
  * (used by the periodic backstop resync).
@@ -439,10 +450,7 @@ export const reconcileNetworkMembers = async (
 	const controllerIds = Object.keys(revisionMap);
 
 	// 2. Current DB rows for this network.
-	const dbMembers = await prisma.network_members.findMany({
-		where: { nwid },
-		include: { notations: { include: { label: true } } },
-	});
+	const dbMembers = await prisma.network_members.findMany({ where: { nwid } });
 	const dbMap = new Map(dbMembers.map((m) => [m.id, m]));
 
 	// 3. Which members need a fresh detail fetch? New, revision-changed, or full
@@ -487,8 +495,15 @@ export const reconcileNetworkMembers = async (
 
 	// 5. Drift cleanup: active DB members the controller no longer knows about.
 	const controllerIdSet = new Set(controllerIds);
+	const cutoff = orphanCutoff();
 	const orphanIds = dbMembers
-		.filter((m) => !controllerIdSet.has(m.id) && !m.deleted && !m.permanentlyDeleted)
+		.filter(
+			(m) =>
+				!controllerIdSet.has(m.id) &&
+				!m.deleted &&
+				!m.permanentlyDeleted &&
+				!(m.creationTime > cutoff),
+		)
 		.map((m) => m.id);
 	if (orphanIds.length > 0) {
 		await prisma.network_members.deleteMany({ where: { nwid, id: { in: orphanIds } } });
@@ -508,38 +523,78 @@ export const reconcileNetworkMembers = async (
 		include: { notations: { include: { label: true } } },
 	});
 
-	const statusWrites: Promise<unknown>[] = [];
+	const onlineIds: string[] = [];
+	const wentOfflineIds: string[] = [];
+	const peerDataWrites: Promise<unknown>[] = [];
 	const enriched = activeDbMembers.map((db) => {
 		const peers = peersByAddress.get(db.address || "") ?? ({} as Peers);
 		const member = buildServedMember(db, peers);
 		const online = Object.keys(peers).length > 0 && member.conStatus !== 0;
 
-		// diff-skip: offline-and-unchanged members are never rewritten.
-		if (online || db.online !== online) {
-			const data: Partial<network_members> = { online };
-			if (online) {
-				data.lastSeen = new Date();
-				if (member.physicalAddress) data.physicalAddress = member.physicalAddress;
-				// The controller does not bump a member's revision when its client
-				// version changes, so the revision-gated detail fetch above can't keep
-				// the cached version fresh. Persist the live peer version while online;
-				// offline members keep the last known value (#984). The peer object
-				// carries no protocol version, so vProto stays detail-sourced.
-				if (typeof peers.versionMajor === "number" && peers.versionMajor !== -1) {
-					data.vMajor = peers.versionMajor;
-					data.vMinor = peers.versionMinor;
-					data.vRev = peers.versionRev;
-				}
+		if (online) {
+			onlineIds.push(db.id);
+			const data = changedPeerData(db, member, peers);
+			if (Object.keys(data).length > 0) {
+				peerDataWrites.push(
+					prisma.network_members.updateMany({ where: { nwid, id: db.id }, data }),
+				);
 			}
-			statusWrites.push(
-				prisma.network_members.updateMany({ where: { nwid, id: db.id }, data }),
-			);
+		} else if (db.online !== online) {
+			// diff-skip: offline-and-unchanged members are never rewritten.
+			wentOfflineIds.push(db.id);
 		}
 		return member;
 	});
 
-	await Promise.all(statusWrites);
+	// Every online member gets a new lastSeen on every run. One statement for all of
+	// them: one per member would keep every database connection busy, and with a few
+	// hundred devices online the other users would wait for them every ten seconds.
+	if (onlineIds.length > 0) {
+		await prisma.network_members.updateMany({
+			where: { nwid, id: { in: onlineIds } },
+			data: { online: true, lastSeen: new Date() },
+		});
+	}
+	if (wentOfflineIds.length > 0) {
+		await prisma.network_members.updateMany({
+			where: { nwid, id: { in: wentOfflineIds } },
+			data: { online: false },
+		});
+	}
+	await Promise.all(peerDataWrites);
 	return enriched;
+};
+
+/**
+ * What the live peer of an online member says that its row does not say yet: a new
+ * address or a new client version. Both change rarely, so this is mostly empty.
+ */
+const changedPeerData = (
+	db: network_members,
+	member: MemberEntity,
+	peers: Peers,
+): Partial<network_members> => {
+	const data: Partial<network_members> = {};
+	if (member.physicalAddress && member.physicalAddress !== db.physicalAddress) {
+		data.physicalAddress = member.physicalAddress;
+	}
+	// The controller does not bump a member's revision when its client
+	// version changes, so the revision-gated detail fetch can't keep the
+	// cached version fresh. Persist the live peer version while online;
+	// offline members keep the last known value (#984). The peer object
+	// carries no protocol version, so vProto stays detail-sourced.
+	if (
+		typeof peers.versionMajor === "number" &&
+		peers.versionMajor !== -1 &&
+		(peers.versionMajor !== db.vMajor ||
+			peers.versionMinor !== db.vMinor ||
+			peers.versionRev !== db.vRev)
+	) {
+		data.vMajor = peers.versionMajor;
+		data.vMinor = peers.versionMinor;
+		data.vRev = peers.versionRev;
+	}
+	return data;
 };
 
 /**
