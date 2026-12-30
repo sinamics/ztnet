@@ -23,7 +23,7 @@ export const EditableDescriptionCell = ({
 }: Props) => {
 	const {
 		getValue,
-		row: { index, original },
+		row: { original },
 		column: { id },
 		table,
 	} = ctx;
@@ -79,7 +79,7 @@ export const EditableDescriptionCell = ({
 				isSubmittingRef.current = false;
 			}, 100);
 		}
-		table.options.meta?.updateData(index, id, value);
+		table.options.meta?.updateMember(original.id, id, value);
 	};
 
 	const handleBlur = () => {

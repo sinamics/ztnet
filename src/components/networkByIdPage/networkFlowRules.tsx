@@ -30,15 +30,12 @@ export const NetworkFlowRules = ({ organizationId }: IProps) => {
 	const handleApiError = useTrpcApiErrorHandler();
 
 	// Local state to store changes to the flow route
-	const {
-		data: defaultFlowRoute,
-		// isLoading,
-		mutate: fetchFlowRoute,
-	} = api.network.getFlowRule.useMutation();
+	const { data: defaultFlowRoute, mutate: fetchFlowRoute } =
+		api.network.getFlowRule.useMutation({ onError: handleApiError });
 
 	const [flowRoute, setFlowRoute] = useState(defaultFlowRoute);
+	const [hasLoaded, setHasLoaded] = useState(false);
 	const [ruleError, setRuleError] = useState(initialErrorState);
-	// const debouncedFlowRoute = useDebounce(flowRoute, 500);
 
 	const { mutate: updateFlowRoute } = api.network.setFlowRule.useMutation({
 		onSuccess: async () => {
@@ -63,12 +60,11 @@ export const NetworkFlowRules = ({ organizationId }: IProps) => {
 		},
 	});
 
-	// const debouncedUpdateFlowRoute = useCallback(() => {
-	//   void updateFlowRoute({ flowRoute });
-	//   // eslint-disable-next-line react-hooks/exhaustive-deps
-	// }, [debouncedFlowRoute]);
 	useEffect(() => {
+		// Empty while the rules load again, which can fail: keep what is shown
+		if (defaultFlowRoute === undefined) return;
 		setFlowRoute(defaultFlowRoute);
+		setHasLoaded(true);
 	}, [defaultFlowRoute]);
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
@@ -83,11 +79,9 @@ export const NetworkFlowRules = ({ organizationId }: IProps) => {
 	const handleFlowRouteChange = (value: string) => {
 		setFlowRoute(value);
 		setRuleError(initialErrorState);
-		// debouncedUpdateFlowRoute();
 	};
 	// Reset the flow route to the default value
 	const handleReset = () => {
-		setFlowRoute(defaultFlowRoute);
 		void fetchFlowRoute({ nwid: query.id as string, reset: true });
 		setRuleError(initialErrorState);
 	};
@@ -126,6 +120,8 @@ export const NetworkFlowRules = ({ organizationId }: IProps) => {
 					/>
 					<div className="space-x-4">
 						<button
+							// Without the saved rules, saving would replace them with nothing
+							disabled={!hasLoaded}
 							onClick={() =>
 								void updateFlowRoute({
 									nwid: query.id as string,

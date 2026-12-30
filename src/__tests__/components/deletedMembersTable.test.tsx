@@ -116,13 +116,16 @@ describe("<DeletedNetworkMembersTable />", () => {
 		expect(removeMember).toHaveBeenCalledWith({ nwid: "nwid-1", id: "deleted01" });
 	});
 
-	it("shows an error when removing fails", () => {
-		allowRemove(true);
-		renderTable({ permanentlyDeleted: true });
+	it.each([
+		"UpdateDatabaseOnly",
+		"delete",
+		"bulkDeleteStashed",
+		"removePermanentlyDeleted",
+	] as const)("shows an error when %s fails", (procedure) => {
+		renderTable({});
 
-		const { onError } = (
-			api.networkMember.removePermanentlyDeleted.useMutation as jest.Mock
-		).mock.calls[0][0];
+		const { onError } = (api.networkMember[procedure].useMutation as jest.Mock).mock
+			.calls[0][0];
 		onError({ message: "controller unreachable" });
 
 		expect(mockToastError).toHaveBeenCalledWith("controller unreachable");

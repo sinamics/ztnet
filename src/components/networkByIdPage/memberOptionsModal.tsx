@@ -33,13 +33,11 @@ export const MemberOptionsModal: React.FC<ModalContentProps> = ({
 	central = false,
 	organizationId,
 }) => {
-	// const b = useTranslations("commonButtons");
 	const t = useTranslations();
 
 	const handleApiError = useTrpcApiErrorHandler();
 	const handleApiSuccess = useTrpcApiSuccessHandler();
 
-	// const closeModal = useModalStore((state) => state.closeModal);
 	const [state, setState] = useState(initialIpState);
 	const [ipAssignments, seIpAssignments] = useState<string[]>([]);
 
@@ -56,16 +54,6 @@ export const MemberOptionsModal: React.FC<ModalContentProps> = ({
 			},
 			{ enabled: !!query.id },
 		);
-
-	// const { mutate: deleteMember } = api.networkMember.delete.useMutation({
-	// 	onSuccess: handleApiSuccess({ actions: [refetchNetworkById] }),
-	// 	onError: handleApiError,
-	// });
-
-	// const { mutate: stashUser } = api.networkMember.stash.useMutation({
-	// 	onSuccess: handleApiSuccess({ actions: [refetchNetworkById, closeModal] }),
-	// 	onError: handleApiError,
-	// });
 
 	const { data: memberById, refetch: refetchMemberById } =
 		api.networkMember.getMemberById.useQuery(
@@ -90,14 +78,6 @@ export const MemberOptionsModal: React.FC<ModalContentProps> = ({
 				actions: [refetchNetworkById, refetchMemberById, refetchMembersTable],
 			}),
 		});
-
-	// const stashMember = (id: string) => {
-	// 	stashUser({
-	// 		organizationId,
-	// 		nwid,
-	// 		id,
-	// 	});
-	// };
 
 	const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 		const subnetMatch = isIPInSubnet(
