@@ -60,7 +60,7 @@ const makeCaller = (userId: string) => {
 		activityLog: { create: jest.fn().mockResolvedValue({}) },
 		invitation: {
 			create: jest.fn().mockResolvedValue({}),
-			update: jest.fn().mockResolvedValue({}),
+			updateMany: jest.fn().mockResolvedValue({ count: 1 }),
 		},
 	};
 	return appRouter.createCaller({
