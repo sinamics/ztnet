@@ -29,7 +29,7 @@ export const CentralFlowRules = ({ central = true }: IProp) => {
 	const handleApiSuccess = useTrpcApiSuccessHandler();
 
 	const { data: defaultFlowRoute, mutate: fetchFlowRoute } =
-		api.network.getFlowRule.useMutation();
+		api.network.getFlowRule.useMutation({ onError: handleApiError });
 
 	// Local state to store changes to the flow route
 	const {
@@ -68,6 +68,8 @@ export const CentralFlowRules = ({ central = true }: IProp) => {
 	});
 
 	useEffect(() => {
+		// Empty while the rules load again, which can fail: keep what is shown
+		if (defaultFlowRoute === undefined) return;
 		setFlowRoute(defaultFlowRoute);
 	}, [defaultFlowRoute]);
 

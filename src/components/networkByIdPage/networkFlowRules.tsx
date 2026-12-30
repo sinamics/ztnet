@@ -31,9 +31,10 @@ export const NetworkFlowRules = ({ organizationId }: IProps) => {
 
 	// Local state to store changes to the flow route
 	const { data: defaultFlowRoute, mutate: fetchFlowRoute } =
-		api.network.getFlowRule.useMutation();
+		api.network.getFlowRule.useMutation({ onError: handleApiError });
 
 	const [flowRoute, setFlowRoute] = useState(defaultFlowRoute);
+	const [hasLoaded, setHasLoaded] = useState(false);
 	const [ruleError, setRuleError] = useState(initialErrorState);
 
 	const { mutate: updateFlowRoute } = api.network.setFlowRule.useMutation({
@@ -60,7 +61,10 @@ export const NetworkFlowRules = ({ organizationId }: IProps) => {
 	});
 
 	useEffect(() => {
+		// Empty while the rules load again, which can fail: keep what is shown
+		if (defaultFlowRoute === undefined) return;
 		setFlowRoute(defaultFlowRoute);
+		setHasLoaded(true);
 	}, [defaultFlowRoute]);
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
@@ -78,7 +82,6 @@ export const NetworkFlowRules = ({ organizationId }: IProps) => {
 	};
 	// Reset the flow route to the default value
 	const handleReset = () => {
-		setFlowRoute(defaultFlowRoute);
 		void fetchFlowRoute({ nwid: query.id as string, reset: true });
 		setRuleError(initialErrorState);
 	};
@@ -117,6 +120,8 @@ export const NetworkFlowRules = ({ organizationId }: IProps) => {
 					/>
 					<div className="space-x-4">
 						<button
+							// Without the saved rules, saving would replace them with nothing
+							disabled={!hasLoaded}
 							onClick={() =>
 								void updateFlowRoute({
 									nwid: query.id as string,
