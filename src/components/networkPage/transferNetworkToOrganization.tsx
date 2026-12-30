@@ -71,7 +71,7 @@ export const TransferNetworkToOrganization = ({
 					onOptionSelect={(org) => {
 						setAction((prev) => ({
 							...prev,
-							organizationId: org.id,
+							organizationId: org?.id ?? null,
 						}));
 					}}
 				/>
@@ -103,6 +103,7 @@ export const TransferNetworkToOrganization = ({
 
 					<div className="flex gap-5">
 						<button
+							disabled={!action.organizationId}
 							onClick={(e) => {
 								e.preventDefault();
 								transferNetwork({

@@ -72,8 +72,8 @@ const InviteByUsers = () => {
 						onOptionSelect={(selectedItem) => {
 							setState({
 								...state,
-								userId: selectedItem.id,
-								name: selectedItem.name,
+								userId: selectedItem?.id ?? null,
+								name: selectedItem?.name ?? "",
 							});
 						}}
 					/>
@@ -97,6 +97,7 @@ const InviteByUsers = () => {
 				</div>
 				<div className="flex justify-end">
 					<button
+						disabled={!state.userId}
 						onClick={() =>
 							addUser({
 								organizationId,
