@@ -2,6 +2,7 @@ import { createTRPCRouter, adminRoleProtectedRoute } from "~/server/api/trpc";
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import * as ztController from "~/utils/ztApi";
+import { CONTROLLER_BATCH_SIZE, mapInBatches } from "~/utils/inBatches";
 import { isAccountUsable } from "~/utils/accountStatus";
 import { userRoom } from "~/utils/socketChannels";
 import { mailTemplateMap, sendMailWithTemplate } from "~/utils/mail";
@@ -621,19 +622,21 @@ export const adminRouter = createTRPCRouter({
 	getControllerStats: adminRoleProtectedRoute.query(async ({ ctx }) => {
 		try {
 			const isCentral = false;
-			const networks = await ztController.get_controller_networks(ctx, isCentral);
+			const networks = (await ztController.get_controller_networks(
+				ctx,
+				isCentral,
+			)) as string[];
 			const networkCount = networks.length;
+			const details = await mapInBatches(networks, CONTROLLER_BATCH_SIZE, (nwid) =>
+				ztController.local_network_and_membercount(ctx, nwid),
+			);
 			let totalMembers = 0;
 			const assignedIPs = new Set<string>();
-			for (const network of networks) {
-				const networkDetails = await ztController.local_network_and_membercount(
-					ctx,
-					network as string,
-				);
-				totalMembers += networkDetails.memberCount;
+			for (const { network, memberCount } of details) {
+				totalMembers += memberCount;
 
 				// @ts-expect-error
-				const usedIp = getNetworkClassCIDR(networkDetails?.network?.ipAssignmentPools);
+				const usedIp = getNetworkClassCIDR(network?.ipAssignmentPools);
 				if (usedIp[0]?.target) assignedIPs.add(usedIp[0]?.target);
 			}
 
@@ -932,10 +935,8 @@ export const adminRouter = createTRPCRouter({
 				if (unlinkedNetworks.length === 0) return [];
 
 				if (input.getDetails) {
-					return await Promise.all(
-						unlinkedNetworks.map((unlinked) =>
-							ztController.local_network_and_membercount(ctx, unlinked),
-						),
+					return await mapInBatches(unlinkedNetworks, CONTROLLER_BATCH_SIZE, (nwid) =>
+						ztController.local_network_and_membercount(ctx, nwid),
 					);
 				}
 
