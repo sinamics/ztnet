@@ -46,7 +46,11 @@ const InviteByUsers = () => {
 		});
 	};
 
-	const renderUsers = (user) => <span>{user.name}</span>;
+	const renderUsers = (user) => (
+		<span>
+			{user.name} ({user.email})
+		</span>
+	);
 	return (
 		<div className="space-y-5">
 			<div className="form-control w-full space-y-5">
@@ -69,11 +73,14 @@ const InviteByUsers = () => {
 							"settings.invitation.inviteSiteUser.inputFields.searchUser.placeholder",
 						)}
 						renderItem={renderUsers}
+						filterFunction={(user, value) =>
+							`${user.name} ${user.email}`.toLowerCase().includes(value.toLowerCase())
+						}
 						onOptionSelect={(selectedItem) => {
 							setState({
 								...state,
-								userId: selectedItem.id,
-								name: selectedItem.name,
+								userId: selectedItem?.id ?? null,
+								name: selectedItem?.name ?? "",
 							});
 						}}
 					/>
@@ -97,6 +104,7 @@ const InviteByUsers = () => {
 				</div>
 				<div className="flex justify-end">
 					<button
+						disabled={!state.userId}
 						onClick={() =>
 							addUser({
 								organizationId,
