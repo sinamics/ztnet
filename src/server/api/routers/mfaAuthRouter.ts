@@ -31,7 +31,6 @@ const RATE_LIMIT_TOKENS = {
 	MFA_VALIDATE_TOKEN: "MFA_VALIDATE_TOKEN",
 	MFA_RESET_LINK: "MFA_RESET_LINK",
 	MFA_RESET_VALIDATION: "MFA_RESET_VALIDATION",
-	MFA_VALIDATE_RECOVERY: "MFA_VALIDATE_RECOVERY",
 } as const;
 
 async function verifyRecoveryCode(
@@ -270,53 +269,6 @@ export const mfaAuthRouter = createTRPCRouter({
 					});
 				}
 				throw error;
-			}
-		}),
-	validateRecoveryToken: publicProcedure
-		.input(
-			z.object({
-				token: z.string({ error: "Token is required!" }),
-			}),
-		)
-		.mutation(async ({ ctx, input }) => {
-			const { token } = input;
-			if (!token) throwError(ErrorCode.InvalidToken);
-
-			// add rate limit
-			try {
-				await limiter.check(
-					ctx.req,
-					ctx.res,
-					GENERAL_REQUEST_LIMIT,
-					RATE_LIMIT_TOKENS.MFA_VALIDATE_RECOVERY,
-				);
-			} catch {
-				throw new TRPCError({
-					code: "TOO_MANY_REQUESTS",
-					message: "Rate limit exceeded",
-				});
-			}
-			try {
-				const secret = generateInstanceSecret(TOTP_MFA_TOKEN_SECRET);
-				const decoded = jwt.verify(token, secret) as { id: string; email: string };
-
-				const user = await ctx.prisma.user.findFirst({
-					where: {
-						id: decoded.id,
-					},
-				});
-
-				// The email in the token is a binding check; see mfaValidateToken.
-				if (!user || normalizeEmail(user.email) !== normalizeEmail(decoded.email))
-					throwError(ErrorCode.InvalidToken);
-
-				// make sure user has MFA enabled
-				if (!user.twoFactorEnabled)
-					throwError("Could not find MFA enabled for this user!");
-
-				return { email: user.email };
-			} catch (_error) {
-				throwError(ErrorCode.InvalidToken);
 			}
 		}),
 });
