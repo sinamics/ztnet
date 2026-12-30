@@ -7,6 +7,7 @@ import { sendWebhook } from "~/utils/webhook";
 import { HookType, MemberJoined } from "~/types/webhooks";
 import { throwError } from "~/server/helpers/errorHandler";
 import { network_members, Prisma } from "@prisma/client";
+import { CONTROLLER_BATCH_SIZE, mapInBatches } from "~/utils/inBatches";
 
 /**
  * syncMemberPeersAndStatus
@@ -381,8 +382,6 @@ export const fetchZombieMembers = async (
 	return zombieMembers.filter(Boolean).map(serializeMemberRow);
 };
 
-const MEMBER_DETAIL_BATCH_SIZE = 5;
-
 /**
  * A device that is added by hand is stored in the database first and sent to the
  * controller after that. Rows this young are therefore not treated as orphans when
@@ -402,20 +401,13 @@ const fetchMemberDetailsBatched = async (
 	nwid: string,
 	ids: string[],
 ): Promise<MemberEntity[]> => {
-	const results: MemberEntity[] = [];
-	for (let i = 0; i < ids.length; i += MEMBER_DETAIL_BATCH_SIZE) {
-		const batch = ids.slice(i, i + MEMBER_DETAIL_BATCH_SIZE);
-		const batchResults = await Promise.all(
-			batch.map((id) =>
-				ztController.member_details(ctx, nwid, id, false).catch((err) => {
-					console.error(`reconcileNetworkMembers: failed to fetch member ${id}:`, err);
-					return null;
-				}),
-			),
-		);
-		for (const r of batchResults) if (r) results.push(r as MemberEntity);
-	}
-	return results;
+	const details = await mapInBatches(ids, CONTROLLER_BATCH_SIZE, (id) =>
+		ztController.member_details(ctx, nwid, id, false).catch((err) => {
+			console.error(`reconcileNetworkMembers: failed to fetch member ${id}:`, err);
+			return null;
+		}),
+	);
+	return details.filter(Boolean);
 };
 
 /**

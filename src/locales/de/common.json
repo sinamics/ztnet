@@ -289,7 +289,7 @@
 			"description": "Möchten Sie dieses Netzwerk wirklich löschen? Dieser Vorgang kann nicht rückgängig gemacht werden und alle Mitglieder werden aus diesem Netzwerk gelöscht."
 		},
 		"privatePublicSwitch": {
-			"accessControllMessage": "Das Netzwerk ist jetzt {authType}",
+			"accessControllMessage": "{authType, select, private {Das Netzwerk ist jetzt privat} other {Das Netzwerk ist jetzt öffentlich. Bitte mit Vorsicht verwenden!}}",
 			"privateCardTitle": "Privat",
 			"privateCardContent": "Jeder Benutzer muss vom Netzwerkadministrator autorisiert werden.",
 			"publicCardTitle": "Öffentlich",

@@ -289,7 +289,7 @@
 			"description": "Are you sure you want to delete this network? This cannot be undone and all members will be deleted from this network"
 		},
 		"privatePublicSwitch": {
-			"accessControllMessage": "Your network is now {authType}",
+			"accessControllMessage": "{authType, select, private {Your network is now private} other {Your network is now public, please use with caution!}}",
 			"privateCardTitle": "Private",
 			"privateCardContent": "Each user needs to be authorized by the network administrator.",
 			"publicCardTitle": "Public",

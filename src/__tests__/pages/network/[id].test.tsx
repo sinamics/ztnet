@@ -242,6 +242,49 @@ describe("NetworkById component", () => {
 		await waitFor(() => expect(input).not.toBeInTheDocument());
 	});
 
+	test("reopening an abandoned name edit starts from the current name", async () => {
+		const mutate = jest.fn();
+		const useMutation = jest
+			.spyOn(api.network.networkName, "useMutation")
+			.mockReturnValue({ mutate } as never);
+		render(
+			<QueryClientProvider client={queryClient}>
+				<NextIntlClientProvider locale="en" messages={enTranslation}>
+					<NetworkById orgIds={null} />
+				</NextIntlClientProvider>
+			</QueryClientProvider>,
+		);
+		const editIcon = screen.getByTestId("changeNetworkName");
+		await userEvent.click(editIcon);
+		await userEvent.type(screen.getByPlaceholderText("Test Network"), " typo");
+		await userEvent.click(editIcon);
+		await userEvent.click(editIcon);
+		fireEvent.submit(screen.getByPlaceholderText("Test Network"));
+
+		expect(mutate).toHaveBeenCalledWith(
+			expect.objectContaining({ updateParams: { name: "Test Network" } }),
+			expect.anything(),
+		);
+		useMutation.mockRestore();
+	});
+
+	test("starts afresh when another network opens on the same page", async () => {
+		const page = () => (
+			<QueryClientProvider client={queryClient}>
+				<NextIntlClientProvider locale="en" messages={enTranslation}>
+					<NetworkById orgIds={null} />
+				</NextIntlClientProvider>
+			</QueryClientProvider>
+		);
+		const { rerender } = render(page());
+		await userEvent.click(screen.getByTestId("changeNetworkName"));
+		expect(screen.getByPlaceholderText("Test Network")).toBeInTheDocument();
+
+		(useRouter as jest.Mock).mockImplementation(() => ({ query: { id: "other-id" } }));
+		rerender(page());
+		expect(screen.queryByPlaceholderText("Test Network")).not.toBeInTheDocument();
+	});
+
 	it("renders Members table correctly", async () => {
 		const useQueryMock = jest.fn().mockReturnValue({
 			data: {

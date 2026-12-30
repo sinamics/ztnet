@@ -289,7 +289,7 @@
 			"description": "Ви впевнені, що хочете видалити цю мережу? Ця дія не може бути скасована, і всі учасники будуть видалені з цієї мережі"
 		},
 		"privatePublicSwitch": {
-			"accessControllMessage": "Ваша мережа тепер {authType}",
+			"accessControllMessage": "{authType, select, private {Ваша мережа тепер приватна} other {Ваша мережа тепер публічна. Використовуйте її обережно!}}",
 			"privateCardTitle": "Приватна",
 			"privateCardContent": "Кожен користувач має бути авторизований адміністратором мережі.",
 			"publicCardTitle": "Публічна",

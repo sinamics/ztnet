@@ -289,7 +289,7 @@
 			"description": "Êtes-vous sûr de vouloir supprimer ce réseau ? Cela ne peut pas être annulé et tous les membres seront supprimés de ce réseau."
 		},
 		"privatePublicSwitch": {
-			"accessControllMessage": "Votre réseau est maintenant {authType}",
+			"accessControllMessage": "{authType, select, private {Votre réseau est maintenant privé} other {Votre réseau est maintenant public. À utiliser avec prudence !}}",
 			"privateCardTitle": "Privé",
 			"privateCardContent": "Chaque utilisateur doit être autorisé par l'administrateur réseau.",
 			"publicCardTitle": "Public",

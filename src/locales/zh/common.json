@@ -289,7 +289,7 @@
 			"description": "你确定要删除这个网络吗？这个操作无法撤销，所有成员将从这个网络中删除"
 		},
 		"privatePublicSwitch": {
-			"accessControllMessage": "你的网络现在是 {authType}",
+			"accessControllMessage": "{authType, select, private {你的网络现在是私人的} other {你的网络现在是公开的,请谨慎使用!}}",
 			"privateCardTitle": "私人",
 			"privateCardContent": "每个用户都需要网络管理员的授权。",
 			"publicCardTitle": "公开",
