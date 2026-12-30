@@ -42,7 +42,6 @@
 		"inviteUser": "Inviter un utilisateur",
 		"kickUser": "Expulser l'utilisateur",
 		"deleteOrganization": "Supprimer l'organisation",
-		"userActions": "Gérer l'utilisateur",
 		"addWebhooks": "Ajouter des Webhooks",
 		"options": "Options",
 		"notes": "Notes",
@@ -103,8 +102,7 @@
 			"notations": "Annotations"
 		},
 		"search": {
-			"networkSearchPlaceholder": "Rechercher un réseau",
-			"searchUserPlaceholder": "Rechercher un utilisateur"
+			"networkSearchPlaceholder": "Rechercher un réseau"
 		},
 		"tableFooter": {
 			"show": "Montrer",

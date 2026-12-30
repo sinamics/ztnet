@@ -42,7 +42,6 @@
 		"inviteUser": "Пригласить пользователя",
 		"kickUser": "Удалить пользователя",
 		"deleteOrganization": "Удалить организацию",
-		"userActions": "Действия пользователя",
 		"addWebhooks": "Добавить вебхуки",
 		"options": "Опции",
 		"notes": "Заметки",
@@ -103,8 +102,7 @@
 			"notations": "Аннотации"
 		},
 		"search": {
-			"networkSearchPlaceholder": "Поиск сети",
-			"searchUserPlaceholder": "Поиск пользователя"
+			"networkSearchPlaceholder": "Поиск сети"
 		},
 		"tableFooter": {
 			"show": "Показать",

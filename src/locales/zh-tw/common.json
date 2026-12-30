@@ -42,7 +42,6 @@
 		"inviteUser": "邀請使用者",
 		"kickUser": "踢出使用者",
 		"deleteOrganization": "刪除組織",
-		"userActions": "使用者操作",
 		"addWebhooks": "新增 Webhooks",
 		"options": "選項",
 		"notes": "備註",
@@ -103,8 +102,7 @@
 			"notations": "標註"
 		},
 		"search": {
-			"networkSearchPlaceholder": "搜尋網路",
-			"searchUserPlaceholder": "搜尋使用者"
+			"networkSearchPlaceholder": "搜尋網路"
 		},
 		"tableFooter": {
 			"show": "顯示",

@@ -42,7 +42,6 @@
 		"inviteUser": "Zaproś użytkownika",
 		"kickUser": "Usuń użytkownika",
 		"deleteOrganization": "Usuń organizację",
-		"userActions": "Akcje",
 		"addWebhooks": "Dodaj webhooki",
 		"options": "Opcje",
 		"notes": "Notatki",
@@ -103,8 +102,7 @@
 			"notations": "Adnotacje"
 		},
 		"search": {
-			"networkSearchPlaceholder": "Szukaj sieci",
-			"searchUserPlaceholder": "Szukaj użytkownika"
+			"networkSearchPlaceholder": "Szukaj sieci"
 		},
 		"tableFooter": {
 			"show": "Pokaż",

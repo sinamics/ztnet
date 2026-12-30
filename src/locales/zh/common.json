@@ -42,7 +42,6 @@
 		"inviteUser": "邀请用户",
 		"kickUser": "踢出用户",
 		"deleteOrganization": "删除组织",
-		"userActions": "用户操作",
 		"addWebhooks": "添加 Webhooks",
 		"options": "选项",
 		"notes": "备注",
@@ -103,8 +102,7 @@
 			"notations": "标注"
 		},
 		"search": {
-			"networkSearchPlaceholder": "搜索网络",
-			"searchUserPlaceholder": "搜索用户"
+			"networkSearchPlaceholder": "搜索网络"
 		},
 		"tableFooter": {
 			"show": "显示",

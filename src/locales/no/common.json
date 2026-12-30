@@ -42,7 +42,6 @@
 		"inviteUser": "Inviter Bruker",
 		"kickUser": "Spark Bruker",
 		"deleteOrganization": "Slett Organisasjon",
-		"userActions": "Brukerhandlinger",
 		"addWebhooks": "Legg til Webhooks",
 		"options": "Alternativer",
 		"notes": "Notater",
@@ -103,8 +102,7 @@
 			"notations": "Merknader"
 		},
 		"search": {
-			"networkSearchPlaceholder": "Søk etter et nettverk",
-			"searchUserPlaceholder": "Søk etter en bruker"
+			"networkSearchPlaceholder": "Søk etter et nettverk"
 		},
 		"tableFooter": {
 			"show": "Vis",

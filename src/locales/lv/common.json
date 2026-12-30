@@ -42,7 +42,6 @@
 		"inviteUser": "Uzaicināt lietotāju",
 		"kickUser": "Izslēgt lietotāju",
 		"deleteOrganization": "Dzēst organizāciju",
-		"userActions": "Lietotāja darbības",
 		"addWebhooks": "Pievienot tīmekļa aizķeres",
 		"options": "Opcijas",
 		"notes": "Piezīmes",
@@ -103,8 +102,7 @@
 			"notations": "Anotācijas"
 		},
 		"search": {
-			"networkSearchPlaceholder": "Meklēt tīklu",
-			"searchUserPlaceholder": "Meklēt lietotāju"
+			"networkSearchPlaceholder": "Meklēt tīklu"
 		},
 		"tableFooter": {
 			"show": "Rādīt",

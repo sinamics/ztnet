@@ -42,7 +42,6 @@
 		"inviteUser": "Запросити користувача",
 		"kickUser": "Видалити користувача",
 		"deleteOrganization": "Видалити організацію",
-		"userActions": "Дії користувача",
 		"addWebhooks": "Додати вебхуки",
 		"options": "Опції",
 		"notes": "Нотатки",
@@ -103,8 +102,7 @@
 			"notations": "Анотації"
 		},
 		"search": {
-			"networkSearchPlaceholder": "Пошук мережі",
-			"searchUserPlaceholder": "Пошук користувача"
+			"networkSearchPlaceholder": "Пошук мережі"
 		},
 		"tableFooter": {
 			"show": "Показати",
