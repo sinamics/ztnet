@@ -110,7 +110,6 @@ const ListUserDevices: React.FC<{ devices: UserDevice[] }> = ({ devices }) => {
 				<h1 className="text-md font-semibold mb-4">
 					{t("userSettings.account.userDevices.connectedDevices")}
 				</h1>
-				{/* <button className="btn btn-sm btn-error btn-outline">Logout All</button> */}
 			</div>
 			<div className="space-y-2 max-h-[500px] overflow-auto custom-scrollbar">
 				{sortedDevicesByLastActive && sortedDevicesByLastActive.length > 0 ? (

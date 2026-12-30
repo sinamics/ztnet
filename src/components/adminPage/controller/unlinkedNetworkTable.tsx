@@ -194,7 +194,6 @@ export const UnlinkedNetwork = () => {
 		defaultColumn,
 		onSortingChange: setSorting,
 		getCoreRowModel: getCoreRowModel(),
-		// getPaginationRowModel: getPaginationRowModel(),
 		getSortedRowModel: getSortedRowModel(), //order doesn't matter anymore!
 		state: {
 			sorting,
