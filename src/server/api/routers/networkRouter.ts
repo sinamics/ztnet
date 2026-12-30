@@ -31,6 +31,7 @@ import {
 	triggerBackgroundReconcile,
 } from "../services/memberService";
 import { determineConnectionStatus } from "../utils/memberUtils";
+import { findCentralMembers } from "~/utils/centralMembers";
 import { compareMemberStatus } from "~/utils/memberStatus";
 import { isValidCIDR, isValidDns, isValidIP } from "../utils/ipUtils";
 import {
@@ -541,15 +542,11 @@ export const networkRouter = createTRPCRouter({
 					true,
 				);
 				const all = (response?.members ?? []) as MemberEntity[];
-				const direction = input.sortDir === "desc" ? -1 : 1;
-				const ordered =
-					input.sortBy === "conStatus"
-						? [...all].sort((a, b) => direction * compareMemberStatus(a, b, true))
-						: all;
+				const found = findCentralMembers(all, input);
 				const start = input.page * input.pageSize;
 				return {
-					members: ordered.slice(start, start + input.pageSize),
-					totalCount: all.length,
+					members: found.slice(start, start + input.pageSize),
+					totalCount: found.length,
 					authorizedCount: all.filter((m) => m.authorized).length,
 				};
 			}

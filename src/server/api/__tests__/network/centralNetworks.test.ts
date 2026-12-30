@@ -244,6 +244,29 @@ describe("ZeroTier Central networks", () => {
 		expect(result).toMatchObject({ totalCount: 1, authorizedCount: 1 });
 	});
 
+	test("searches and sorts the members before it takes a page", async () => {
+		const { caller } = setup();
+		zt.central_network_and_members.mockResolvedValue({
+			members: [
+				{ id: "cc", name: "Printer", authorized: true, ipAssignments: ["10.0.0.10"] },
+				{ id: "aa", name: "laptop", authorized: true, ipAssignments: ["10.0.0.9"] },
+				{ id: "bb", name: "printer 2", authorized: false, ipAssignments: [] },
+			],
+		} as never);
+		const list = async (input: object) => {
+			const result = await caller.network.getNetworkMembers({ nwid, central, ...input });
+			return [result.members.map(({ id }) => id), result.totalCount];
+		};
+
+		expect(await list({ search: "PRINTER", pageSize: 1 })).toEqual([["bb"], 2]);
+		expect(await list({ search: "10.0.0.9" })).toEqual([["aa"], 1]);
+		expect(await list({ search: "nothing" })).toEqual([[], 0]);
+		expect(await list({ sortDir: "desc" })).toEqual([["cc", "bb", "aa"], 3]);
+		expect(await list({ sortBy: "name" })).toEqual([["aa", "cc", "bb"], 3]);
+		expect(await list({ sortBy: "ipAssignments" })).toEqual([["bb", "aa", "cc"], 3]);
+		expect(await list({ sortBy: "authorized" })).toEqual([["bb", "aa", "cc"], 3]);
+	});
+
 	test("sends the member's name and description next to the config", async () => {
 		const { prisma, caller } = setup();
 		prisma.userOptions.findFirst.mockResolvedValue({ renameNodeGlobally: true } as never);
@@ -294,8 +317,20 @@ describe("ZeroTier Central networks", () => {
 			{ nodeId: "1122334455" },
 		] as never);
 
+		const order: string[] = [];
+		zt.member_update.mockImplementation(async () => {
+			await new Promise((resolve) => setTimeout(resolve, 5));
+			order.push("deauthorized");
+			return {} as never;
+		});
+		zt.network_delete.mockImplementation(async () => {
+			order.push("deleted");
+			return {} as never;
+		});
+
 		await caller.network.deleteNetwork({ nwid, central });
 
+		expect(order).toEqual(["deauthorized", "deauthorized", "deleted"]);
 		expect(
 			zt.member_update.mock.calls.map(([{ memberId, updateParams }]) => [
 				memberId,
