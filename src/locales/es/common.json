@@ -22,7 +22,6 @@
 		"Checking": "Comprobando..."
 	},
 	"commonButtons": {
-		"confirm": "Confirmar",
 		"add": "Añadir",
 		"change": "Cambiar",
 		"create": "Crear",
@@ -30,7 +29,6 @@
 		"cancel": "Cancelar",
 		"delete": "Eliminar",
 		"remove": "Eliminar",
-		"update": "Actualizar",
 		"close": "Cerrar",
 		"stash": "Guardar",
 		"yes": "Sí",
@@ -42,8 +40,6 @@
 		"moveNetworkToOrganization": "Mover a la organización",
 		"leaveOrganization": "Dejar la organización",
 		"inviteUser": "Invitar usuario",
-		"meta": "Meta",
-		"users": "Usuarios",
 		"kickUser": "Expulsar usuario",
 		"deleteOrganization": "Eliminar organización",
 		"userActions": "Acciones del usuario",
@@ -58,7 +54,6 @@
 		"next": "Siguiente",
 		"back": "Atrás",
 		"notification": "Notificaciones",
-		"changeTemplate": "Cambiar Plantilla",
 		"reset": "Restablecer",
 		"saveChanges": "Guardar cambios",
 		"selectAll": "Seleccionar todo",
@@ -104,7 +99,6 @@
 				"userOffline": "El usuario está desconectado",
 				"userOnline": "El usuario está en línea"
 			},
-			"status": "Estado",
 			"personName": "Nombre",
 			"notations": "Anotaciones"
 		},
@@ -205,8 +199,7 @@
 		},
 		"forgotReset": {
 			"forgotPasswordTitle": "Restablecer Contraseña",
-			"forgotPasswordMessage": "Por favor, ingrese su nueva contraseña",
-			"backToLogin": "Volver al Inicio de Sesión"
+			"forgotPasswordMessage": "Por favor, ingrese su nueva contraseña"
 		},
 		"mfaRecovery": {
 			"mfaRecoveryTitle": "Recuperación de 2FA",
@@ -215,8 +208,7 @@
 		},
 		"mfaRecoveryReset": {
 			"mfaRecoveryResetTitle": "Recuperación de 2FA",
-			"mfaRecoveryResetMessage": "Por favor, introduce tus credenciales y el código de recuperación",
-			"backToLogin": "Volver al inicio de sesión"
+			"mfaRecoveryResetMessage": "Por favor, introduce tus credenciales y el código de recuperación"
 		},
 		"emailVerification": {
 			"emailVerified": "Correo electrónico verificado",
@@ -228,8 +220,6 @@
 		"passwordChangeRequired": {
 			"title": "Cambio de Contraseña Requerido",
 			"description": "Por razones de seguridad, debes cambiar tu contraseña antes de acceder a la aplicación.",
-			"formTitle": "Cambia Tu Contraseña",
-			"submitButton": "Actualizar Contraseña",
 			"successMessage": "¡Contraseña actualizada exitosamente! Redirigiendo...",
 			"updatingTitle": "Actualizando Contraseña",
 			"updatingDescription": "Por favor espera mientras actualizamos tu contraseña y refrescamos tu sesión.",
@@ -249,9 +239,7 @@
 		}
 	},
 	"networks": {
-		"loading": "Cargando",
 		"title": "Redes",
-		"description": "Redes VPN",
 		"unlinkedNetworks": {
 			"title": "Hay {amount} red no asignada registrada con el controlador.",
 			"navigate": "Ir al Controlador"
@@ -261,7 +249,6 @@
 		"networkActionModal": {
 			"modalTitle": "Acciones de red <span>{networkName}</span>",
 			"moveNetwork": {
-				"title": "Mover red",
 				"description": "Puedes localizar el ID en la URL de la organización.",
 				"warningText": "<strong>Advertencia:</strong> Transferir la red moverá tanto la red como sus miembros a la organización seleccionada. Esta acción es irreversible y no se puede deshacer. Por favor, confirme cuidadosamente la ID de la organización antes de proceder.<br></br>Además, asegúrese de tener permisos de escritura en la organización a la cual está transfiriendo la red."
 			},
@@ -296,24 +283,17 @@
 			"installZerotier": "Instalar ZeroTier",
 			"joinNetwork": "Unirse a la red"
 		},
-		"networkMembersAlert": {
-			"message": "Únete a este ID de red y el dispositivo se mostrará automáticamente"
-		},
-		"viewStashedMembers": "Ver miembros guardados",
 		"networkActions": "Acciones de red",
 		"deleteNetwork": {
 			"title": "Eliminar red {networkName}",
-			"description": "¿Estás seguro de que quieres eliminar esta red? Esto no se puede deshacer y todos los miembros serán eliminados de esta red",
-			"yesAction": "Sí, eliminar",
-			"noAction": "No, conservarlo"
+			"description": "¿Estás seguro de que quieres eliminar esta red? Esto no se puede deshacer y todos los miembros serán eliminados de esta red"
 		},
 		"privatePublicSwitch": {
 			"accessControllMessage": "Tu red es ahora {authType}",
 			"privateCardTitle": "Privado",
 			"privateCardContent": "Cada usuario necesita ser Autorizado por el administrador de la red.",
 			"publicCardTitle": "Público",
-			"publicCardContent": "Todos los usuarios pueden conectarse a esta red sin Autorización",
-			"loading": "Cargando"
+			"publicCardContent": "Todos los usuarios pueden conectarse a esta red sin Autorización"
 		},
 		"networkIpAssignments": {
 			"header": "Asignaciones de IP",
@@ -324,9 +304,7 @@
 			},
 			"ipv6": {
 				"rfc4193Label": "ZeroTier RFC4193 (/128 para cada dispositivo)",
-				"plane6Label": "ZeroTier 6PLANE (/80 enrutables para cada dispositivo)",
-				"rfc4193Updated": "rfc4193 actualizado",
-				"plane6Updated": "6plane actualizado"
+				"plane6Label": "ZeroTier 6PLANE (/80 enrutables para cada dispositivo)"
 			},
 			"ipv4": {
 				"duplicateIpNotification": {
@@ -381,9 +359,7 @@
 			"destinationPlaceholder": "Destino",
 			"viaPlaceholder": "Vía",
 			"notesPlaceholder": "Haga clic para agregar notas",
-			"destinationInputLabel": "Destino",
 			"destinationInputDescription": "Ingrese la dirección de red de destino en notación CIDR",
-			"viaInputLabel": "Vía",
 			"viaInputDescription": "Ingrese la dirección IP vía del siguiente salto. Dejar vacío para dirigir a la LAN local"
 		},
 		"networkDns": {
@@ -405,7 +381,6 @@
 			"MulticastUpdatedSuccessfully": "Multicast actualizado con éxito"
 		},
 		"networkMembersTable": {
-			"searchPlaceholder": "Buscar cualquier cosa...",
 			"optionModalTitle": "Opciones para miembro",
 			"notesModalTitle": "Notas del miembro",
 			"notesPlaceholder": "Añada notas sobre este miembro (datos del dispositivo, ubicación, contactos...)",
@@ -418,14 +393,6 @@
 			"toggles": {
 				"showExtendedView": "Vista extendida",
 				"hideExtendedView": "Vista compacta"
-			},
-			"toastMessages": {
-				"memberNameUpdated": "El nombre del miembro se ha actualizado correctamente"
-			},
-			"unauthorizedRowMessage": "Acceso no autorizado",
-			"tableFooter": {
-				"RowsPerPage": "Filas por página",
-				"Of": "de"
 			},
 			"search": {
 				"placeholder": "Buscar cualquier cosa..."
@@ -463,40 +430,24 @@
 			"labelText": "Instrucciones para unirse por correo electrónico",
 			"placeholder": "ztnet@example.com",
 			"buttonText": "Invitar",
-			"loadingText": "Cargando...",
-			"successMessage": "¡Éxito! Se ha enviado un correo electrónico de invitación a {email}",
-			"errorMessage": {
-				"unknownError": "Ocurrió un error desconocido"
-			}
+			"successMessage": "¡Éxito! Se ha enviado un correo electrónico de invitación a {email}"
 		},
 		"addMemberById": {
 			"labelText": "Agregar miembro manualmente. Se puede usar para deshacer la eliminación de un miembro.",
 			"memberIdInput": "ID del miembro",
 			"placeholder": "Número hexadecimal de 10 dígitos",
-			"submitButton": "Añadir",
-			"error": {
-				"unknown": "Ocurrió un error desconocido"
-			}
+			"submitButton": "Añadir"
 		},
 		"memberOptionModal": {
 			"header": {
 				"created": "Creado"
 			},
-			"loading": {
-				"text": "Cargando..."
-			},
 			"handleSumbit": {
-				"errorAssigned": "IP {target} ya asignada",
-				"errorNotValidIp": "IP {target} no es una dirección IP válida"
+				"errorAssigned": "IP {target} ya asignada"
 			},
 			"ipAssignment": {
 				"header": "Asignación de IP",
 				"description": "Agregar o quitar una dirección IP para este miembro."
-			},
-			"memberDescription": {
-				"header": "Descripción",
-				"description": "Agregar una descripción para ayudar a identificar este miembro",
-				"placeholder": "Descripción del miembro..."
 			},
 			"deleteIpAssignment": {
 				"title": "Eliminar asignación de IP"
@@ -673,7 +624,6 @@
 			"maxCharacters": "Máx. {count} caracteres"
 		},
 		"mail": {
-			"mailSMTP": "Mail SMTP",
 			"senderSettings": "Configuración del remitente",
 			"smtpServer": "Servidor SMTP",
 			"authentication": "Autenticación",
@@ -718,9 +668,6 @@
 			"caCertificateNeedsIssuer": "No se incluye la CA que emitió este certificado, o una superior. Añádala, salvo que su servidor de correo la envíe.",
 			"caCertificateHostMismatch": "El host SMTP {host} no figura en este certificado, por lo que el envío fallará. Use un nombre de host o una dirección IP que figure en el certificado.",
 			"caCertificateHostMismatchPossible": "Si este es el certificado propio del servidor de correo, el envío fallará: no incluye el host SMTP {host}. Si es una CA que firma el certificado del servidor, puede ignorar este aviso.",
-			"useSSL": "Usar SSL",
-			"smtpRequireTLS": "Verificar certificado SSL",
-			"smtpRequireTLSDescription": "Exigir certificados SSL/TLS válidos. Desactivar solo si usa certificados autofirmados.",
 			"inviteUserTemplate": "Plantilla de invitación de usuario",
 			"emailVerificationTemplate": "Plantilla de verificación de correo electrónico",
 			"forgotPasswordTemplate": "Plantilla de contraseña olvidada",
@@ -835,13 +782,6 @@
 						"nameNotEqual": "El nombre de usuario que ingresaste no es el mismo que el usuario."
 					}
 				},
-				"roleDescriptions": {
-					"admin": "Como administrador, este usuario tendrá permisos completos, incluido el acceso al panel de administración.",
-					"user": "Si se establece como Usuario, este usuario tendrá permisos limitados y no podrá acceder al panel de administración."
-				},
-				"changeRoleModal": {
-					"title": "Cambiar rol para {name}"
-				},
 				"toastMessages": {
 					"roleChangeSuccess": "Rol cambiado exitosamente",
 					"errorOccurred": "Ocurrió un error desconocido"
@@ -897,10 +837,6 @@
 						"enabled": "Habilitada",
 						"notEnabled": "No habilitada",
 						"oauthOnly": "Solo OAuth"
-					},
-					"headers": {
-						"created": "Creado",
-						"expires": "Expira"
 					},
 					"values": {
 						"never": "Nunca"
@@ -999,14 +935,9 @@
 				"downloadPlanetUrl": "api/planet",
 				"generatePrivateRootLabel": "Generar raíz privada",
 				"generatePrivateRootPlaceholder": "Agregar una raíz privada a tu controlador",
-				"commentDescription": "Añadir un comentario para este planeta (opcionalmente)",
-				"commentPlaceholder": "Ingresar Comentario",
-				"identityDescription": "Identidad (opcionalmente). El valor predeterminado es el contenido de la identidad actual.public",
 				"endpointsDescription": "Introduce la dirección IP externa de tu controlador. Utiliza un formato separado por comas (IP/PUERTO) para múltiples direcciones. Por ejemplo: '84.17.53.155/9993,2a02:6ea0:d405::/9993'. Asegúrate de que estas direcciones sean accesibles globalmente si quieres que los nodos fuera de tu red local se conecten.",
-				"endpointsPlaceholder": "ip externa/9993",
 				"plRecommend": "Auto-Generar IDs",
 				"birthLabel": "Nacimiento (plBirth)",
-				"birthPlaceholder": "Ingresar Fecha de Nacimiento",
 				"idLabel": "ID (plID)",
 				"idPlaceholder": "Ingresar ID",
 				"buttons": {
@@ -1053,7 +984,6 @@
 					}
 				},
 				"deleteOrganizationModal": {
-					"title": "Eliminar Organización",
 					"description": "¿Estás seguro de que quieres eliminar esta organización?",
 					"description2": "Esta acción eliminará permanentemente la organización junto con todas sus redes, miembros y datos relacionados. Esta acción no se puede deshacer.",
 					"confirmation": "Por favor, confirma que deseas proceder con la eliminación de la organización.",
@@ -1069,9 +999,7 @@
 				"owner": "Propietario:",
 				"ownerDeleted": "Usuario eliminado",
 				"description": "Descripción:",
-				"numberOfMembers": "Número de Miembros:",
-				"pendingInvitations": "Invitaciones Pendientes:",
-				"activeWebhooks": "Webhooks Activos:"
+				"numberOfMembers": "Número de Miembros:"
 			},
 			"quotas": {
 				"title": "Cuotas de la organización",
@@ -1092,7 +1020,6 @@
 			}
 		},
 		"backupRestore": {
-			"title": "Copia de Seguridad y Restauración",
 			"description": "Esta sección te permite crear una copia de seguridad de tu servidor. Puedes elegir incluir la base de datos y/o la configuración de ZeroTier en la copia de seguridad. La copia de seguridad se guardará con el nombre especificado y podrá descargarse inmediatamente después de su creación.",
 			"createBackup": {
 				"sectionTitle": "Crear Copia de Seguridad",
@@ -1136,7 +1063,6 @@
 				"selectedFile": "Archivo seleccionado: {fileName} ({size})",
 				"restoreButton": "Restaurar desde Archivo",
 				"processingButton": "Procesando...",
-				"restoringButton": "Restaurando...",
 				"uploadSuccessToast": "Copia de seguridad subida exitosamente",
 				"restoreSuccessToast": "Restauración completada exitosamente. Por favor reinicia la aplicación.",
 				"invalidFileModal": {
@@ -1217,8 +1143,7 @@
 		"tabs": {
 			"account": "Cuenta",
 			"network": "Red",
-			"notification": "Notificación",
-			"user": "Usuario"
+			"notification": "Notificación"
 		},
 		"account": {
 			"accountSettings": {
@@ -1226,16 +1151,11 @@
 				"nameLabel": "Nombre",
 				"emailLabel": "Correo Electrónico",
 				"verifiedBadge": "Verificado",
-				"notVerifiedBadge": "No Verificado",
 				"passwordLabel": "Contraseña",
 				"currentPasswordPlaceholder": "Contraseña Actual",
 				"newPasswordPlaceholder": "Nueva Contraseña",
 				"repeatNewPasswordPlaceholder": "Repetir Nueva Contraseña",
 				"role": "Rol",
-				"passwordChangeRequired": {
-					"title": "Cambio de Contraseña Requerido",
-					"description": "Debes cambiar tu contraseña antes de acceder a otras partes de la aplicación. Por favor actualiza tu contraseña en la sección de Seguridad a continuación."
-				},
 				"verificationSent": "Busque el enlace de verificación en su correo",
 				"notVerifiedResend": "No verificado, haga clic para reenviar",
 				"security": "Seguridad",
@@ -1284,10 +1204,7 @@
 			},
 			"userDevices": {
 				"connectedDevices": "Dispositivos Conectados",
-				"logoutAll": "Cerrar Sesión en Todos",
-				"accessDenied": "Acceso Denegado",
 				"noDevicesFound": "No se encontraron dispositivos.",
-				"activeNow": "Activo Ahora",
 				"currentDevice": "Dispositivo Actual",
 				"logout": "Cerrar Sesión"
 			},
@@ -1324,8 +1241,7 @@
 					}
 				},
 				"buttons": {
-					"submitToken": "Generar Token",
-					"cancle": "Eliminar Token"
+					"submitToken": "Generar Token"
 				},
 				"response": {
 					"title": "Haz clic en el token para copiarlo",
@@ -1396,10 +1312,6 @@
 		"errors": {
 			"getOrgError": "Contacta al administrador de la organización para asegurarte de tener los permisos adecuados"
 		},
-		"loading": "Cargando...",
-		"organizationDashboard": {
-			"header": "Panel de Organización"
-		},
 		"membersSection": {
 			"title": "Miembros",
 			"editUser": "Editar Usuario",
@@ -1432,7 +1344,6 @@
 			"description": "Al abandonar esta organización, se le eliminará de todas las redes y organizaciones asociadas. Esta acción no se puede deshacer."
 		},
 		"chatSidebar": {
-			"toggleChatLabel": "MSG",
 			"chatHeader": "Mensajes de la Organización",
 			"chatInfo": "Todos en la Organización podrán ver tu mensaje.",
 			"messageInputPlaceholder": "Escribe un mensaje...",
@@ -1446,11 +1357,6 @@
 		},
 		"settings": {
 			"invitation": {
-				"title": "Expansión del equipo: Invitar a nuevos miembros",
-				"description": "¡Invita a más personas a tu equipo! Puedes enviar invitaciones por correo electrónico o encontrar y agregar personas que ya estén utilizando la plataforma. <br></br> Esto facilita el crecimiento de tu equipo e incluir a más miembros.",
-				"pendingInvitations": {
-					"title": "Invitaciones pendientes"
-				},
 				"inviteByEmail": {
 					"title": "Invitar por correo electrónico",
 					"description": "Los usuarios invitados que actualmente no son miembros de la aplicación deberán registrarse a través del enlace proporcionado en el correo electrónico de invitación. El enlace es válido por 24 horas.",
@@ -1489,10 +1395,6 @@
 				}
 			},
 			"notifications": {
-				"adminNotifications": {
-					"title": "Notificaciones de Administrador",
-					"description": "Configura cuándo los administradores de la organización deben recibir notificaciones sobre eventos importantes. Estas notificaciones ayudan a mantener a los administradores informados sobre cambios y actividades dentro de la organización."
-				},
 				"nodeEvents": {
 					"title": "Eventos de Nodo",
 					"nodeAdded": {
@@ -1561,11 +1463,8 @@
 			}
 		},
 		"webhook": {
-			"title": "Webhooks de Organización",
 			"description": "Potencia tu organización con nuestra integración de webhook, ofreciendo notificaciones en tiempo real para eventos críticos.<br></br>Mantente adelante con actualizaciones instantáneas, directamente canalizadas a tu sistema, asegurando un flujo de trabajo sin interrupciones y capacidades de respuesta inmediata.",
 			"createWebhook": {
-				"editWebhookTitle": "Editar Webhook",
-				"createWebhookTitle": "Crear Webhook para la Organización <span>{organization}</span>",
 				"webhookName": "Nombre del Webhook",
 				"webhookNameDescription": "Este campo es para ingresar el nombre del webhook. El nombre se utiliza para identificar el webhook y debe ser lo suficientemente descriptivo para distinguirlo de otros webhooks.",
 				"selectWebhookActions": "Seleccionar acciones del webhook",
@@ -1574,7 +1473,6 @@
 				"webhookUrlDescription": "Este campo es para ingresar la URL donde el webhook enviará los datos. Debe ser un punto final de URL válido y accesible que pueda recibir y procesar los datos del webhook entrante."
 			},
 			"listWebhooks": {
-				"activeWebhooks": "Webhooks Activos",
 				"description": "Descripción",
 				"url": "URL",
 				"lastDelivery": "Última Entrega",

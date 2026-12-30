@@ -22,7 +22,6 @@
 		"Checking": "Pārbauda..."
 	},
 	"commonButtons": {
-		"confirm": "Apstiprināt",
 		"add": "Pievienot",
 		"change": "Mainīt",
 		"create": "Izveidot",
@@ -30,7 +29,6 @@
 		"cancel": "Atcelt",
 		"delete": "Dzēst",
 		"remove": "Noņemt",
-		"update": "Atjaunināt",
 		"close": "Aizvērt",
 		"stash": "Arhivēt",
 		"yes": "Jā",
@@ -42,8 +40,6 @@
 		"moveNetworkToOrganization": "Pārvietot tīklu uz organizāciju",
 		"leaveOrganization": "Pamest organizāciju",
 		"inviteUser": "Uzaicināt lietotāju",
-		"meta": "Metadati",
-		"users": "Lietotāji",
 		"kickUser": "Izslēgt lietotāju",
 		"deleteOrganization": "Dzēst organizāciju",
 		"userActions": "Lietotāja darbības",
@@ -58,7 +54,6 @@
 		"next": "Tālāk",
 		"back": "Atpakaļ",
 		"notification": "Paziņojumi",
-		"changeTemplate": "Mainīt veidni",
 		"reset": "Atiestatīt",
 		"saveChanges": "Saglabāt izmaiņas",
 		"selectAll": "Atlasīt visu",
@@ -104,7 +99,6 @@
 				"userOffline": "Lietotājs ir bezsaistē",
 				"userOnline": "Lietotājs ir tiešsaistē"
 			},
-			"status": "Statuss",
 			"personName": "Vārds",
 			"notations": "Anotācijas"
 		},
@@ -205,8 +199,7 @@
 		},
 		"forgotReset": {
 			"forgotPasswordTitle": "Atiestatīt paroli",
-			"forgotPasswordMessage": "Lūdzu, ievadiet jauno paroli",
-			"backToLogin": "Atpakaļ uz pierakstīšanos"
+			"forgotPasswordMessage": "Lūdzu, ievadiet jauno paroli"
 		},
 		"mfaRecovery": {
 			"mfaRecoveryTitle": "2FA atkopšana",
@@ -215,8 +208,7 @@
 		},
 		"mfaRecoveryReset": {
 			"mfaRecoveryResetTitle": "2FA atkopšana",
-			"mfaRecoveryResetMessage": "Lūdzu, ievadiet savus pierakstīšanās datus un atkopšanas kodu",
-			"backToLogin": "Atpakaļ uz pierakstīšanos"
+			"mfaRecoveryResetMessage": "Lūdzu, ievadiet savus pierakstīšanās datus un atkopšanas kodu"
 		},
 		"emailVerification": {
 			"emailVerified": "E-pasta adrese apstiprināta",
@@ -228,8 +220,6 @@
 		"passwordChangeRequired": {
 			"title": "Jānomaina parole",
 			"description": "Drošības nolūkos pirms lietotnes izmantošanas jums jānomaina parole.",
-			"formTitle": "Nomainiet paroli",
-			"submitButton": "Atjaunināt paroli",
 			"successMessage": "Parole veiksmīgi atjaunināta! Notiek novirzīšana...",
 			"updatingTitle": "Paroles atjaunināšana",
 			"updatingDescription": "Lūdzu, uzgaidiet, kamēr tiek atjaunināta parole un atsvaidzināta sesija.",
@@ -249,9 +239,7 @@
 		}
 	},
 	"networks": {
-		"loading": "Ielādē",
 		"title": "Tīkli",
-		"description": "VPN tīkli",
 		"unlinkedNetworks": {
 			"title": "{amount, plural, zero {Kontrollerā ir reģistrēti # nepiešķirtu tīklu.} one {Kontrollerā ir reģistrēts # nepiešķirts tīkls.} other {Kontrollerā ir reģistrēti # nepiešķirti tīkli.}}",
 			"navigate": "Atvērt kontrolleru"
@@ -261,7 +249,6 @@
 		"networkActionModal": {
 			"modalTitle": "Tīkla <span>{networkName}</span> opcijas",
 			"moveNetwork": {
-				"title": "Pārvietot tīklu",
 				"description": "ID ir redzams organizācijas URL adresē.",
 				"warningText": "<strong>Brīdinājums:</strong> tīkls un visi tā dalībnieki tiks pārvietoti uz izvēlēto organizāciju. Šī darbība ir neatgriezeniska. Pirms turpināt, rūpīgi pārbaudiet organizācijas ID.<br></br>Pārliecinieties arī, vai jums ir rakstīšanas atļaujas organizācijā, uz kuru pārvietojat tīklu."
 			},
@@ -296,24 +283,17 @@
 			"installZerotier": "Instalēt ZeroTier",
 			"joinNetwork": "Pievienoties tīklam"
 		},
-		"networkMembersAlert": {
-			"message": "Pievienojieties šim tīkla ID, un ierīce automātiski parādīsies sarakstā"
-		},
-		"viewStashedMembers": "Skatīt arhivētos dalībniekus",
 		"networkActions": "Tīkla darbības",
 		"deleteNetwork": {
 			"title": "Dzēst tīklu {networkName}",
-			"description": "Vai tiešām vēlaties dzēst šo tīklu? Šo darbību nevar atsaukt, un visi tīkla dalībnieki tiks dzēsti",
-			"yesAction": "Jā, dzēst",
-			"noAction": "Nē, paturēt"
+			"description": "Vai tiešām vēlaties dzēst šo tīklu? Šo darbību nevar atsaukt, un visi tīkla dalībnieki tiks dzēsti"
 		},
 		"privatePublicSwitch": {
 			"accessControllMessage": "{authType, select, private {Jūsu tīkls tagad ir privāts} other {Jūsu tīkls tagad ir publisks. Lūdzu, izmantojiet to piesardzīgi!}}",
 			"privateCardTitle": "Privāts",
 			"privateCardContent": "Katrs lietotājs jāautorizē tīkla administratoram.",
 			"publicCardTitle": "Publisks",
-			"publicCardContent": "Visi lietotāji var pievienoties šim tīklam bez autorizācijas",
-			"loading": "Ielādē"
+			"publicCardContent": "Visi lietotāji var pievienoties šim tīklam bez autorizācijas"
 		},
 		"networkIpAssignments": {
 			"header": "IP piešķiršana",
@@ -324,9 +304,7 @@
 			},
 			"ipv6": {
 				"rfc4193Label": "ZeroTier RFC4193 (/128 katrai ierīcei)",
-				"plane6Label": "ZeroTier 6PLANE (maršrutējams /80 katrai ierīcei)",
-				"rfc4193Updated": "RFC4193 atjaunināts",
-				"plane6Updated": "6PLANE atjaunināts"
+				"plane6Label": "ZeroTier 6PLANE (maršrutējams /80 katrai ierīcei)"
 			},
 			"ipv4": {
 				"duplicateIpNotification": {
@@ -381,9 +359,7 @@
 			"destinationPlaceholder": "Galamērķis",
 			"viaPlaceholder": "Caur",
 			"notesPlaceholder": "Noklikšķiniet, lai pievienotu piezīmes",
-			"destinationInputLabel": "Galamērķis",
 			"destinationInputDescription": "Ievadiet galamērķa tīkla adresi CIDR pierakstā",
-			"viaInputLabel": "Caur",
 			"viaInputDescription": "Ievadiet nākamā maršrutētāja IP adresi. Atstājiet tukšu, ja galamērķis ir lokālais LAN tīkls"
 		},
 		"networkDns": {
@@ -405,7 +381,6 @@
 			"MulticastUpdatedSuccessfully": "Multiraide veiksmīgi atjaunināta"
 		},
 		"networkMembersTable": {
-			"searchPlaceholder": "Meklēt...",
 			"optionModalTitle": "Dalībnieka opcijas:",
 			"notesModalTitle": "Piezīmes par dalībnieku",
 			"notesPlaceholder": "Pievienojiet piezīmes par šo dalībnieku (ierīces dati, atrašanās vieta, kontakti...)",
@@ -418,14 +393,6 @@
 			"toggles": {
 				"showExtendedView": "Izvērstais skats",
 				"hideExtendedView": "Kompaktais skats"
-			},
-			"toastMessages": {
-				"memberNameUpdated": "Dalībnieka nosaukums veiksmīgi atjaunināts"
-			},
-			"unauthorizedRowMessage": "Neautorizēta piekļuve",
-			"tableFooter": {
-				"RowsPerPage": "Rindas lapā",
-				"Of": "no"
 			},
 			"search": {
 				"placeholder": "Meklēt..."
@@ -463,40 +430,24 @@
 			"labelText": "Nosūtīt pievienošanās norādījumus e-pastā",
 			"placeholder": "ztnet@example.com",
 			"buttonText": "Uzaicināt",
-			"loadingText": "Ielādē...",
-			"successMessage": "Uzaicinājuma e-pasts ir nosūtīts uz {email}",
-			"errorMessage": {
-				"unknownError": "Radās nezināma kļūda"
-			}
+			"successMessage": "Uzaicinājuma e-pasts ir nosūtīts uz {email}"
 		},
 		"addMemberById": {
 			"labelText": "Pievienojiet dalībnieku manuāli. Tā var arī atjaunot dzēstu dalībnieku.",
 			"memberIdInput": "Dalībnieka ID",
 			"placeholder": "10 hex cipari",
-			"submitButton": "Pievienot",
-			"error": {
-				"unknown": "Radās nezināma kļūda"
-			}
+			"submitButton": "Pievienot"
 		},
 		"memberOptionModal": {
 			"header": {
 				"created": "Izveidots"
 			},
-			"loading": {
-				"text": "Ielādē..."
-			},
 			"handleSumbit": {
-				"errorAssigned": "IP adrese {target} jau ir piešķirta",
-				"errorNotValidIp": "{target} nav derīga IP adrese"
+				"errorAssigned": "IP adrese {target} jau ir piešķirta"
 			},
 			"ipAssignment": {
 				"header": "IP piešķiršana",
 				"description": "Pievienojiet vai noņemiet šī dalībnieka IP adresi."
-			},
-			"memberDescription": {
-				"header": "Apraksts",
-				"description": "Pievienojiet aprakstu, kas palīdzēs atpazīt šo dalībnieku",
-				"placeholder": "Dalībnieka apraksts..."
 			},
 			"deleteIpAssignment": {
 				"title": "Dzēst IP piešķīrumu"
@@ -673,7 +624,6 @@
 			"maxCharacters": "Maksimālais rakstzīmju skaits: {count}"
 		},
 		"mail": {
-			"mailSMTP": "E-pasta SMTP",
 			"senderSettings": "Sūtītāja iestatījumi",
 			"smtpServer": "SMTP serveris",
 			"authentication": "Autentifikācija",
@@ -718,9 +668,6 @@
 			"caCertificateNeedsIssuer": "Nav pievienots tās CA sertifikāts, kas izdevusi šo sertifikātu, vai kādas augstākas CA sertifikāts. Pievienojiet to, ja vien to nenosūta jūsu pasta serveris.",
 			"caCertificateHostMismatch": "SMTP resursdators {host} nav norādīts šajā sertifikātā, tāpēc sūtīšana neizdosies. Izmantojiet sertifikātā norādītu resursdatora nosaukumu vai IP adresi.",
 			"caCertificateHostMismatchPossible": "Ja šis ir paša pasta servera sertifikāts, sūtīšana neizdosies, jo tajā nav norādīts SMTP resursdators {host}. Ja tas ir CA sertifikāts, ar kuru parakstīts servera sertifikāts, šo brīdinājumu varat ignorēt.",
-			"useSSL": "Izmantot SSL",
-			"smtpRequireTLS": "Pārbaudīt SSL sertifikātu",
-			"smtpRequireTLSDescription": "Pieprasīt derīgus SSL/TLS sertifikātus. Izslēdziet tikai tad, ja izmantojat pašparakstītus sertifikātus.",
 			"inviteUserTemplate": "Lietotāja uzaicinājuma veidne",
 			"emailVerificationTemplate": "E-pasta adreses apstiprināšanas veidne",
 			"forgotPasswordTemplate": "Aizmirstas paroles veidne",
@@ -835,13 +782,6 @@
 						"nameNotEqual": "Ievadītais vārds nesakrīt ar lietotāja vārdu."
 					}
 				},
-				"roleDescriptions": {
-					"admin": "Administratoram būs visas atļaujas, arī piekļuve administrēšanas panelim.",
-					"user": "Lietotājam būs ierobežotas atļaujas un nebūs piekļuves administrēšanas panelim."
-				},
-				"changeRoleModal": {
-					"title": "Mainīt lomu lietotājam {name}"
-				},
 				"toastMessages": {
 					"roleChangeSuccess": "Loma veiksmīgi nomainīta",
 					"errorOccurred": "Radās nezināma kļūda"
@@ -897,10 +837,6 @@
 						"enabled": "Ieslēgta",
 						"notEnabled": "Nav ieslēgta",
 						"oauthOnly": "Tikai OAuth"
-					},
-					"headers": {
-						"created": "Izveidots",
-						"expires": "Derīgs līdz"
 					},
 					"values": {
 						"never": "Bez termiņa"
@@ -999,14 +935,9 @@
 				"downloadPlanetUrl": "api/planet",
 				"generatePrivateRootLabel": "Ģenerēt privāto saknes serveri",
 				"generatePrivateRootPlaceholder": "Pievienojiet kontrolleram privāto saknes serveri",
-				"commentDescription": "Pievienojiet šīs planētas komentāru (neobligāti)",
-				"commentPlaceholder": "Ievadiet komentāru",
-				"identityDescription": "Identitāte (neobligāti). Noklusējuma vērtība ir pašreizējā identity.public faila saturs",
 				"endpointsDescription": "Ievadiet kontrollera ārējo IP adresi. Vairākas adreses atdaliet ar komatu formātā IP/PORTS. Piemēram: „84.17.53.155/9993,2a02:6ea0:d405::/9993”. Ja vēlaties, lai pieslēdzas mezgli ārpus lokālā tīkla, pārliecinieties, vai šīs adreses ir globāli sasniedzamas.",
-				"endpointsPlaceholder": "ārējā ip/9993",
 				"plRecommend": "Automātiski ģenerēt ID",
 				"birthLabel": "Izveides laiks (plBirth)",
-				"birthPlaceholder": "Ievadiet izveides laiku",
 				"idLabel": "ID (plID)",
 				"idPlaceholder": "Ievadiet ID",
 				"buttons": {
@@ -1053,7 +984,6 @@
 					}
 				},
 				"deleteOrganizationModal": {
-					"title": "Dzēst organizāciju",
 					"description": "Vai tiešām vēlaties dzēst šo organizāciju?",
 					"description2": "Organizācija tiks neatgriezeniski dzēsta kopā ar visiem tās tīkliem, dalībniekiem un saistītajiem datiem. Šo darbību nevar atsaukt.",
 					"confirmation": "Lūdzu, apstipriniet, ka vēlaties dzēst organizāciju.",
@@ -1069,9 +999,7 @@
 				"owner": "Īpašnieks:",
 				"ownerDeleted": "Dzēsts lietotājs",
 				"description": "Apraksts:",
-				"numberOfMembers": "Dalībnieku skaits:",
-				"pendingInvitations": "Neapstiprinātie uzaicinājumi:",
-				"activeWebhooks": "Aktīvās tīmekļa aizķeres:"
+				"numberOfMembers": "Dalībnieku skaits:"
 			},
 			"quotas": {
 				"title": "Organizāciju kvotas",
@@ -1092,7 +1020,6 @@
 			}
 		},
 		"backupRestore": {
-			"title": "Dublēšana un atjaunošana",
 			"description": "Šeit varat izveidot servera dublējumkopiju. Tajā var iekļaut datubāzi, ZeroTier konfigurāciju vai abas. Dublējumkopija tiks saglabāta ar norādīto nosaukumu, un to varēs lejupielādēt tūlīt pēc izveides.",
 			"createBackup": {
 				"sectionTitle": "Izveidot dublējumkopiju",
@@ -1136,7 +1063,6 @@
 				"selectedFile": "Izvēlētais fails: {fileName} ({size})",
 				"restoreButton": "Atjaunot no faila",
 				"processingButton": "Apstrādā...",
-				"restoringButton": "Atjauno...",
 				"uploadSuccessToast": "Dublējumkopija veiksmīgi augšupielādēta",
 				"restoreSuccessToast": "Atjaunošana veiksmīgi pabeigta. Lūdzu, restartējiet lietotni.",
 				"invalidFileModal": {
@@ -1217,8 +1143,7 @@
 		"tabs": {
 			"account": "Konts",
 			"network": "Tīkls",
-			"notification": "Paziņojumi",
-			"user": "Lietotājs"
+			"notification": "Paziņojumi"
 		},
 		"account": {
 			"accountSettings": {
@@ -1226,16 +1151,11 @@
 				"nameLabel": "Vārds",
 				"emailLabel": "E-pasts",
 				"verifiedBadge": "Apstiprināts",
-				"notVerifiedBadge": "Nav apstiprināts",
 				"passwordLabel": "Parole",
 				"currentPasswordPlaceholder": "Pašreizējā parole",
 				"newPasswordPlaceholder": "Jaunā parole",
 				"repeatNewPasswordPlaceholder": "Atkārtojiet jauno paroli",
 				"role": "Loma",
-				"passwordChangeRequired": {
-					"title": "Jānomaina parole",
-					"description": "Pirms citu lietotnes sadaļu izmantošanas jums jānomaina parole. Lūdzu, atjauniniet to tālāk redzamajā drošības sadaļā."
-				},
 				"verificationSent": "Apstiprināšanas saite ir nosūtīta uz jūsu e-pastu",
 				"notVerifiedResend": "Nav apstiprināta. Noklikšķiniet, lai nosūtītu vēlreiz",
 				"security": "Drošība",
@@ -1284,10 +1204,7 @@
 			},
 			"userDevices": {
 				"connectedDevices": "Pieslēgtās ierīces",
-				"logoutAll": "Izrakstīties visās ierīcēs",
-				"accessDenied": "Piekļuve liegta",
 				"noDevicesFound": "Nav atrasta neviena ierīce.",
-				"activeNow": "Pašlaik aktīva",
 				"currentDevice": "Šī ierīce",
 				"logout": "Izrakstīt"
 			},
@@ -1324,8 +1241,7 @@
 					}
 				},
 				"buttons": {
-					"submitToken": "Ģenerēt marķieri",
-					"cancle": "Dzēst marķieri"
+					"submitToken": "Ģenerēt marķieri"
 				},
 				"response": {
 					"title": "Noklikšķiniet uz marķiera, lai to kopētu",
@@ -1396,10 +1312,6 @@
 		"errors": {
 			"getOrgError": "Sazinieties ar organizācijas administratoru, lai pārliecinātos, vai jums ir vajadzīgās atļaujas"
 		},
-		"loading": "Ielādē...",
-		"organizationDashboard": {
-			"header": "Organizācijas informācijas panelis"
-		},
 		"membersSection": {
 			"title": "Dalībnieki",
 			"editUser": "Rediģēt lietotāju",
@@ -1432,7 +1344,6 @@
 			"description": "Pametot šo organizāciju, jūs tiksiet noņemts no visiem ar to saistītajiem tīkliem un organizācijām. Šo darbību nevar atsaukt."
 		},
 		"chatSidebar": {
-			"toggleChatLabel": "ZIŅAS",
 			"chatHeader": "Organizācijas ziņas",
 			"chatInfo": "Jūsu ziņu redzēs visi organizācijas dalībnieki.",
 			"messageInputPlaceholder": "Rakstiet ziņu...",
@@ -1446,11 +1357,6 @@
 		},
 		"settings": {
 			"invitation": {
-				"title": "Komandas paplašināšana: uzaiciniet jaunus dalībniekus",
-				"description": "Uzaiciniet savā komandā vairāk cilvēku! Varat nosūtīt uzaicinājumus e-pastā vai atrast un pievienot cilvēkus, kuri jau izmanto platformu. <br></br> Tā jūsu komandai ir viegli augt un uzņemt jaunus dalībniekus.",
-				"pendingInvitations": {
-					"title": "Neapstiprinātie uzaicinājumi"
-				},
 				"inviteByEmail": {
 					"title": "Uzaicināt pa e-pastu",
 					"description": "Uzaicinātajiem lietotājiem, kuri vēl nav reģistrēti lietotnē, būs jāreģistrējas, izmantojot uzaicinājuma e-pastā norādīto saiti. Saite ir derīga 24 stundas.",
@@ -1489,10 +1395,6 @@
 				}
 			},
 			"notifications": {
-				"adminNotifications": {
-					"title": "Administratoru paziņojumi",
-					"description": "Norādiet, par kuriem svarīgiem notikumiem organizācijas administratoriem jāsaņem paziņojumi. Tā administratori uzzina par izmaiņām un darbībām organizācijā."
-				},
 				"nodeEvents": {
 					"title": "Mezglu notikumi",
 					"nodeAdded": {
@@ -1561,11 +1463,8 @@
 			}
 		},
 		"webhook": {
-			"title": "Organizācijas tīmekļa aizķeres",
 			"description": "Ar tīmekļa aizķerēm organizācija var saņemt reāllaika paziņojumus par svarīgiem notikumiem.<br></br>Jaunākā informācija nonāk tieši jūsu sistēmā, tāpēc varat nekavējoties reaģēt un nepārtraukt darbu.",
 			"createWebhook": {
-				"editWebhookTitle": "Rediģēt tīmekļa aizķeri",
-				"createWebhookTitle": "Izveidot tīmekļa aizķeri organizācijai <span>{organization}</span>",
 				"webhookName": "Tīmekļa aizķeres nosaukums",
 				"webhookNameDescription": "Ievadiet tīmekļa aizķeres nosaukumu. Tam jābūt pietiekami aprakstošam, lai aizķeri varētu atšķirt no citām.",
 				"selectWebhookActions": "Izvēlieties tīmekļa aizķeres darbības",
@@ -1574,7 +1473,6 @@
 				"webhookUrlDescription": "Ievadiet URL adresi, uz kuru tīmekļa aizķere sūtīs datus. Tai jābūt derīgai un pieejamai, un tai jāspēj saņemt un apstrādāt ienākošos tīmekļa aizķeres datus."
 			},
 			"listWebhooks": {
-				"activeWebhooks": "Aktīvās tīmekļa aizķeres",
 				"description": "Apraksts",
 				"url": "URL",
 				"lastDelivery": "Pēdējā piegāde",

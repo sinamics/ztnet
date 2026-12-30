@@ -22,7 +22,6 @@
 		"Checking": "Перевірка..."
 	},
 	"commonButtons": {
-		"confirm": "Підтвердити",
 		"add": "Додати",
 		"change": "Змінити",
 		"create": "Створити",
@@ -30,7 +29,6 @@
 		"cancel": "Скасувати",
 		"delete": "Видалити",
 		"remove": "Видалити",
-		"update": "Оновити",
 		"close": "Закрити",
 		"stash": "Приховати",
 		"yes": "Так",
@@ -42,8 +40,6 @@
 		"moveNetworkToOrganization": "Перемістити мережу в організацію",
 		"leaveOrganization": "Покинути організацію",
 		"inviteUser": "Запросити користувача",
-		"meta": "Мета",
-		"users": "Користувачі",
 		"kickUser": "Видалити користувача",
 		"deleteOrganization": "Видалити організацію",
 		"userActions": "Дії користувача",
@@ -58,7 +54,6 @@
 		"next": "Далі",
 		"back": "Назад",
 		"notification": "Сповіщення",
-		"changeTemplate": "Змінити шаблон",
 		"reset": "Скинути",
 		"saveChanges": "Зберегти зміни",
 		"selectAll": "Вибрати все",
@@ -104,7 +99,6 @@
 				"userOffline": "Користувач не в мережі",
 				"userOnline": "Користувач у мережі"
 			},
-			"status": "Статус",
 			"personName": "Ім'я",
 			"notations": "Анотації"
 		},
@@ -205,8 +199,7 @@
 		},
 		"forgotReset": {
 			"forgotPasswordTitle": "Скидання пароля",
-			"forgotPasswordMessage": "Будь ласка, введіть ваш новий пароль",
-			"backToLogin": "Назад до входу"
+			"forgotPasswordMessage": "Будь ласка, введіть ваш новий пароль"
 		},
 		"mfaRecovery": {
 			"mfaRecoveryTitle": "Відновлення 2FA",
@@ -215,8 +208,7 @@
 		},
 		"mfaRecoveryReset": {
 			"mfaRecoveryResetTitle": "Відновлення 2FA",
-			"mfaRecoveryResetMessage": "Будь ласка, введіть ваші облікові дані та код відновлення",
-			"backToLogin": "Назад до входу"
+			"mfaRecoveryResetMessage": "Будь ласка, введіть ваші облікові дані та код відновлення"
 		},
 		"emailVerification": {
 			"emailVerified": "Email підтверджено",
@@ -228,8 +220,6 @@
 		"passwordChangeRequired": {
 			"title": "Потрібна зміна пароля",
 			"description": "З міркувань безпеки ви повинні змінити пароль перед доступом до застосунку.",
-			"formTitle": "Змініть ваш пароль",
-			"submitButton": "Оновити пароль",
 			"successMessage": "Пароль успішно оновлено! Перенаправлення...",
 			"updatingTitle": "Оновлення пароля",
 			"updatingDescription": "Будь ласка, зачекайте, поки ми оновлюємо ваш пароль і сесію.",
@@ -249,9 +239,7 @@
 		}
 	},
 	"networks": {
-		"loading": "Завантаження",
 		"title": "Мережі",
-		"description": "VPN мережі",
 		"unlinkedNetworks": {
 			"title": "Є {amount} непризначена мережа, зареєстрована в контролері.",
 			"navigate": "Перейти до контролера"
@@ -261,7 +249,6 @@
 		"networkActionModal": {
 			"modalTitle": "Опції для мережі <span>{networkName}</span>",
 			"moveNetwork": {
-				"title": "Перемістити мережу",
 				"description": "Ви можете знайти ID у URL організації.",
 				"warningText": "<strong>Увага:</strong> Перенесення мережі перемістить і мережу, і її учасників у вибрану організацію. Ця дія незворотна і не може бути скасована. Будь ласка, уважно підтвердьте ID організації перед продовженням.<br></br>Крім того, переконайтеся, що у вас є права запису в організацію, до якої ви переносите мережу."
 			},
@@ -296,24 +283,17 @@
 			"installZerotier": "Встановити ZeroTier",
 			"joinNetwork": "Приєднатися до мережі"
 		},
-		"networkMembersAlert": {
-			"message": "Приєднайтеся до цього ID мережі, і пристрій автоматично відобразиться"
-		},
-		"viewStashedMembers": "Переглянути прихованих учасників",
 		"networkActions": "Дії з мережею",
 		"deleteNetwork": {
 			"title": "Видалити мережу {networkName}",
-			"description": "Ви впевнені, що хочете видалити цю мережу? Ця дія не може бути скасована, і всі учасники будуть видалені з цієї мережі",
-			"yesAction": "Так, видалити",
-			"noAction": "Ні, залишити"
+			"description": "Ви впевнені, що хочете видалити цю мережу? Ця дія не може бути скасована, і всі учасники будуть видалені з цієї мережі"
 		},
 		"privatePublicSwitch": {
 			"accessControllMessage": "Ваша мережа тепер {authType}",
 			"privateCardTitle": "Приватна",
 			"privateCardContent": "Кожен користувач має бути авторизований адміністратором мережі.",
 			"publicCardTitle": "Публічна",
-			"publicCardContent": "Усі користувачі можуть підключатися до цієї мережі без авторизації",
-			"loading": "Завантаження"
+			"publicCardContent": "Усі користувачі можуть підключатися до цієї мережі без авторизації"
 		},
 		"networkIpAssignments": {
 			"header": "Призначення IP",
@@ -324,9 +304,7 @@
 			},
 			"ipv6": {
 				"rfc4193Label": "ZeroTier RFC4193 (/128 для кожного пристрою)",
-				"plane6Label": "ZeroTier 6PLANE (/80 маршрутизований для кожного пристрою)",
-				"rfc4193Updated": "rfc4193 оновлено",
-				"plane6Updated": "6plane оновлено"
+				"plane6Label": "ZeroTier 6PLANE (/80 маршрутизований для кожного пристрою)"
 			},
 			"ipv4": {
 				"duplicateIpNotification": {
@@ -381,9 +359,7 @@
 			"destinationPlaceholder": "Призначення",
 			"viaPlaceholder": "Через",
 			"notesPlaceholder": "Натисніть для додавання нотаток",
-			"destinationInputLabel": "Призначення",
 			"destinationInputDescription": "Введіть адресу мережі призначення у нотації CIDR",
-			"viaInputLabel": "Через",
 			"viaInputDescription": "Введіть IP-адресу через наступний хоп. Залиште порожнім для спрямування на локальну мережу"
 		},
 		"networkDns": {
@@ -405,7 +381,6 @@
 			"MulticastUpdatedSuccessfully": "Мультикаст успішно оновлено"
 		},
 		"networkMembersTable": {
-			"searchPlaceholder": "Пошук...",
 			"optionModalTitle": "Опції для учасника",
 			"notesModalTitle": "Нотатки про учасника",
 			"notesPlaceholder": "Додайте нотатки про цього учасника (відомості про пристрій, розташування, контакти...)",
@@ -418,14 +393,6 @@
 			"toggles": {
 				"showExtendedView": "Розширений вигляд",
 				"hideExtendedView": "Компактний вигляд"
-			},
-			"toastMessages": {
-				"memberNameUpdated": "Ім'я учасника успішно оновлено"
-			},
-			"unauthorizedRowMessage": "Несанкціонований доступ",
-			"tableFooter": {
-				"RowsPerPage": "Рядків на сторінці",
-				"Of": "з"
 			},
 			"search": {
 				"placeholder": "Пошук..."
@@ -463,40 +430,24 @@
 			"labelText": "Інструкції з приєднання через E-Mail",
 			"placeholder": "ztnet@example.com",
 			"buttonText": "Запросити",
-			"loadingText": "Завантаження...",
-			"successMessage": "Успіх! Запрошення надіслано на {email}",
-			"errorMessage": {
-				"unknownError": "Сталася невідома помилка"
-			}
+			"successMessage": "Успіх! Запрошення надіслано на {email}"
 		},
 		"addMemberById": {
 			"labelText": "Додати учасника вручну. Може бути використано для відновлення учасника.",
 			"memberIdInput": "ID учасника",
 			"placeholder": "10-значне шістнадцяткове число",
-			"submitButton": "Додати",
-			"error": {
-				"unknown": "Сталася невідома помилка"
-			}
+			"submitButton": "Додати"
 		},
 		"memberOptionModal": {
 			"header": {
 				"created": "Створено"
 			},
-			"loading": {
-				"text": "Завантаження..."
-			},
 			"handleSumbit": {
-				"errorAssigned": "IP {target} уже призначено",
-				"errorNotValidIp": "IP {target} не є допустимою IP-адресою"
+				"errorAssigned": "IP {target} уже призначено"
 			},
 			"ipAssignment": {
 				"header": "Призначення IP",
 				"description": "Додати або видалити IP-адресу для цього учасника."
-			},
-			"memberDescription": {
-				"header": "Опис",
-				"description": "Додати опис для ідентифікації цього учасника",
-				"placeholder": "Опис учасника..."
 			},
 			"deleteIpAssignment": {
 				"title": "Видалити призначення IP"
@@ -673,7 +624,6 @@
 			"maxCharacters": "Макс. кількість символів: {count}"
 		},
 		"mail": {
-			"mailSMTP": "Поштовий SMTP",
 			"senderSettings": "Налаштування відправника",
 			"smtpServer": "SMTP сервер",
 			"authentication": "Аутентифікація",
@@ -718,9 +668,6 @@
 			"caCertificateNeedsIssuer": "CA, який видав цей сертифікат, або CA вищого рівня не додано. Додайте його, якщо ваш поштовий сервер його не надсилає.",
 			"caCertificateHostMismatch": "SMTP-хост {host} не вказаний у цьому сертифікаті, тому надсилання не вдасться. Використовуйте ім'я хоста або IP-адресу, вказані в сертифікаті.",
 			"caCertificateHostMismatchPossible": "Якщо це власний сертифікат поштового сервера, надсилання не вдасться: у ньому не вказано SMTP-хост {host}. Якщо це CA, яким підписано сертифікат сервера, це попередження можна проігнорувати.",
-			"useSSL": "Використовувати SSL",
-			"smtpRequireTLS": "Перевіряти SSL-сертифікат",
-			"smtpRequireTLSDescription": "Вимагати дійсні SSL/TLS сертифікати. Вимкніть лише при використанні самопідписаних сертифікатів.",
 			"inviteUserTemplate": "Шаблон запрошення користувача",
 			"emailVerificationTemplate": "Шаблон підтвердження email",
 			"forgotPasswordTemplate": "Шаблон відновлення пароля",
@@ -835,13 +782,6 @@
 						"nameNotEqual": "Введене вами ім'я користувача не збігається з користувачем."
 					}
 				},
-				"roleDescriptions": {
-					"admin": "Як адміністратор, цей користувач матиме повний доступ, включно з доступом до панелі адміністратора.",
-					"user": "Якщо встановлено значення 'Користувач', цей користувач матиме обмежені права і не зможе отримати доступ до панелі адміністратора."
-				},
-				"changeRoleModal": {
-					"title": "Змінити роль для {name}"
-				},
 				"toastMessages": {
 					"roleChangeSuccess": "Роль успішно змінено",
 					"errorOccurred": "Сталася невідома помилка"
@@ -897,10 +837,6 @@
 						"enabled": "Увімкнено",
 						"notEnabled": "Не увімкнено",
 						"oauthOnly": "Лише OAuth"
-					},
-					"headers": {
-						"created": "Створено",
-						"expires": "Спливає"
 					},
 					"values": {
 						"never": "Ніколи"
@@ -999,14 +935,9 @@
 				"downloadPlanetUrl": "api/planet",
 				"generatePrivateRootLabel": "Згенерувати Root Label",
 				"generatePrivateRootPlaceholder": "Додайте Root Label до вашого контролера",
-				"commentDescription": "Додайте коментар для цього planet (необов'язково)",
-				"commentPlaceholder": "Введіть коментар",
-				"identityDescription": "Ідентифікатор (необов'язково). Значення за замовчуванням - вміст поточного identity.public",
 				"endpointsDescription": "Введіть зовнішню IP-адресу вашого контролера. Використовуйте формат, розділений комами (IP/PORT) для кількох адрес. Наприклад: '84.17.53.155/9993,2a02:6ea0:d405::/9993'. Переконайтеся, що ці адреси глобально доступні, якщо ви хочете, щоб вузли за межами вашої локальної мережі могли підключатися.",
-				"endpointsPlaceholder": "<зовнішній IP>/9993",
 				"plRecommend": "Автоматично згенерувати ID",
 				"birthLabel": "Birth (plBirth)",
-				"birthPlaceholder": "Введіть Birth",
 				"idLabel": "ID (plID)",
 				"idPlaceholder": "Введіть ID",
 				"buttons": {
@@ -1053,7 +984,6 @@
 					}
 				},
 				"deleteOrganizationModal": {
-					"title": "Видалити організацію",
 					"description": "Ви впевнені, що хочете видалити цю організацію?",
 					"description2": "Ця дія назавжди видалить організацію разом з усіма її мережами, учасниками та пов'язаними даними. Ця дія не може бути скасована.",
 					"confirmation": "Будь ласка, підтвердьте, що ви хочете продовжити видалення організації.",
@@ -1069,9 +999,7 @@
 				"owner": "Власник:",
 				"ownerDeleted": "Видалений користувач",
 				"description": "Опис:",
-				"numberOfMembers": "Кількість учасників:",
-				"pendingInvitations": "Очікуючі запрошення:",
-				"activeWebhooks": "Активні вебхуки:"
+				"numberOfMembers": "Кількість учасників:"
 			},
 			"quotas": {
 				"title": "Квоти організацій",
@@ -1092,7 +1020,6 @@
 			}
 		},
 		"backupRestore": {
-			"title": "Резервне копіювання та відновлення",
 			"description": "Цей розділ дозволяє створити резервну копію вашого сервера. Ви можете вибрати, чи включати базу даних та/або конфігурацію ZeroTier у резервну копію. Резервна копія буде збережена з вказаним іменем і може бути завантажена одразу після створення.",
 			"createBackup": {
 				"sectionTitle": "Створити резервну копію",
@@ -1136,7 +1063,6 @@
 				"selectedFile": "Вибраний файл: {fileName} ({size})",
 				"restoreButton": "Відновити з файлу",
 				"processingButton": "Обробка...",
-				"restoringButton": "Відновлення...",
 				"uploadSuccessToast": "Резервну копію успішно завантажено",
 				"restoreSuccessToast": "Відновлення успішно завершено. Будь ласка, перезапустіть застосунок.",
 				"invalidFileModal": {
@@ -1217,8 +1143,7 @@
 		"tabs": {
 			"account": "Обліковий запис",
 			"network": "Мережа",
-			"notification": "Сповіщення",
-			"user": "Користувач"
+			"notification": "Сповіщення"
 		},
 		"account": {
 			"accountSettings": {
@@ -1226,16 +1151,11 @@
 				"nameLabel": "Ім'я",
 				"emailLabel": "Email",
 				"verifiedBadge": "Підтверджено",
-				"notVerifiedBadge": "Не підтверджено",
 				"passwordLabel": "Пароль",
 				"currentPasswordPlaceholder": "Поточний пароль",
 				"newPasswordPlaceholder": "Новий пароль",
 				"repeatNewPasswordPlaceholder": "Повторіть новий пароль",
 				"role": "Роль",
-				"passwordChangeRequired": {
-					"title": "Потрібна зміна пароля",
-					"description": "Ви повинні змінити пароль перед доступом до інших частин застосунку. Будь ласка, оновіть свій пароль у розділі Безпека нижче."
-				},
 				"verificationSent": "Посилання для підтвердження надіслано на вашу пошту",
 				"notVerifiedResend": "Не підтверджено, натисніть, щоб надіслати знову",
 				"security": "Безпека",
@@ -1284,10 +1204,7 @@
 			},
 			"userDevices": {
 				"connectedDevices": "Підключені пристрої",
-				"logoutAll": "Вийти з усіх",
-				"accessDenied": "Доступ заборонено",
 				"noDevicesFound": "Пристрої не знайдено.",
-				"activeNow": "Активно зараз",
 				"currentDevice": "Поточний пристрій",
 				"logout": "Вийти"
 			},
@@ -1324,8 +1241,7 @@
 					}
 				},
 				"buttons": {
-					"submitToken": "Згенерувати токен",
-					"cancle": "Видалити токен"
+					"submitToken": "Згенерувати токен"
 				},
 				"response": {
 					"title": "Натисніть на токен, щоб скопіювати",
@@ -1396,10 +1312,6 @@
 		"errors": {
 			"getOrgError": "Зверніться до адміністратора організації, щоб переконатися, що у вас є відповідні дозволи"
 		},
-		"loading": "Завантаження...",
-		"organizationDashboard": {
-			"header": "Панель організації"
-		},
 		"membersSection": {
 			"title": "Учасники",
 			"editUser": "Редагувати користувача",
@@ -1432,7 +1344,6 @@
 			"description": "Якщо ви залишите цю організацію, вас буде вилучено з усіх пов'язаних із нею мереж і організацій. Цю дію не можна скасувати."
 		},
 		"chatSidebar": {
-			"toggleChatLabel": "Повідомлення",
 			"chatHeader": "Повідомлення організації",
 			"chatInfo": "Усі в організації зможуть побачити ваше повідомлення.",
 			"messageInputPlaceholder": "Напишіть повідомлення...",
@@ -1446,11 +1357,6 @@
 		},
 		"settings": {
 			"invitation": {
-				"title": "Розширення команди: запросити нових учасників",
-				"description": "Запрошуйте більше людей у свою команду! Ви можете надсилати запрошення електронною поштою або знайти й додати людей, які вже використовують платформу. <br></br> Це полегшує зростання вашої команди та залучає більше учасників.",
-				"pendingInvitations": {
-					"title": "Очікуючі запрошення"
-				},
 				"inviteByEmail": {
 					"title": "Запросити електронною поштою",
 					"description": "Запрошені користувачі, які наразі не є учасниками застосунку, повинні будуть зареєструватися через надане посилання в електронному листі з запрошенням. Посилання дійсне протягом 24 годин.",
@@ -1489,10 +1395,6 @@
 				}
 			},
 			"notifications": {
-				"adminNotifications": {
-					"title": "Сповіщення для адміністраторів",
-					"description": "Налаштуйте, коли адміністратори організації повинні отримувати сповіщення про важливі події. Ці сповіщення допомагають тримати адміністраторів у курсі змін і активності в організації."
-				},
 				"nodeEvents": {
 					"title": "Події вузлів",
 					"nodeAdded": {
@@ -1561,11 +1463,8 @@
 			}
 		},
 		"webhook": {
-			"title": "Вебхуки організації",
 			"description": "Розширте можливості вашої організації за допомогою інтеграції вебхуків, пропонуючи сповіщення в реальному часі для критично важливих подій.<br></br>Будьте попереду з миттєвими оновленнями, напряму переданими у вашу систему, забезпечуючи безперебійний робочий процес і можливості негайного реагування.",
 			"createWebhook": {
-				"editWebhookTitle": "Редагувати вебхук",
-				"createWebhookTitle": "Створити вебхук для організації <span>{organization}</span>",
 				"webhookName": "Ім'я вебхука",
 				"webhookNameDescription": "Це поле для введення імені вебхука. Ім'я використовується для ідентифікації вебхука і має бути достатньо описовим, щоб відрізняти його від інших вебхуків.",
 				"selectWebhookActions": "Оберіть дії вебхука",
@@ -1574,7 +1473,6 @@
 				"webhookUrlDescription": "Це поле для введення URL, куди вебхук надсилатиме дані. Це має бути дійсний і доступний URL-адрес кінцевої точки, яка може отримувати та обробляти вхідні дані вебхука."
 			},
 			"listWebhooks": {
-				"activeWebhooks": "Активні вебхуки",
 				"description": "Опис",
 				"url": "URL",
 				"lastDelivery": "Остання доставка",

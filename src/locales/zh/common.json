@@ -22,7 +22,6 @@
 		"Checking": "正在检查..."
 	},
 	"commonButtons": {
-		"confirm": "确认",
 		"add": "添加",
 		"change": "更改",
 		"create": "创建",
@@ -30,7 +29,6 @@
 		"cancel": "取消",
 		"delete": "删除",
 		"remove": "移除",
-		"update": "更新",
 		"close": "关闭",
 		"stash": "隐藏",
 		"yes": "是",
@@ -42,8 +40,6 @@
 		"moveNetworkToOrganization": "移动网络到组织",
 		"leaveOrganization": "离开组织",
 		"inviteUser": "邀请用户",
-		"meta": "元数据",
-		"users": "用户",
 		"kickUser": "踢出用户",
 		"deleteOrganization": "删除组织",
 		"userActions": "用户操作",
@@ -58,7 +54,6 @@
 		"next": "下一步",
 		"back": "返回",
 		"notification": "通知",
-		"changeTemplate": "更改模板",
 		"reset": "重置",
 		"saveChanges": "保存更改",
 		"selectAll": "全选",
@@ -104,7 +99,6 @@
 				"userOffline": "用户离线",
 				"userOnline": "用户在线"
 			},
-			"status": "状态",
 			"personName": "姓名",
 			"notations": "标注"
 		},
@@ -205,8 +199,7 @@
 		},
 		"forgotReset": {
 			"forgotPasswordTitle": "重置密码",
-			"forgotPasswordMessage": "请输入您的新密码",
-			"backToLogin": "返回登录"
+			"forgotPasswordMessage": "请输入您的新密码"
 		},
 		"mfaRecovery": {
 			"mfaRecoveryTitle": "2FA恢复",
@@ -215,8 +208,7 @@
 		},
 		"mfaRecoveryReset": {
 			"mfaRecoveryResetTitle": "2FA恢复",
-			"mfaRecoveryResetMessage": "请输入您的凭据和恢复代码",
-			"backToLogin": "返回登录"
+			"mfaRecoveryResetMessage": "请输入您的凭据和恢复代码"
 		},
 		"emailVerification": {
 			"emailVerified": "邮箱已验证",
@@ -228,8 +220,6 @@
 		"passwordChangeRequired": {
 			"title": "需要更改密码",
 			"description": "出于安全考虑，您必须在访问应用程序之前更改密码。",
-			"formTitle": "更改您的密码",
-			"submitButton": "更新密码",
 			"successMessage": "密码更新成功！正在重定向...",
 			"updatingTitle": "正在更新密码",
 			"updatingDescription": "请稍候，我们正在更新您的密码并刷新您的会话。",
@@ -249,9 +239,7 @@
 		}
 	},
 	"networks": {
-		"loading": "加载中",
 		"title": "网络",
-		"description": "VPN网络",
 		"unlinkedNetworks": {
 			"title": "有{amount}个未分配的网络注册在控制器上。",
 			"navigate": "前往控制器"
@@ -261,7 +249,6 @@
 		"networkActionModal": {
 			"modalTitle": "网络操作 <span>{networkName}</span>",
 			"moveNetwork": {
-				"title": "移动网络",
 				"description": "您可以在组织的URL中找到ID。",
 				"warningText": "<strong>警告：</strong>转移网络将把网络及其成员移至所选组织。此操作不可逆转，也无法撤销。在进行之前，请仔细确认组织的ID。<br></br>另外，请确保您有权将网络转移到目标组织的写入权限。"
 			},
@@ -296,24 +283,17 @@
 			"installZerotier": "安装 ZeroTier",
 			"joinNetwork": "加入网络"
 		},
-		"networkMembersAlert": {
-			"message": "加入这个网络 ID，设备会自动显示"
-		},
-		"viewStashedMembers": "查看储存的成员",
 		"networkActions": "网络操作",
 		"deleteNetwork": {
 			"title": "删除网络 {networkName}",
-			"description": "你确定要删除这个网络吗？这个操作无法撤销，所有成员将从这个网络中删除",
-			"yesAction": "是的，删除它",
-			"noAction": "不，保留它"
+			"description": "你确定要删除这个网络吗？这个操作无法撤销，所有成员将从这个网络中删除"
 		},
 		"privatePublicSwitch": {
 			"accessControllMessage": "你的网络现在是 {authType}",
 			"privateCardTitle": "私人",
 			"privateCardContent": "每个用户都需要网络管理员的授权。",
 			"publicCardTitle": "公开",
-			"publicCardContent": "所有用户都可以无需授权就可以连接到这个网络",
-			"loading": "加载中"
+			"publicCardContent": "所有用户都可以无需授权就可以连接到这个网络"
 		},
 		"networkIpAssignments": {
 			"header": "IP 分配",
@@ -324,9 +304,7 @@
 			},
 			"ipv6": {
 				"rfc4193Label": "ZeroTier RFC4193 (/128 对于每一台设备)",
-				"plane6Label": "ZeroTier 6PLANE (/80 可路由对于每一台设备)",
-				"rfc4193Updated": "rfc4193 已更新",
-				"plane6Updated": "6plane 已更新"
+				"plane6Label": "ZeroTier 6PLANE (/80 可路由对于每一台设备)"
 			},
 			"ipv4": {
 				"duplicateIpNotification": {
@@ -381,9 +359,7 @@
 			"destinationPlaceholder": "目标",
 			"viaPlaceholder": "通过",
 			"notesPlaceholder": "点击添加备注",
-			"destinationInputLabel": "目标",
 			"destinationInputDescription": "请以CIDR表示法输入目标网络地址",
-			"viaInputLabel": "通过",
 			"viaInputDescription": "输入下一跳的通过IP地址。留空以指向本地LAN"
 		},
 		"networkDns": {
@@ -405,7 +381,6 @@
 			"MulticastUpdatedSuccessfully": "多播更新成功"
 		},
 		"networkMembersTable": {
-			"searchPlaceholder": "搜索任何东西...",
 			"optionModalTitle": "成员选项",
 			"notesModalTitle": "成员备注",
 			"notesPlaceholder": "添加关于此成员的备注(设备详情、位置、联系人等)",
@@ -418,14 +393,6 @@
 			"toggles": {
 				"showExtendedView": "扩展视图",
 				"hideExtendedView": "紧凑视图"
-			},
-			"toastMessages": {
-				"memberNameUpdated": "成员名称更新成功"
-			},
-			"unauthorizedRowMessage": "未经授权的访问",
-			"tableFooter": {
-				"RowsPerPage": "每页行数",
-				"Of": "的"
 			},
 			"search": {
 				"placeholder": "搜索任何东西..."
@@ -463,40 +430,24 @@
 			"labelText": "电子邮件邀请说明",
 			"placeholder": "ztnet@example.com",
 			"buttonText": "邀请",
-			"loadingText": "加载中...",
-			"successMessage": "成功！邀请邮件已发送至 {email}",
-			"errorMessage": {
-				"unknownError": "发生未知错误"
-			}
+			"successMessage": "成功！邀请邮件已发送至 {email}"
 		},
 		"addMemberById": {
 			"labelText": "手动添加成员。可用于取消删除成员。",
 			"memberIdInput": "成员 ID",
 			"placeholder": "10位十六进制数",
-			"submitButton": "添加",
-			"error": {
-				"unknown": "发生未知错误"
-			}
+			"submitButton": "添加"
 		},
 		"memberOptionModal": {
 			"header": {
 				"created": "创建时间"
 			},
-			"loading": {
-				"text": "加载中..."
-			},
 			"handleSumbit": {
-				"errorAssigned": "IP {target} 已分配",
-				"errorNotValidIp": "IP {target} 不是有效的IP地址"
+				"errorAssigned": "IP {target} 已分配"
 			},
 			"ipAssignment": {
 				"header": "IP分配",
 				"description": "为此成员添加或删除IP地址。"
-			},
-			"memberDescription": {
-				"header": "描述",
-				"description": "添加描述以帮助识别此成员",
-				"placeholder": "成员描述..."
 			},
 			"deleteIpAssignment": {
 				"title": "删除IP分配"
@@ -673,7 +624,6 @@
 			"maxCharacters": "最多{count}个字符"
 		},
 		"mail": {
-			"mailSMTP": "邮件SMTP",
 			"senderSettings": "发件人设置",
 			"smtpServer": "SMTP服务器",
 			"authentication": "身份验证",
@@ -718,9 +668,6 @@
 			"caCertificateNeedsIssuer": "未包含签发此证书的 CA 或其上级 CA。请添加该证书，除非您的邮件服务器会发送它。",
 			"caCertificateHostMismatch": "SMTP 主机 {host} 未包含在此证书中，因此发送将失败。请使用证书中列出的主机名或 IP 地址。",
 			"caCertificateHostMismatchPossible": "如果这是邮件服务器自己的证书，发送将失败：它未列出 SMTP 主机 {host}。如果这是签署服务器证书的 CA，可以忽略此提示。",
-			"useSSL": "使用SSL",
-			"smtpRequireTLS": "验证SSL证书",
-			"smtpRequireTLSDescription": "强制要求有效的SSL/TLS证书。仅在使用自签名证书时禁用。",
 			"inviteUserTemplate": "邀请用户模板",
 			"emailVerificationTemplate": "电子邮件验证模板",
 			"forgotPasswordTemplate": "忘记密码模板",
@@ -835,13 +782,6 @@
 						"nameNotEqual": "您输入的用户名与用户的用户名不同。"
 					}
 				},
-				"roleDescriptions": {
-					"admin": "作为管理员，此用户将拥有完全的权限，包括访问管理面板的权限。",
-					"user": "如果设置为用户，此用户将只拥有有限的权限，并且不能访问管理面板。"
-				},
-				"changeRoleModal": {
-					"title": "更改{name}的角色"
-				},
 				"toastMessages": {
 					"roleChangeSuccess": "角色成功更改",
 					"errorOccurred": "发生未知错误"
@@ -897,10 +837,6 @@
 						"enabled": "已启用",
 						"notEnabled": "未启用",
 						"oauthOnly": "仅 OAuth"
-					},
-					"headers": {
-						"created": "创建时间",
-						"expires": "过期时间"
 					},
 					"values": {
 						"never": "永不"
@@ -999,14 +935,9 @@
 				"downloadPlanetUrl": "api/planet",
 				"generatePrivateRootLabel": "生成私有根",
 				"generatePrivateRootPlaceholder": "为您的控制器添加私有根",
-				"commentDescription": "为此星球添加注释（可选）",
-				"commentPlaceholder": "输入评论",
-				"identityDescription": "身份（可选）。默认值是当前identity.public的内容",
 				"endpointsDescription": "输入您控制器的外部IP地址。对于多个地址，请使用逗号分隔的格式（IP/端口）。例如：'84.17.53.155/9993,2a02:6ea0:d405::/9993'。如果您希望本地网络外的节点连接，请确保这些地址可以全球访问。",
-				"endpointsPlaceholder": "外部 IP/9993",
 				"plRecommend": "自动生成ID",
 				"birthLabel": "出生 (plBirth)",
-				"birthPlaceholder": "输入出生日期",
 				"idLabel": "身份 (plID)",
 				"idPlaceholder": "输入ID",
 				"buttons": {
@@ -1053,7 +984,6 @@
 					}
 				},
 				"deleteOrganizationModal": {
-					"title": "删除组织",
 					"description": "你确定要删除这个组织吗？",
 					"description2": "此操作将永久删除该组织及其所有网络、成员和相关数据。此操作无法撤销。",
 					"confirmation": "请确认你想继续删除组织。",
@@ -1069,9 +999,7 @@
 				"owner": "所有者：",
 				"ownerDeleted": "已删除的用户",
 				"description": "描述：",
-				"numberOfMembers": "成员数量：",
-				"pendingInvitations": "待处理的邀请：",
-				"activeWebhooks": "活动的 Webhooks:"
+				"numberOfMembers": "成员数量："
 			},
 			"quotas": {
 				"title": "组织配额",
@@ -1092,7 +1020,6 @@
 			}
 		},
 		"backupRestore": {
-			"title": "备份与恢复",
 			"description": "此部分允许您创建服务器的备份。您可以选择在备份中包含数据库和/或ZeroTier配置。备份将以指定的名称保存，并可在创建后立即下载。",
 			"createBackup": {
 				"sectionTitle": "创建备份",
@@ -1136,7 +1063,6 @@
 				"selectedFile": "已选择文件：{fileName} ({size})",
 				"restoreButton": "从文件恢复",
 				"processingButton": "正在处理...",
-				"restoringButton": "正在恢复...",
 				"uploadSuccessToast": "备份上传成功",
 				"restoreSuccessToast": "恢复成功完成。请重启应用程序。",
 				"invalidFileModal": {
@@ -1217,8 +1143,7 @@
 		"tabs": {
 			"account": "帐户",
 			"network": "网络",
-			"notification": "通知",
-			"user": "用户"
+			"notification": "通知"
 		},
 		"account": {
 			"accountSettings": {
@@ -1226,16 +1151,11 @@
 				"nameLabel": "姓名",
 				"emailLabel": "电子邮件",
 				"verifiedBadge": "已验证",
-				"notVerifiedBadge": "未验证",
 				"passwordLabel": "密码",
 				"currentPasswordPlaceholder": "当前密码",
 				"newPasswordPlaceholder": "新密码",
 				"repeatNewPasswordPlaceholder": "重复新密码",
 				"role": "角色",
-				"passwordChangeRequired": {
-					"title": "需要更改密码",
-					"description": "您必须在访问应用程序的其他部分之前更改密码。请在下面的安全部分更新您的密码。"
-				},
 				"verificationSent": "请查看邮箱中的验证链接",
 				"notVerifiedResend": "未验证，点击重新发送",
 				"security": "安全",
@@ -1284,10 +1204,7 @@
 			},
 			"userDevices": {
 				"connectedDevices": "已连接设备",
-				"logoutAll": "全部登出",
-				"accessDenied": "访问被拒绝",
 				"noDevicesFound": "未找到设备。",
-				"activeNow": "当前活跃",
 				"currentDevice": "当前设备",
 				"logout": "登出"
 			},
@@ -1324,8 +1241,7 @@
 					}
 				},
 				"buttons": {
-					"submitToken": "生成令牌",
-					"cancle": "删除令牌"
+					"submitToken": "生成令牌"
 				},
 				"response": {
 					"title": "点击令牌以复制",
@@ -1396,10 +1312,6 @@
 		"errors": {
 			"getOrgError": "联系组织管理员以确保你拥有适当的权限"
 		},
-		"loading": "加载中...",
-		"organizationDashboard": {
-			"header": "组织仪表板"
-		},
 		"membersSection": {
 			"title": "成员",
 			"editUser": "编辑用户",
@@ -1432,7 +1344,6 @@
 			"description": "离开此组织后，您将从与其关联的所有网络和组织中移除。此操作无法撤销。"
 		},
 		"chatSidebar": {
-			"toggleChatLabel": "消息",
 			"chatHeader": "组织消息",
 			"chatInfo": "组织内的每个人都能看到你的消息。",
 			"messageInputPlaceholder": "输入消息...",
@@ -1446,11 +1357,6 @@
 		},
 		"settings": {
 			"invitation": {
-				"title": "团队扩展：邀请新成员",
-				"description": "邀请更多人加入您的团队！您可以通过电子邮件发送邀请，也可以找到并添加已经使用平台的人。 <br></br> 这样可以让您的团队更容易地扩展并包括更多成员。",
-				"pendingInvitations": {
-					"title": "待处理邀请"
-				},
 				"inviteByEmail": {
 					"title": "通过电子邮件邀请",
 					"description": "受邀用户如果当前不是应用程序的成员，将需要通过邀请电子邮件中提供的链接注册。链接有效期为 24 小时。",
@@ -1489,10 +1395,6 @@
 				}
 			},
 			"notifications": {
-				"adminNotifications": {
-					"title": "管理员通知",
-					"description": "配置组织管理员何时应收到重要事件的通知。这些通知有助于让管理员了解组织内的变化和活动。"
-				},
 				"nodeEvents": {
 					"title": "节点事件",
 					"nodeAdded": {
@@ -1561,11 +1463,8 @@
 			}
 		},
 		"webhook": {
-			"title": "组织 Webhooks",
 			"description": "通过我们的 webhook 集成增强您的组织，为关键事件提供实时通知。<br></br>通过即时更新直接输送到您的系统中，保持领先，确保无缝的工作流程和立即的响应能力。",
 			"createWebhook": {
-				"editWebhookTitle": "编辑 Webhook",
-				"createWebhookTitle": "为组织创建 Webhook <span>{organization}</span>",
 				"webhookName": "Webhook 名称",
 				"webhookNameDescription": "此字段用于输入 webhook 的名称。名称用于标识 webhook，应足够描述性以将其与其他 webhook 区分开。",
 				"selectWebhookActions": "选择 webhook 动作",
@@ -1574,7 +1473,6 @@
 				"webhookUrlDescription": "此字段用于输入 webhook 将发送数据的 URL。它必须是一个有效且可访问的 URL 终点，能够接收和处理来自 webhook 的数据。"
 			},
 			"listWebhooks": {
-				"activeWebhooks": "活跃的 Webhooks",
 				"description": "描述",
 				"url": "网址",
 				"lastDelivery": "最后交付",
