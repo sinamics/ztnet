@@ -1,5 +1,8 @@
 import type { NextApiRequest, NextApiResponse } from "next";
-import { networkProvisioningFactory } from "~/server/api/services/networkService";
+import {
+	controllerNetworkIds,
+	networkProvisioningFactory,
+} from "~/server/api/services/networkService";
 import { prisma } from "~/server/db";
 import { SecuredPrivateApiRoute } from "~/utils/apiRouteAuth";
 import { handleApiErrors } from "~/utils/errors";
@@ -91,9 +94,17 @@ const GET_userNetworks = SecuredPrivateApiRoute(
 				return res.status(404).json({ error: "User or networks not found" });
 			}
 
+			if (userWithNetworks.network.length === 0) return res.status(200).json([]);
+
+			// One network that is gone from the controller must not fail the whole list
+			const onController = await controllerNetworkIds(ctx);
+			const networks = userWithNetworks.network.filter(({ nwid }) =>
+				onController.has(nwid),
+			);
+
 			// PERFORMANCE: Use lightweight version since we only need network details, not members
 			const networksWithDetails = await Promise.all(
-				userWithNetworks.network.map(async (network) => {
+				networks.map(async (network) => {
 					const ztControllerResponse = await ztController.local_network_and_membercount(
 						//@ts-expect-error
 						ctx,
