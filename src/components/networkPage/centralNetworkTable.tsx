@@ -20,7 +20,6 @@ import { CopyToClipboard } from "react-copy-to-clipboard";
 import toast from "react-hot-toast";
 import CopyIcon from "~/icons/copy";
 
-// import { makeNetworkData } from "../../utils/fakeData";
 const TruncateText = ({ text }: { text: string }) => {
 	if (!text) return null;
 	const shouldTruncate = text?.length > 100;
@@ -73,9 +72,7 @@ export const CentralNetworkTable = ({ tableData = [] }) => {
 				header: () => <span>{t("commonTable.header.description")}</span>,
 			}),
 			columnHelper.accessor("nwid", {
-				// cell: (info) => info.getValue(),
 				header: () => <span>{t("commonTable.header.networkId")}</span>,
-				// footer: (info) => info.column.id,
 				cell: ({ row: { original } }) => {
 					return (
 						<div onClick={(e) => e.stopPropagation()}>

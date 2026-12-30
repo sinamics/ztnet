@@ -30,15 +30,11 @@ export const NetworkFlowRules = ({ organizationId }: IProps) => {
 	const handleApiError = useTrpcApiErrorHandler();
 
 	// Local state to store changes to the flow route
-	const {
-		data: defaultFlowRoute,
-		// isLoading,
-		mutate: fetchFlowRoute,
-	} = api.network.getFlowRule.useMutation();
+	const { data: defaultFlowRoute, mutate: fetchFlowRoute } =
+		api.network.getFlowRule.useMutation();
 
 	const [flowRoute, setFlowRoute] = useState(defaultFlowRoute);
 	const [ruleError, setRuleError] = useState(initialErrorState);
-	// const debouncedFlowRoute = useDebounce(flowRoute, 500);
 
 	const { mutate: updateFlowRoute } = api.network.setFlowRule.useMutation({
 		onSuccess: async () => {
@@ -63,10 +59,6 @@ export const NetworkFlowRules = ({ organizationId }: IProps) => {
 		},
 	});
 
-	// const debouncedUpdateFlowRoute = useCallback(() => {
-	//   void updateFlowRoute({ flowRoute });
-	//   // eslint-disable-next-line react-hooks/exhaustive-deps
-	// }, [debouncedFlowRoute]);
 	useEffect(() => {
 		setFlowRoute(defaultFlowRoute);
 	}, [defaultFlowRoute]);
@@ -83,7 +75,6 @@ export const NetworkFlowRules = ({ organizationId }: IProps) => {
 	const handleFlowRouteChange = (value: string) => {
 		setFlowRoute(value);
 		setRuleError(initialErrorState);
-		// debouncedUpdateFlowRoute();
 	};
 	// Reset the flow route to the default value
 	const handleReset = () => {

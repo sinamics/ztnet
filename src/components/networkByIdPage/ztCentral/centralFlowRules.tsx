@@ -7,7 +7,6 @@ import { classname } from "@uiw/codemirror-extensions-classname";
 import { python } from "@codemirror/lang-python";
 import { useEffect, useState } from "react";
 import { EditorView } from "@codemirror/view";
-// import { useDebounce } from "usehooks-ts";
 import { type CustomBackendError } from "~/types/errorHandling";
 import { useRouter } from "next/router";
 import {
@@ -29,11 +28,8 @@ export const CentralFlowRules = ({ central = true }: IProp) => {
 	const handleApiError = useTrpcApiErrorHandler();
 	const handleApiSuccess = useTrpcApiSuccessHandler();
 
-	const {
-		data: defaultFlowRoute,
-		// isLoading,
-		mutate: fetchFlowRoute,
-	} = api.network.getFlowRule.useMutation();
+	const { data: defaultFlowRoute, mutate: fetchFlowRoute } =
+		api.network.getFlowRule.useMutation();
 
 	// Local state to store changes to the flow route
 	const {
@@ -48,7 +44,6 @@ export const CentralFlowRules = ({ central = true }: IProp) => {
 
 	const [flowRoute, setFlowRoute] = useState(networkById?.network?.rulesSource);
 	const [ruleError, setRuleError] = useState(initialErrorState);
-	// const debouncedFlowRoute = useDebounce(flowRoute, 500);
 
 	const { mutate: updateFlowRoute } = api.network.setFlowRule.useMutation({
 		onSuccess: async () => {
@@ -84,7 +79,6 @@ export const CentralFlowRules = ({ central = true }: IProp) => {
 	const handleFlowRouteChange = (value: string) => {
 		setFlowRoute(value);
 		setRuleError(initialErrorState);
-		// debouncedUpdateFlowRoute();
 	};
 	// Reset the flow route to the default value
 	const handleReset = () => {

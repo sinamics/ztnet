@@ -30,7 +30,6 @@ const Dashboard: NextPageWithLayout = ({ orgIds }: IProps) => {
 			</Head>
 			<main className="my-10">
 				<div className="mx-auto max-w-6xl space-y-10 bg-cover bg-center bg-no-repeat">
-					{/* <div className="absolute inset-0 z-0">test </div> */}
 					<div className="col-start-2 mx-0 flex justify-center text-2xl md:text-5xl">
 						{t("dashboard.welcome", { siteName: globalOptions?.siteName ?? "" })}
 					</div>

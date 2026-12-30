@@ -57,7 +57,6 @@ const InviteByMail = ({ organizationId }: Iprops) => {
 						type: "text",
 						description: t("settings.invitation.inviteByEmail.emailDescription"),
 						placeholder: t("settings.invitation.inviteByEmail.emailPlaceholder"),
-						// value: options?.smtpPort,
 					},
 					{
 						name: "role",

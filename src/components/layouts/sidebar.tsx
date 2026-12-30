@@ -78,32 +78,6 @@ const Sidebar = (): JSX.Element => {
 							{t("navigation")}
 						</span>
 					</li>
-					{/* <li className="my-px">
-						<Link
-							href="/dashboard"
-							className={`flex h-10 flex-row items-center rounded-lg px-3  
-              ${
-								router.pathname === "/dashboard"
-									? "bg-gray-100 text-gray-700"
-									: "hover:bg-slate-700"
-							}`}
-						>
-							<span className="flex items-center justify-center text-lg text-gray-400">
-								<svg
-									fill="none"
-									strokeLinecap="round"
-									strokeLinejoin="round"
-									strokeWidth="2"
-									viewBox="0 0 24 24"
-									stroke="currentColor"
-									className="h-6 w-6"
-								>
-									<path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-								</svg>
-							</span>
-							<span className="ml-3"> {t("dashboard")}</span>
-						</Link>
-					</li> */}
 
 					<li className="my-px">
 						<Link
@@ -209,7 +183,6 @@ const Sidebar = (): JSX.Element => {
 											<span className="ml-3">{truncatedOrgName}</span>
 											<div>
 												{hasNewMessages[org.id] ? (
-													// <span className="absolute bg-red-400 w-2 h-2 rounded-lg left-1 -top-2 glow" />
 													<div className="pl-1 pb-2">
 														<span className="relative flex h-3 w-3">
 															<span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>

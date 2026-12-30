@@ -8,7 +8,6 @@ import { ReactElement } from "react";
 import MenuSectionDividerWrapper from "~/components/shared/menuSectionDividerWrapper";
 
 const Controller = () => {
-	// const [error, setError] = useState(false);
 	const t = useTranslations("admin");
 
 	const { data: controllerData, error: controllerError } =
