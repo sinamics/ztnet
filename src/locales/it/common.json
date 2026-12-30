@@ -308,7 +308,7 @@
 			"noAction": "No, mantieni"
 		},
 		"privatePublicSwitch": {
-			"accessControllMessage": "La rete è ora {authType}",
+			"accessControllMessage": "{authType, select, private {La rete è ora privata} other {La rete è ora pubblica. Usala con cautela!}}",
 			"privateCardTitle": "Privata",
 			"privateCardContent": "Ogni utente deve essere autorizzato dall'amministratore della rete.",
 			"publicCardTitle": "Pubblica",

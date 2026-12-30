@@ -1,15 +1,9 @@
 import { useRouter } from "next/router";
 import { toast } from "react-hot-toast";
-import { type RouterInputs, type RouterOutputs, api } from "~/utils/api";
+import { api } from "~/utils/api";
+import { networkByIdInput } from "~/utils/networkQueryInput";
 import CardComponent from "./privatePublic";
 import { useTranslations } from "next-intl";
-import {
-	type InfiniteData,
-	type QueryClient,
-	useQueryClient,
-} from "@tanstack/react-query";
-import { type NetworkEntity } from "~/types/local/network";
-import { type CentralNetwork } from "~/types/central/network";
 import { useTrpcApiErrorHandler } from "~/hooks/useTrpcApiHandler";
 
 interface IProp {
@@ -17,48 +11,16 @@ interface IProp {
 	organizationId?: string;
 }
 
-const updateCache = ({
-	client,
-	data,
-	input,
-}: {
-	client: QueryClient;
-	input: RouterInputs["network"]["getNetworkById"];
-	data: NetworkEntity | Partial<CentralNetwork>;
-}) => {
-	client.setQueryData(
-		[
-			["network", "getNetworkById"],
-			{
-				input,
-				type: "query",
-			},
-		],
-		(oldData) => {
-			const newData = oldData as InfiniteData<RouterOutputs["network"]["getNetworkById"]>;
-			return {
-				...newData,
-				network: { ...data },
-			};
-		},
-	);
-};
-
 export const NetworkPrivatePublic = ({ central = false, organizationId }: IProp) => {
 	const t = useTranslations();
 
 	const handleApiError = useTrpcApiErrorHandler();
 
 	const { query } = useRouter();
-	const client = useQueryClient();
+	const utils = api.useUtils();
+	const input = networkByIdInput(query.id as string, central);
 	const { data: networkByIdQuery, isPending: isLoading } =
-		api.network.getNetworkById.useQuery(
-			{
-				nwid: query.id as string,
-				central,
-			},
-			{ enabled: !!query.id },
-		);
+		api.network.getNetworkById.useQuery(input, { enabled: !!query.id });
 	const { mutate: privatePublicNetwork } = api.network.privatePublicNetwork.useMutation({
 		onError: handleApiError,
 	});
@@ -71,18 +33,23 @@ export const NetworkPrivatePublic = ({ central = false, organizationId }: IProp)
 				central,
 			},
 			{
-				onSuccess: (data) => {
-					const input = {
-						nwid: query.id as string,
-						central,
-					};
-					// void refecthNetworkById();
-					updateCache({ client, data, input });
-					const secure = privateNetwork ? "private" : "public, please use with caution!";
+				onSuccess: () => {
+					// Change only this field: the answer lacks parts of the page, such as
+					// the description and the member counts.
+					utils.network.getNetworkById.setData(
+						input,
+						(old) =>
+							old &&
+							({
+								...old,
+								network: { ...old.network, private: privateNetwork },
+							} as typeof old),
+					);
+					void utils.network.getNetworkById.invalidate(input);
 
 					toast.success(
 						t("networkById.privatePublicSwitch.accessControllMessage", {
-							authType: secure,
+							authType: privateNetwork ? "private" : "public",
 						}),
 						{ icon: "⚠️" },
 					);

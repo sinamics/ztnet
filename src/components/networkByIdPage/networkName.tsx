@@ -4,13 +4,8 @@ import Input from "~/components/elements/input";
 import toast from "react-hot-toast";
 import { useRouter } from "next/router";
 import { useTranslations } from "next-intl";
-import { type RouterInputs, type RouterOutputs, api } from "~/utils/api";
-import {
-	type QueryClient,
-	type InfiniteData,
-	useQueryClient,
-} from "@tanstack/react-query";
-import { type NetworkEntity } from "~/types/local/network";
+import { api } from "~/utils/api";
+import { networkByIdInput } from "~/utils/networkQueryInput";
 import { useTrpcApiErrorHandler } from "~/hooks/useTrpcApiHandler";
 import { useNetworkPermissions } from "~/components/networkByIdPage/networkConfigFieldset";
 
@@ -18,33 +13,6 @@ interface IProp {
 	central?: boolean;
 	organizationId?: string;
 }
-
-const updateCache = ({
-	client,
-	data,
-	input,
-}: {
-	client: QueryClient;
-	input: RouterInputs["network"]["getNetworkById"];
-	data: Partial<NetworkEntity>;
-}) => {
-	client.setQueryData(
-		[
-			["network", "getNetworkById"],
-			{
-				input,
-				type: "query",
-			},
-		],
-		(oldData) => {
-			const newData = oldData as InfiniteData<RouterOutputs["network"]["getNetworkById"]>;
-			return {
-				...newData,
-				network: { ...data },
-			};
-		},
-	);
-};
 
 const NetworkName = ({ central = false, organizationId }: IProp) => {
 	const t = useTranslations("networkById");
@@ -54,22 +22,18 @@ const NetworkName = ({ central = false, organizationId }: IProp) => {
 	const utils = api.useUtils();
 	const { canManageNetwork } = useNetworkPermissions(central);
 
-	const client = useQueryClient();
 	const [state, setState] = useState({
 		editNetworkName: false,
 		networkName: "",
 	});
 
 	const { query } = useRouter();
+	const input = networkByIdInput(query.id as string, central);
 	const {
 		data: networkById,
 		isPending: loadingNetwork,
 		error: errorNetwork,
-		refetch: refetchNetworkById,
-	} = api.network.getNetworkById.useQuery({
-		nwid: query.id as string,
-		central,
-	});
+	} = api.network.getNetworkById.useQuery(input);
 
 	useEffect(() => {
 		setState((prev) => ({
@@ -79,17 +43,8 @@ const NetworkName = ({ central = false, organizationId }: IProp) => {
 	}, [networkById?.network?.name]);
 
 	const { mutate: updateNetworkName } = api.network.networkName.useMutation({
-		onSuccess: async (data) => {
-			const input = {
-				nwid: query.id as string,
-				central,
-			};
-			updateCache({ client, data, input });
-			await utils.network.getNetworkById.invalidate({
-				nwid: query.id as string,
-				central,
-			});
-		},
+		// Waits for the new name, so the old one does not show in between.
+		onSuccess: () => utils.network.getNetworkById.invalidate(input),
 		onError: handleApiError,
 	});
 	const changeNameHandler = (e: React.ChangeEvent<HTMLFormElement>) => {
@@ -103,7 +58,6 @@ const NetworkName = ({ central = false, organizationId }: IProp) => {
 			},
 			{
 				onSuccess: () => {
-					void refetchNetworkById();
 					setState({ ...state, editNetworkName: false });
 					toast.success(m("updatedSuccessfully"));
 				},
@@ -165,7 +119,8 @@ const NetworkName = ({ central = false, organizationId }: IProp) => {
 						className="hover:text-opacity-50"
 						onClick={() =>
 							setState({
-								...state,
+								// Drop what an earlier, abandoned edit left behind.
+								networkName: network?.name,
 								editNetworkName: !state.editNetworkName,
 							})
 						}

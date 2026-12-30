@@ -1,5 +1,5 @@
 import { useRouter } from "next/router";
-import { useRef, useState, type ReactElement } from "react";
+import { useRef, useState, type ComponentProps, type ReactElement } from "react";
 import { LayoutOrganizationAuthenticated } from "~/components/layouts/layout";
 import { NetworkRoutes } from "~/components/networkByIdPage/networkRoutes/networkRoutes";
 import { NetworkMembersTable } from "~/components/networkByIdPage/table/members/NetworkMembersTable";
@@ -41,7 +41,7 @@ interface IProps {
 	orgIds: OrganizationId[];
 }
 
-const OrganizationNetworkById = ({ orgIds }: IProps) => {
+const NetworkPage = ({ orgIds }: IProps) => {
 	const t = useTranslations();
 	const networkNameRef = useRef<HTMLDivElement>(null);
 	const [state, setState] = useState({
@@ -84,7 +84,7 @@ const OrganizationNetworkById = ({ orgIds }: IProps) => {
 	if (errorNetwork) {
 		return (
 			<>
-				<HeadSection title={pageTitle} />
+				<HeadSection title={`${globalOptions?.siteName}`} />
 				<div className="flex flex-col items-center justify-center">
 					<h1 className="text-center text-2xl font-semibold">{errorNetwork.message}</h1>
 					<ul className="list-disc">
@@ -103,8 +103,10 @@ const OrganizationNetworkById = ({ orgIds }: IProps) => {
 										description: t("networkById.deleteNetwork.description"),
 										yesAction: () => {
 											deleteNetwork(
-												{ nwid: query.id as string },
-												{ onSuccess: () => void router("/network") },
+												{ nwid: query.id as string, organizationId },
+												{
+													onSuccess: () => void router(`/organization/${organizationId}`),
+												},
 											);
 										},
 									})
@@ -472,6 +474,14 @@ const OrganizationNetworkById = ({ orgIds }: IProps) => {
 			</div>
 		</div>
 	);
+};
+
+// Next.js keeps the page mounted when one network leads to another (a link, or the
+// browser's back button). The key starts it afresh, so the forms never show, or
+// save, what belongs to the other network.
+const OrganizationNetworkById = (props: ComponentProps<typeof NetworkPage>) => {
+	const { query } = useRouter();
+	return <NetworkPage key={query.id as string} {...props} />;
 };
 
 OrganizationNetworkById.getLayout = function getLayout(page: ReactElement) {
