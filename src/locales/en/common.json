@@ -22,7 +22,6 @@
 		"Checking": "Checking..."
 	},
 	"commonButtons": {
-		"confirm": "Confirm",
 		"add": "Add",
 		"change": "Change",
 		"create": "Create",
@@ -30,7 +29,6 @@
 		"cancel": "Cancel",
 		"delete": "Delete",
 		"remove": "Remove",
-		"update": "Update",
 		"close": "Close",
 		"stash": "Stash",
 		"yes": "Yes",
@@ -42,11 +40,8 @@
 		"moveNetworkToOrganization": "Move network to organization",
 		"leaveOrganization": "Leave Organization",
 		"inviteUser": "Invite User",
-		"meta": "Meta",
-		"users": "Users",
 		"kickUser": "Kick User",
 		"deleteOrganization": "Delete Organization",
-		"userActions": "User Actions",
 		"addWebhooks": "Add Webhooks",
 		"options": "Options",
 		"notes": "Notes",
@@ -58,7 +53,6 @@
 		"next": "Next",
 		"back": "Back",
 		"notification": "Notifications",
-		"changeTemplate": "Change Template",
 		"reset": "Reset",
 		"saveChanges": "Save Changes",
 		"selectAll": "Select All",
@@ -104,13 +98,11 @@
 				"userOffline": "User is offline",
 				"userOnline": "User is online"
 			},
-			"status": "Status",
 			"personName": "Name",
 			"notations": "Notations"
 		},
 		"search": {
-			"networkSearchPlaceholder": "Search for a network",
-			"searchUserPlaceholder": "Search for a user"
+			"networkSearchPlaceholder": "Search for a network"
 		},
 		"tableFooter": {
 			"show": "Show",
@@ -205,8 +197,7 @@
 		},
 		"forgotReset": {
 			"forgotPasswordTitle": "Reset Password",
-			"forgotPasswordMessage": "Please enter your new password",
-			"backToLogin": "Back to Login"
+			"forgotPasswordMessage": "Please enter your new password"
 		},
 		"mfaRecovery": {
 			"mfaRecoveryTitle": "2FA Recovery",
@@ -215,8 +206,7 @@
 		},
 		"mfaRecoveryReset": {
 			"mfaRecoveryResetTitle": "2FA Recovery",
-			"mfaRecoveryResetMessage": "Please enter your credentials and Recovery Code",
-			"backToLogin": "Back to Login"
+			"mfaRecoveryResetMessage": "Please enter your credentials and Recovery Code"
 		},
 		"emailVerification": {
 			"emailVerified": "Email Verified",
@@ -228,8 +218,6 @@
 		"passwordChangeRequired": {
 			"title": "Password Change Required",
 			"description": "For security reasons, you must change your password before accessing the application.",
-			"formTitle": "Change Your Password",
-			"submitButton": "Update Password",
 			"successMessage": "Password updated successfully! Redirecting...",
 			"updatingTitle": "Updating Password",
 			"updatingDescription": "Please wait while we update your password and refresh your session.",
@@ -249,9 +237,7 @@
 		}
 	},
 	"networks": {
-		"loading": "Loading",
 		"title": "Networks",
-		"description": "VPN Networks",
 		"unlinkedNetworks": {
 			"title": "There is {amount} unassigned network registered with the controller.",
 			"navigate": "Goto Controller"
@@ -261,7 +247,6 @@
 		"networkActionModal": {
 			"modalTitle": "Options for Network <span>{networkName}</span>",
 			"moveNetwork": {
-				"title": "Move network",
 				"description": "You can locate the ID in the organization URL.",
 				"warningText": "<strong>Warning:</strong> Transferring the network will move both the network and its members to the selected organization. This action is irreversible and cannot be undone. Please confirm the organization ID carefully before proceeding.<br></br>Additionally, ensure you have write permissions to the organization to which you are transferring the network."
 			},
@@ -296,24 +281,17 @@
 			"installZerotier": "Install ZeroTier",
 			"joinNetwork": "Join Network"
 		},
-		"networkMembersAlert": {
-			"message": "Join this network ID and the device will automatically be displayed"
-		},
-		"viewStashedMembers": "View stashed members",
 		"networkActions": "Network Actions",
 		"deleteNetwork": {
 			"title": "Delete network {networkName}",
-			"description": "Are you sure you want to delete this network? This cannot be undone and all members will be deleted from this network",
-			"yesAction": "Yes, delete it",
-			"noAction": "No, keep it"
+			"description": "Are you sure you want to delete this network? This cannot be undone and all members will be deleted from this network"
 		},
 		"privatePublicSwitch": {
 			"accessControllMessage": "{authType, select, private {Your network is now private} other {Your network is now public, please use with caution!}}",
 			"privateCardTitle": "Private",
 			"privateCardContent": "Each user needs to be authorized by the network administrator.",
 			"publicCardTitle": "Public",
-			"publicCardContent": "All users can connect to this network without authorization",
-			"loading": "Loading"
+			"publicCardContent": "All users can connect to this network without authorization"
 		},
 		"networkIpAssignments": {
 			"header": "IP Assignment",
@@ -324,9 +302,7 @@
 			},
 			"ipv6": {
 				"rfc4193Label": "ZeroTier RFC4193 (/128 for each device)",
-				"plane6Label": "ZeroTier 6PLANE (/80 routable for each device)",
-				"rfc4193Updated": "rfc4193 updated",
-				"plane6Updated": "6plane updated"
+				"plane6Label": "ZeroTier 6PLANE (/80 routable for each device)"
 			},
 			"ipv4": {
 				"duplicateIpNotification": {
@@ -381,9 +357,7 @@
 			"destinationPlaceholder": "Destination",
 			"viaPlaceholder": "Via",
 			"notesPlaceholder": "Click to add notes",
-			"destinationInputLabel": "Destination",
 			"destinationInputDescription": "Enter the destination network address in CIDR notation",
-			"viaInputLabel": "Via",
 			"viaInputDescription": "Enter the via IP address of the next hop. Leave empty to target local LAN"
 		},
 		"networkDns": {
@@ -405,7 +379,6 @@
 			"MulticastUpdatedSuccessfully": "Multicast updated successfully"
 		},
 		"networkMembersTable": {
-			"searchPlaceholder": "Search anything...",
 			"optionModalTitle": "Options for member",
 			"notesModalTitle": "Notes for member",
 			"notesPlaceholder": "Add notes about this member (device details, location, contacts...)",
@@ -418,14 +391,6 @@
 			"toggles": {
 				"showExtendedView": "Extended View",
 				"hideExtendedView": "Compact View"
-			},
-			"toastMessages": {
-				"memberNameUpdated": "Member name updated successfully"
-			},
-			"unauthorizedRowMessage": "Unauthorized Access",
-			"tableFooter": {
-				"RowsPerPage": "Rows per page",
-				"Of": "of"
 			},
 			"search": {
 				"placeholder": "Search anything..."
@@ -463,40 +428,24 @@
 			"labelText": "E-Mail Join Instructions",
 			"placeholder": "ztnet@example.com",
 			"buttonText": "Invite",
-			"loadingText": "Loading...",
-			"successMessage": "Success! An invitation email has been sent to {email}",
-			"errorMessage": {
-				"unknownError": "An unknown error occurred"
-			}
+			"successMessage": "Success! An invitation email has been sent to {email}"
 		},
 		"addMemberById": {
 			"labelText": "Manually Add Member. Can be used to undelete a member.",
 			"memberIdInput": "Member ID",
 			"placeholder": "10-digit hex number",
-			"submitButton": "Add",
-			"error": {
-				"unknown": "An unknown error occurred"
-			}
+			"submitButton": "Add"
 		},
 		"memberOptionModal": {
 			"header": {
 				"created": "Created"
 			},
-			"loading": {
-				"text": "Loading..."
-			},
 			"handleSumbit": {
-				"errorAssigned": "IP {target} already assigned",
-				"errorNotValidIp": "IP {target} is not a valid IP address"
+				"errorAssigned": "IP {target} already assigned"
 			},
 			"ipAssignment": {
 				"header": "IP Assignment",
 				"description": "Add or remove an IP address for this member."
-			},
-			"memberDescription": {
-				"header": "Description",
-				"description": "Add a description to help identify this member",
-				"placeholder": "Member description..."
 			},
 			"deleteIpAssignment": {
 				"title": "Delete IP assignment"
@@ -673,7 +622,6 @@
 			"maxCharacters": "Max {count} characters"
 		},
 		"mail": {
-			"mailSMTP": "Mail SMTP",
 			"senderSettings": "Sender Settings",
 			"smtpServer": "SMTP Server",
 			"authentication": "Authentication",
@@ -718,9 +666,6 @@
 			"caCertificateNeedsIssuer": "The CA that issued this certificate, or one above it, is not included. Add it, unless your mail server sends it.",
 			"caCertificateHostMismatch": "The SMTP host {host} is not listed in this certificate, so sending will fail. Use a host name or IP address the certificate names.",
 			"caCertificateHostMismatchPossible": "If this is the mail server's own certificate, sending will fail: it does not name the SMTP host {host}. If it is a CA that signs the server's certificate, you can ignore this.",
-			"useSSL": "Use SSL",
-			"smtpRequireTLS": "Verify SSL Certificate",
-			"smtpRequireTLSDescription": "Enforce valid SSL/TLS certificates. Disable only if using self-signed certificates.",
 			"inviteUserTemplate": "Invite user template",
 			"emailVerificationTemplate": "Email verification template",
 			"forgotPasswordTemplate": "Forgot Password template",
@@ -835,13 +780,6 @@
 						"nameNotEqual": "The username you entered is not the same as the user."
 					}
 				},
-				"roleDescriptions": {
-					"admin": "As an admin, this user will have full permissions, including access to the admin panel.",
-					"user": "If set to User, this user will have limited permissions and will not be able to access the admin panel."
-				},
-				"changeRoleModal": {
-					"title": "Change role for {name}"
-				},
 				"toastMessages": {
 					"roleChangeSuccess": "Role changed successfully",
 					"errorOccurred": "An unknown error occurred"
@@ -897,10 +835,6 @@
 						"enabled": "Enabled",
 						"notEnabled": "Not enabled",
 						"oauthOnly": "OAuth only"
-					},
-					"headers": {
-						"created": "Created",
-						"expires": "Expires"
 					},
 					"values": {
 						"never": "Never"
@@ -999,14 +933,9 @@
 				"downloadPlanetUrl": "api/planet",
 				"generatePrivateRootLabel": "Generate private root",
 				"generatePrivateRootPlaceholder": "Add a private root to your controller",
-				"commentDescription": "Add a comment for this planet (optionally)",
-				"commentPlaceholder": "Enter Comment",
-				"identityDescription": "Identity (optionally). Default value is the content of current identity.public",
 				"endpointsDescription": "Enter the external IP address of your controller. Use a comma-separated format (IP/PORT) for multiple addresses. For example: '84.17.53.155/9993,2a02:6ea0:d405::/9993'. Ensure these addresses are globally reachable if you want nodes outside your local network to connect.",
-				"endpointsPlaceholder": "external ip/9993",
 				"plRecommend": "Auto-Generate IDs",
 				"birthLabel": "Birth (plBirth)",
-				"birthPlaceholder": "Enter Birth",
 				"idLabel": "ID (plID)",
 				"idPlaceholder": "Enter ID",
 				"buttons": {
@@ -1053,7 +982,6 @@
 					}
 				},
 				"deleteOrganizationModal": {
-					"title": "Delete Organization",
 					"description": "Are you sure you want to delete this organization?",
 					"description2": "This action will permanently delete the organization along with all its networks, members, and related data. This action cannot be undone.",
 					"confirmation": "Please confirm that you want to proceed with deleting the organization.",
@@ -1069,9 +997,7 @@
 				"owner": "Owner:",
 				"ownerDeleted": "Deleted user",
 				"description": "Description:",
-				"numberOfMembers": "Number of Members:",
-				"pendingInvitations": "Pending Invitations:",
-				"activeWebhooks": "Active Webhooks:"
+				"numberOfMembers": "Number of Members:"
 			},
 			"quotas": {
 				"title": "Organization Quotas",
@@ -1092,7 +1018,6 @@
 			}
 		},
 		"backupRestore": {
-			"title": "Backup & Restore",
 			"description": "This section allows you to create a backup of your server. You can choose to include the database and/or ZeroTier configuration in the backup. The backup will be saved with the specified name and can be downloaded immediately after creation.",
 			"createBackup": {
 				"sectionTitle": "Create Backup",
@@ -1136,7 +1061,6 @@
 				"selectedFile": "Selected file: {fileName} ({size})",
 				"restoreButton": "Restore from File",
 				"processingButton": "Processing...",
-				"restoringButton": "Restoring...",
 				"uploadSuccessToast": "Backup uploaded successfully",
 				"restoreSuccessToast": "Restore completed successfully. Please restart the application.",
 				"invalidFileModal": {
@@ -1217,8 +1141,7 @@
 		"tabs": {
 			"account": "Account",
 			"network": "Network",
-			"notification": "Notification",
-			"user": "User"
+			"notification": "Notification"
 		},
 		"account": {
 			"accountSettings": {
@@ -1226,16 +1149,11 @@
 				"nameLabel": "Name",
 				"emailLabel": "Email",
 				"verifiedBadge": "Verified",
-				"notVerifiedBadge": "Not Verified",
 				"passwordLabel": "Password",
 				"currentPasswordPlaceholder": "Current Password",
 				"newPasswordPlaceholder": "New Password",
 				"repeatNewPasswordPlaceholder": "Repeat New Password",
 				"role": "Role",
-				"passwordChangeRequired": {
-					"title": "Password Change Required",
-					"description": "You must change your password before accessing other parts of the application. Please update your password in the Security section below."
-				},
 				"verificationSent": "Check your email for the verification link",
 				"notVerifiedResend": "Not verified, click to resend",
 				"security": "Security",
@@ -1284,10 +1202,7 @@
 			},
 			"userDevices": {
 				"connectedDevices": "Connected Devices",
-				"logoutAll": "Logout All",
-				"accessDenied": "Access Denied",
 				"noDevicesFound": "No devices found.",
-				"activeNow": "Active Now",
 				"currentDevice": "Current Device",
 				"logout": "Logout"
 			},
@@ -1324,8 +1239,7 @@
 					}
 				},
 				"buttons": {
-					"submitToken": "Generate Token",
-					"cancle": "Delete Token"
+					"submitToken": "Generate Token"
 				},
 				"response": {
 					"title": "Click the token to Copy",
@@ -1396,10 +1310,6 @@
 		"errors": {
 			"getOrgError": "Contact organization admin to make sure you have proper permissions"
 		},
-		"loading": "Loading...",
-		"organizationDashboard": {
-			"header": "Organization Dashboard"
-		},
 		"membersSection": {
 			"title": "Members",
 			"editUser": "Edit User",
@@ -1432,7 +1342,6 @@
 			"description": "Leaving this organization will remove you from all networks and organizations associated with it. This cannot be undone."
 		},
 		"chatSidebar": {
-			"toggleChatLabel": "MSG",
 			"chatHeader": "Organization Messages",
 			"chatInfo": "Everyone in the Organization will be able to see your message.",
 			"messageInputPlaceholder": "Type a message...",
@@ -1446,11 +1355,6 @@
 		},
 		"settings": {
 			"invitation": {
-				"title": "Team Expansion: Invite New Members",
-				"description": "Invite more people to your team! You can send invitations by email or find and add people who are already using the platform. <br></br> This makes it easy for your team to grow and include more members.",
-				"pendingInvitations": {
-					"title": "Pending Invitations"
-				},
 				"inviteByEmail": {
 					"title": "Invite by Email",
 					"description": "Invited users who are not currently members of the application will need to register through the provided link in the invitation email. Link is valid for 24 hour.",
@@ -1489,10 +1393,6 @@
 				}
 			},
 			"notifications": {
-				"adminNotifications": {
-					"title": "Admin Notifications",
-					"description": "Configure when organization administrators should receive notifications about important events. These notifications help keep admins informed about changes and activities within the organization."
-				},
 				"nodeEvents": {
 					"title": "Node Events",
 					"nodeAdded": {
@@ -1561,11 +1461,8 @@
 			}
 		},
 		"webhook": {
-			"title": "Organization Webhooks",
 			"description": "Empower your organization with our webhook integration, offering real-time notifications for critical events.<br></br>Stay ahead with instant updates, directly piped into your system, ensuring seamless workflow and immediate response capabilities.",
 			"createWebhook": {
-				"editWebhookTitle": "Edit Webhook",
-				"createWebhookTitle": "Create Webhook for Organization <span>{organization}</span>",
 				"webhookName": "Webhook Name",
 				"webhookNameDescription": "This field is for entering the name of the webhook. The name is used to identify the webhook and should be descriptive enough to distinguish it from other webhooks.",
 				"selectWebhookActions": "Select webhook actions",
@@ -1574,7 +1471,6 @@
 				"webhookUrlDescription": "This field is for entering the URL where the webhook will send data. It must be a valid and accessible URL endpoint that can receive and process incoming webhook data."
 			},
 			"listWebhooks": {
-				"activeWebhooks": "Active Webhooks",
 				"description": "Description",
 				"url": "URL",
 				"lastDelivery": "Last Delivery",
