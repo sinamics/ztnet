@@ -2,6 +2,7 @@ import { z } from "zod";
 import { createTRPCRouter, protectedProcedure } from "~/server/api/trpc";
 import * as ztController from "~/utils/ztApi";
 import { TRPCError } from "@trpc/server";
+import type { UserContext } from "~/types/ctx";
 import { type MemberEntity } from "~/types/local/member";
 import { checkUserOrganizationRole } from "~/utils/role";
 import {
@@ -49,6 +50,38 @@ export const MEMBER_NOTES_EDIT_ROLE: Role = Role.USER;
 // Removing a permanently deleted member for good lets the device come back as a
 // new join request, so organization networks keep it to admins.
 export const REMOVE_PERMANENTLY_DELETED_ROLE: Role = Role.ADMIN;
+
+/**
+ * Gives a device its new name in other networks too. Only the name goes to the
+ * controller. The other fields (authorized in particular) belong to the network being
+ * edited, in the others they would also bypass the organization member cap.
+ *
+ * A network that fails is skipped, for example one that is gone from the controller. The
+ * change of the edited network must not depend on it.
+ */
+const renameInOtherNetworks = async (
+	ctx: UserContext,
+	memberId: string,
+	networks: { nwid: string }[],
+	data: { name: string; description?: string },
+) => {
+	for (const { nwid } of networks) {
+		try {
+			await ztController.member_update({
+				ctx,
+				nwid,
+				memberId,
+				updateParams: { name: data.name },
+			});
+			await ctx.prisma.network_members.updateMany({
+				where: { id: memberId, nwid, deleted: false },
+				data,
+			});
+		} catch (error) {
+			console.error(`Could not rename member ${memberId} in network ${nwid}:`, error);
+		}
+	}
+};
 
 export const networkMemberRouter = createTRPCRouter({
 	getMemberById: protectedProcedure
@@ -217,8 +250,9 @@ export const networkMemberRouter = createTRPCRouter({
 						}
 					}
 				} else {
-					// Global naming is disabled, check if "Add Member ID as Name" is enabled
-					if (userOptions?.addMemberIdAsName) {
+					// Global naming is disabled, check if "Add Member ID as Name" is enabled.
+					// It is for devices without a name, a chosen name stays.
+					if (userOptions?.addMemberIdAsName && !memberName) {
 						memberName = input.id;
 					}
 				}
@@ -447,109 +481,6 @@ export const networkMemberRouter = createTRPCRouter({
 				},
 			});
 
-			// get the user options
-			const userOptions = await ctx.prisma.userOptions.findFirst({
-				where: {
-					userId: ctx.session.user.id,
-				},
-			});
-
-			// Handle global name updates ONLY when global naming is enabled
-			// This section handles updating names across multiple networks, not the current network
-			if (!central && updateParams.name) {
-				const shouldUpdateNameGlobally = userOptions?.renameNodeGlobally || false;
-
-				if (shouldUpdateNameGlobally && !organizationId) {
-					// Personal networks: Find all OTHER networks where this member exists
-					const networksWithMember = await ctx.prisma.network_members.findMany({
-						where: {
-							id: memberId,
-							deleted: false,
-							nwid: { not: nwid }, // Exclude current network - it gets updated later
-							nwid_ref: {
-								authorId: ctx.session.user.id,
-								organizationId: null,
-							},
-						},
-						select: { nwid: true },
-					});
-
-					// Update both controller and database for OTHER networks where the member exists
-					for (const { nwid: networkId } of networksWithMember) {
-						// Update ZeroTier controller
-						await ztController.member_update({
-							ctx,
-							nwid: networkId,
-							memberId: memberId,
-							//@ts-expect-error
-							updateParams: updateParams,
-						});
-
-						// Update database
-						await ctx.prisma.network_members.updateMany({
-							where: {
-								id: memberId,
-								nwid: networkId,
-								deleted: false,
-							},
-							data: {
-								name: updateParams.name,
-								...(updateParams.description !== undefined && {
-									description: updateParams.description,
-								}),
-							},
-						});
-					}
-				} else if (organizationId) {
-					// No row means the settings were never saved and the defaults apply.
-					// Do not create it here, simultaneous updates would collide.
-					const organizationOptions = await ctx.prisma.organizationSettings.findUnique({
-						where: { organizationId },
-					});
-
-					if (organizationOptions?.renameNodeGlobally) {
-						// Organization networks: Find all OTHER networks where this member exists
-						const networksWithMember = await ctx.prisma.network_members.findMany({
-							where: {
-								id: memberId,
-								deleted: false,
-								nwid: { not: nwid }, // Exclude current network - it gets updated later
-								nwid_ref: {
-									organizationId,
-								},
-							},
-							select: { nwid: true },
-						});
-
-						// Update both controller and database for OTHER networks where the member exists
-						for (const { nwid: networkId } of networksWithMember) {
-							// Update ZeroTier controller. Only the name is propagated: the
-							// other fields (authorized in particular) belong to the network
-							// being edited and must not leak into the other networks, where
-							// they would bypass the organization member cap.
-							await ztController.member_update({
-								ctx,
-								nwid: networkId,
-								memberId: memberId,
-								updateParams: { name: updateParams.name },
-							});
-
-							// Update database
-							await ctx.prisma.network_members.updateMany({
-								where: {
-									id: memberId,
-									nwid: networkId,
-									deleted: false,
-								},
-								data: {
-									name: updateParams.name,
-								},
-							});
-						}
-					}
-				}
-			}
-
 			// Prepare payload
 			const payload: Partial<MemberEntity> = {};
 			for (const [key, value] of Object.entries(updateParams)) {
@@ -657,6 +588,68 @@ export const networkMemberRouter = createTRPCRouter({
 							nwid_ref: { connect: { nwid } },
 						},
 					});
+				}
+			}
+
+			// get the user options
+			const userOptions = await ctx.prisma.userOptions.findFirst({
+				where: {
+					userId: ctx.session.user.id,
+				},
+			});
+
+			// Handle global name updates ONLY when global naming is enabled
+			// The edited network was updated above. The others follow only after that, a change
+			// that is refused must not rename the device anywhere.
+			if (!central && updateParams.name) {
+				const shouldUpdateNameGlobally = userOptions?.renameNodeGlobally || false;
+
+				if (shouldUpdateNameGlobally && !organizationId) {
+					// Personal networks: Find all OTHER networks where this member exists
+					const networksWithMember = await ctx.prisma.network_members.findMany({
+						where: {
+							id: memberId,
+							deleted: false,
+							nwid: { not: nwid }, // The current network has its name already
+							nwid_ref: {
+								authorId: ctx.session.user.id,
+								organizationId: null,
+							},
+						},
+						select: { nwid: true },
+					});
+
+					await renameInOtherNetworks(ctx, memberId, networksWithMember, {
+						name: updateParams.name,
+						...(updateParams.description !== undefined && {
+							description: updateParams.description,
+						}),
+					});
+				} else if (organizationId) {
+					// No row means the settings were never saved and the defaults apply.
+					// Do not create it here, simultaneous updates would collide.
+					const organizationOptions = await ctx.prisma.organizationSettings.findUnique({
+						where: { organizationId },
+					});
+
+					if (organizationOptions?.renameNodeGlobally) {
+						// Organization networks: Find all OTHER networks where this member exists
+						const networksWithMember = await ctx.prisma.network_members.findMany({
+							where: {
+								id: memberId,
+								deleted: false,
+								nwid: { not: nwid }, // The current network has its name already
+								nwid_ref: {
+									organizationId,
+								},
+							},
+							select: { nwid: true },
+						});
+
+						await renameInOtherNetworks(ctx, memberId, networksWithMember, {
+							name: updateParams.name,
+						});
+					}
 				}
 			}
 
