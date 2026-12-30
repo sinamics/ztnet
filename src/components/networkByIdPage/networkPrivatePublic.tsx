@@ -22,9 +22,6 @@ export const NetworkPrivatePublic = ({ central = false, organizationId }: IProp)
 	const { data: networkByIdQuery, isPending: isLoading } =
 		api.network.getNetworkById.useQuery(input, { enabled: !!query.id });
 	const { mutate: privatePublicNetwork } = api.network.privatePublicNetwork.useMutation({
-		// Loads the network again instead of using the answer, which lacks parts of
-		// the page such as the description and the member counts.
-		onSuccess: () => utils.network.getNetworkById.invalidate(input),
 		onError: handleApiError,
 	});
 	const privateHandler = (privateNetwork: boolean) => {
@@ -37,6 +34,19 @@ export const NetworkPrivatePublic = ({ central = false, organizationId }: IProp)
 			},
 			{
 				onSuccess: () => {
+					// Change only this field: the answer lacks parts of the page, such as
+					// the description and the member counts.
+					utils.network.getNetworkById.setData(
+						input,
+						(old) =>
+							old &&
+							({
+								...old,
+								network: { ...old.network, private: privateNetwork },
+							} as typeof old),
+					);
+					void utils.network.getNetworkById.invalidate(input);
+
 					toast.success(
 						t("networkById.privatePublicSwitch.accessControllMessage", {
 							authType: privateNetwork ? "private" : "public",
