@@ -63,7 +63,7 @@
     "socket.io": "^4.8.3",
     "socket.io-client": "^4.8.3",
     "superjson": "1.9.1",
-    "ua-parser-js": "1.0.38",
+    "ua-parser-js": "1.0.42",
     "unique-names-generator": "4.7.1",
     "unzipper": "0.12.5",
     "usehooks-ts": "3.1.1",
