@@ -315,24 +315,6 @@ export const ping_api = async ({ ctx }: Ictx) => {
 	return await getData<ZTControllerStatus>(addr, request);
 };
 
-// Check for controller function and return controller status.
-// https://docs.zerotier.com/service/v1/#operation/getControllerStatus
-
-//Get Version
-export const get_controller_version = async ({ ctx }: Ictx) => {
-	// get headers based on local or central api
-	const { request, localControllerUrl } = await getOptions(ctx, false);
-
-	const addr = `${localControllerUrl}/controller`;
-
-	try {
-		return await getData<ZTControllerStatus>(addr, request);
-	} catch (error) {
-		const message = "An error occurred while getting get_controller_version";
-		throw new APIError(message, error as AxiosError);
-	}
-};
-
 // List IDs of all networks hosted by this controller.
 // https://docs.zerotier.com/service/v1/#operation/getControllerNetworks
 
@@ -821,43 +803,6 @@ export const peers = async (
 		return response.data as ZTControllerGetPeer[];
 	} catch (error) {
 		const message = `${error} (peers)`;
-		throw new APIError(message, error as AxiosError);
-	}
-};
-
-// Get information about a specific peer by Node ID.
-// https://docs.zerotier.com/service/v1/#operation/getPeer
-export const peer = async (ctx: UserContext, userZtAddress: string) => {
-	const { localControllerUrl } = await getOptions(ctx, false);
-
-	const addr = `${localControllerUrl}/peer/${userZtAddress}`;
-	try {
-		// get headers based on local or central api
-		const { request } = await getOptions(ctx, false);
-		const response = await getData<ZTControllerGetPeer>(addr, request);
-
-		if (!response) return {} as ZTControllerGetPeer;
-		return response as ZTControllerGetPeer;
-	} catch (_error) {
-		return [];
-	}
-};
-
-// Get controller metrics
-export const get_controller_metrics = async ({ ctx }: Ictx) => {
-	// get headers based on local api
-	const { request, localControllerUrl } = await getOptions(ctx, false);
-
-	const addr = `${localControllerUrl}/metrics`;
-
-	try {
-		const response = await axios.get(addr, {
-			...withTimeLimits(request),
-			responseType: "text",
-		});
-		return response.data;
-	} catch (error) {
-		const message = "An error occurred while getting controller metrics";
 		throw new APIError(message, error as AxiosError);
 	}
 };

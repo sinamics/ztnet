@@ -537,7 +537,7 @@ export const organizationRouter = createTRPCRouter({
 			// implementation called the ZeroTier controller sequentially for every
 			// member, which made this query extremely slow for large organizations.
 			// The `authorized`/`deleted` flags are kept in sync with the controller by
-			// the per-network page (see syncMemberPeersAndStatus).
+			// the per-network page (see reconcileNetworkMembers).
 			for (const network of organization.networks) {
 				for (const member of network.networkMembers) {
 					// Skip deleted or permanently deleted members
