@@ -6,6 +6,7 @@ import { useRouter } from "next/router";
 
 const AdminHamburgerMenu = ({ organization, userRole }) => {
 	const b = useTranslations("commonButtons");
+	const m = useTranslations("commonMenuTabs");
 	return (
 		<ul
 			tabIndex={0}
@@ -13,7 +14,7 @@ const AdminHamburgerMenu = ({ organization, userRole }) => {
 		>
 			<li>
 				<Link
-					href={`/organization/${organization?.id}/admin?tab=organization-setting`}
+					href={`/organization/${organization?.id}/admin?tab=organization-settings`}
 					className="justify-between cursor-pointer uppercase"
 				>
 					<div className="rounded-full uppercase">{b("settings")}</div>
@@ -31,6 +32,14 @@ const AdminHamburgerMenu = ({ organization, userRole }) => {
 					</li>
 					<li>
 						<Link
+							href={`/organization/${organization?.id}/admin?tab=organization-network-settings`}
+							className="justify-between cursor-pointer uppercase"
+						>
+							<div className="rounded-full uppercase">{m("network")}</div>
+						</Link>
+					</li>
+					<li>
+						<Link
 							href={`/organization/${organization?.id}/admin?tab=organization-notification-settings`}
 							className="justify-between cursor-pointer uppercase"
 						>
@@ -39,7 +48,7 @@ const AdminHamburgerMenu = ({ organization, userRole }) => {
 					</li>
 					<li>
 						<Link
-							href={`/organization/${organization?.id}/admin?tab=webhook-setting`}
+							href={`/organization/${organization?.id}/admin?tab=organization-webhook-settings`}
 							className="justify-between cursor-pointer uppercase"
 						>
 							<div className="rounded-full uppercase">{b("addWebhooks")}</div>

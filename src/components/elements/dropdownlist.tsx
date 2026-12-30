@@ -8,7 +8,8 @@ interface IProps<T> {
 	idField: keyof T;
 	className?: string;
 	inputClassName?: string;
-	onOptionSelect?: (value: T) => void;
+	// Called with null when the shown text no longer stands for the chosen item
+	onOptionSelect?: (value: T | null) => void;
 	renderItem?: (item: T) => React.ReactNode;
 	filterFunction?: (item: T, inputValue: string) => boolean;
 }
@@ -56,6 +57,7 @@ function ScrollableDropdown<T>({
 	const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
 		const value = event.target.value;
 		setInputValue(value);
+		onOptionSelect?.(null);
 		filterItems(value);
 		setIsDropdownVisible(true);
 	};
@@ -72,6 +74,7 @@ function ScrollableDropdown<T>({
 		setIsDropdownVisible(!isDropdownVisible);
 		if (!isDropdownVisible) {
 			setInputValue("");
+			onOptionSelect?.(null);
 			setFilteredItems(items);
 		}
 	};
