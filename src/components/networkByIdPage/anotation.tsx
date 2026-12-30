@@ -72,9 +72,15 @@ const Anotation = ({ nwid, nodeid, organizationId }: IProps) => {
 	const inputHandler = (e: React.ChangeEvent<HTMLInputElement>) => {
 		const { name, value } = e.target;
 
-		// Check if the value is in the datalist
-		const isInList = filteredAnotations.some((anotation) => anotation.name === value);
-		if (isInList) {
+		// Choosing from the list adds the notation at once. Typing does not: "srv" may
+		// be on its way to "srv2". Browsers mark a choice as a replacement, or send an
+		// event that is no InputEvent.
+		const { nativeEvent } = e;
+		const isTyping =
+			nativeEvent instanceof InputEvent &&
+			nativeEvent.inputType !== "insertReplacementText";
+		const isInList = anotationArray?.some((anotation) => anotation.name === value);
+		if (isInList && !isTyping) {
 			if (!nodeid) return toast.error(t("memberNotInDatabase"));
 			setAnotation(
 				{
@@ -123,6 +129,9 @@ const Anotation = ({ nwid, nodeid, organizationId }: IProps) => {
 					value={input?.name || ""}
 					onChange={inputHandler}
 					list="anotation-list"
+					// A corrected word looks like a choice from the list
+					autoCorrect="off"
+					spellCheck={false}
 				/>
 				<datalist id="anotation-list">
 					{filteredAnotations?.map((anotation) => (
