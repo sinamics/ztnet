@@ -73,6 +73,8 @@ export const CentralFlowRules = ({ central = true }: IProp) => {
 	});
 
 	useEffect(() => {
+		// Empty while the rules load again, which can fail: keep what is shown
+		if (defaultFlowRoute === undefined) return;
 		setFlowRoute(defaultFlowRoute);
 	}, [defaultFlowRoute]);
 
