@@ -38,7 +38,7 @@ export const useEditableColumn = ({
 	const utils = api.useUtils();
 	const { query } = useRouter();
 
-	const { mutate: updateManageRoutes } = api.network.managedRoutes.useMutation({
+	const { mutateAsync: updateManageRoutes } = api.network.managedRoutes.useMutation({
 		onSuccess: async () => {
 			await utils.network.getNetworkById.invalidate({
 				nwid: query.id as string,
@@ -49,7 +49,6 @@ export const useEditableColumn = ({
 		},
 		onError: (error) => {
 			toast.error(error.message || m("errorOccurred"));
-			// Refetch to reset the input values
 			void refetchNetworkById();
 		},
 	});
@@ -90,7 +89,7 @@ interface EditableCellProps {
 		nwid: string;
 		// biome-ignore lint/suspicious/noExplicitAny: <explanation>
 		updateParams: Record<string, any>;
-	}) => void;
+	}) => Promise<unknown>;
 }
 
 const EditableCell: React.FC<EditableCellProps> = ({
@@ -121,6 +120,9 @@ const EditableCell: React.FC<EditableCellProps> = ({
 					[columnConfig.updateParam]: value,
 					routeId: original.id,
 				},
+			}).catch(() => {
+				// A refused value must not look saved. A newer one stays.
+				setValue((shown) => (shown === value ? initialValue : shown));
 			});
 		}
 	};

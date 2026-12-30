@@ -1,14 +1,15 @@
-import { render, renderHook, screen } from "@testing-library/react";
+import { act, fireEvent, render, renderHook, screen } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { useEditableColumn } from "~/components/networkByIdPage/networkRoutes/routesEditCell";
 
+const mockUpdate = jest.fn();
 jest.mock("next/router", () => ({ useRouter: () => ({ query: { id: "nwid" } }) }));
 jest.mock("next-intl", () => ({ useTranslations: () => (key: string) => key }));
 jest.mock("~/utils/api", () => ({
 	api: {
 		useUtils: jest.fn(),
 		network: {
-			managedRoutes: { useMutation: () => ({ mutate: jest.fn() }) },
+			managedRoutes: { useMutation: () => ({ mutateAsync: mockUpdate }) },
 		},
 	},
 }));
@@ -41,5 +42,25 @@ describe("Gateway of a managed route", () => {
 		expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
 		expect(screen.getByText("10.0.0.1")).toBeInTheDocument();
 		expect(screen.getByText("LAN")).toBeInTheDocument();
+	});
+
+	test("goes back to the saved value for every refused edit", async () => {
+		const refuse: (() => void)[] = [];
+		mockUpdate.mockImplementation(
+			() => new Promise((_resolve, reject) => refuse.push(() => reject(new Error()))),
+		);
+		renderGateway("10.0.0.1", false);
+		renderGateway("10.0.0.2", false);
+		const [first, second] = screen.getAllByRole("textbox");
+		for (const input of [first, second]) {
+			fireEvent.change(input, { target: { value: "wrong" } });
+			fireEvent.blur(input);
+		}
+		await act(async () => {
+			for (const answer of refuse) answer();
+		});
+
+		expect(first).toHaveValue("10.0.0.1");
+		expect(second).toHaveValue("10.0.0.2");
 	});
 });
