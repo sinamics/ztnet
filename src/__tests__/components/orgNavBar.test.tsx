@@ -61,21 +61,34 @@ describe("Organization menu", () => {
 		expect(wide).toEqual([]);
 	});
 
-	it("opens a page from every link", () => {
+	it("opens the page that each link names", () => {
 		const { unmount } = renderNavBar("ADMIN");
-		const tabs = hrefs(screen.getAllByRole("link"))
-			.filter((href) => href.includes("?tab="))
-			.map((href) => href.split("?tab=")[1]);
+		const links = screen
+			.getAllByRole("link")
+			.map((link) => [link.textContent, link.getAttribute("href").split("?tab=")[1]])
+			.filter(([, tab]) => tab);
 		unmount();
-		expect(tabs).toHaveLength(10);
 
-		for (const tab of tabs) {
+		const opened = links.map(([label, tab]) => {
 			(useRouter as jest.Mock).mockReturnValue({ query: { orgid: "org-1", tab } });
 			const page = renderPage(
 				<OrganizationAdminSettings orgIds={[]} user={{ role: "ADMIN" }} />,
 			);
-			expect(page.container).toHaveTextContent(/(\w+) page$/);
+			const name = page.container.lastElementChild.lastChild.textContent;
 			page.unmount();
-		}
+			return [label, name];
+		});
+		expect(opened).toEqual([
+			["Settings", "settings page"],
+			["Invite User", "invite page"],
+			["Network", "network page"],
+			["Notifications", "notification page"],
+			["Add Webhooks", "webhooks page"],
+			["Settings", "settings page"],
+			["Invites", "invite page"],
+			["Network", "network page"],
+			["Notifications", "notification page"],
+			["Webhooks", "webhooks page"],
+		]);
 	});
 });
