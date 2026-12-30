@@ -481,67 +481,6 @@ export const networkMemberRouter = createTRPCRouter({
 				},
 			});
 
-			// get the user options
-			const userOptions = await ctx.prisma.userOptions.findFirst({
-				where: {
-					userId: ctx.session.user.id,
-				},
-			});
-
-			// Handle global name updates ONLY when global naming is enabled
-			// This section handles updating names across multiple networks, not the current network
-			if (!central && updateParams.name) {
-				const shouldUpdateNameGlobally = userOptions?.renameNodeGlobally || false;
-
-				if (shouldUpdateNameGlobally && !organizationId) {
-					// Personal networks: Find all OTHER networks where this member exists
-					const networksWithMember = await ctx.prisma.network_members.findMany({
-						where: {
-							id: memberId,
-							deleted: false,
-							nwid: { not: nwid }, // Exclude current network - it gets updated later
-							nwid_ref: {
-								authorId: ctx.session.user.id,
-								organizationId: null,
-							},
-						},
-						select: { nwid: true },
-					});
-
-					await renameInOtherNetworks(ctx, memberId, networksWithMember, {
-						name: updateParams.name,
-						...(updateParams.description !== undefined && {
-							description: updateParams.description,
-						}),
-					});
-				} else if (organizationId) {
-					// No row means the settings were never saved and the defaults apply.
-					// Do not create it here, simultaneous updates would collide.
-					const organizationOptions = await ctx.prisma.organizationSettings.findUnique({
-						where: { organizationId },
-					});
-
-					if (organizationOptions?.renameNodeGlobally) {
-						// Organization networks: Find all OTHER networks where this member exists
-						const networksWithMember = await ctx.prisma.network_members.findMany({
-							where: {
-								id: memberId,
-								deleted: false,
-								nwid: { not: nwid }, // Exclude current network - it gets updated later
-								nwid_ref: {
-									organizationId,
-								},
-							},
-							select: { nwid: true },
-						});
-
-						await renameInOtherNetworks(ctx, memberId, networksWithMember, {
-							name: updateParams.name,
-						});
-					}
-				}
-			}
-
 			// Prepare payload
 			const payload: Partial<MemberEntity> = {};
 			for (const [key, value] of Object.entries(updateParams)) {
@@ -649,6 +588,68 @@ export const networkMemberRouter = createTRPCRouter({
 							nwid_ref: { connect: { nwid } },
 						},
 					});
+				}
+			}
+
+			// get the user options
+			const userOptions = await ctx.prisma.userOptions.findFirst({
+				where: {
+					userId: ctx.session.user.id,
+				},
+			});
+
+			// Handle global name updates ONLY when global naming is enabled
+			// The edited network was updated above. The others follow only after that, a change
+			// that is refused must not rename the device anywhere.
+			if (!central && updateParams.name) {
+				const shouldUpdateNameGlobally = userOptions?.renameNodeGlobally || false;
+
+				if (shouldUpdateNameGlobally && !organizationId) {
+					// Personal networks: Find all OTHER networks where this member exists
+					const networksWithMember = await ctx.prisma.network_members.findMany({
+						where: {
+							id: memberId,
+							deleted: false,
+							nwid: { not: nwid }, // The current network has its name already
+							nwid_ref: {
+								authorId: ctx.session.user.id,
+								organizationId: null,
+							},
+						},
+						select: { nwid: true },
+					});
+
+					await renameInOtherNetworks(ctx, memberId, networksWithMember, {
+						name: updateParams.name,
+						...(updateParams.description !== undefined && {
+							description: updateParams.description,
+						}),
+					});
+				} else if (organizationId) {
+					// No row means the settings were never saved and the defaults apply.
+					// Do not create it here, simultaneous updates would collide.
+					const organizationOptions = await ctx.prisma.organizationSettings.findUnique({
+						where: { organizationId },
+					});
+
+					if (organizationOptions?.renameNodeGlobally) {
+						// Organization networks: Find all OTHER networks where this member exists
+						const networksWithMember = await ctx.prisma.network_members.findMany({
+							where: {
+								id: memberId,
+								deleted: false,
+								nwid: { not: nwid }, // The current network has its name already
+								nwid_ref: {
+									organizationId,
+								},
+							},
+							select: { nwid: true },
+						});
+
+						await renameInOtherNetworks(ctx, memberId, networksWithMember, {
+							name: updateParams.name,
+						});
+					}
 				}
 			}
 
