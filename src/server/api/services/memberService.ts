@@ -384,6 +384,16 @@ export const fetchZombieMembers = async (
 const MEMBER_DETAIL_BATCH_SIZE = 5;
 
 /**
+ * A device that is added by hand is stored in the database first and sent to the
+ * controller after that. Rows this young are therefore not treated as orphans when
+ * the controller does not list them yet.
+ */
+const NEW_MEMBER_GRACE_MS = 60_000;
+
+/** Rows created after this may still be on their way to the controller. */
+export const orphanCutoff = () => new Date(Date.now() - NEW_MEMBER_GRACE_MS);
+
+/**
  * Fetches full member detail from the controller for the given ids, in small
  * batches (the controller has no bulk member endpoint). Failures are skipped.
  */
@@ -485,8 +495,15 @@ export const reconcileNetworkMembers = async (
 
 	// 5. Drift cleanup: active DB members the controller no longer knows about.
 	const controllerIdSet = new Set(controllerIds);
+	const cutoff = orphanCutoff();
 	const orphanIds = dbMembers
-		.filter((m) => !controllerIdSet.has(m.id) && !m.deleted && !m.permanentlyDeleted)
+		.filter(
+			(m) =>
+				!controllerIdSet.has(m.id) &&
+				!m.deleted &&
+				!m.permanentlyDeleted &&
+				!(m.creationTime > cutoff),
+		)
 		.map((m) => m.id);
 	if (orphanIds.length > 0) {
 		await prisma.network_members.deleteMany({ where: { nwid, id: { in: orphanIds } } });
