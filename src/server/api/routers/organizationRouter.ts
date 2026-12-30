@@ -30,6 +30,7 @@ import {
 } from "../services/organizationQuotaService";
 import { anyAdminMayDeleteOrganization } from "../services/organizationService";
 import { countMembersByNetwork, toMemberCounts } from "../services/memberCountService";
+import { orphanCutoff } from "../services/memberService";
 import { sendWebhook } from "~/utils/webhook";
 import { assertPublicHttpsUrl } from "~/utils/ssrfGuard";
 import { nameGeneratorConfig } from "../services/networkService";
@@ -91,10 +92,15 @@ const reconcileOrgNetworkMembers = async (
 	try {
 		for (const nwid of nwids) {
 			try {
-				// Read the database first: a member that joins in between is then
-				// missing here, not on the controller, and is left alone.
+				// Read before the controller, and without rows that were just created:
+				// those may not have reached the controller yet.
 				const members = await ctx.prisma.network_members.findMany({
-					where: { nwid, deleted: false, permanentlyDeleted: false },
+					where: {
+						nwid,
+						deleted: false,
+						permanentlyDeleted: false,
+						creationTime: { lt: orphanCutoff() },
+					},
 					select: { id: true },
 				});
 				if (members.length === 0) continue;

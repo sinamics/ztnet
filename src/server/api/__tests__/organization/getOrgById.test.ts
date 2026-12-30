@@ -156,6 +156,10 @@ describe("organization getOrgById member counts", () => {
 				permanentlyDeleted: false,
 			},
 		});
+		// A device that was just added may not be on the controller yet
+		const { creationTime } = (prismaMock.network_members.findMany as jest.Mock).mock
+			.calls[0][0].where;
+		expect(creationTime.lt.getTime()).toBeLessThan(Date.now() - 30_000);
 		// nw3 has no members to check
 		expect(ztController.network_members).toHaveBeenCalledTimes(2);
 		expect(ztController.member_details).not.toHaveBeenCalled();
