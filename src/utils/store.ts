@@ -41,7 +41,6 @@ export const useSidebarStore = create(
 interface IChat {
 	openChats: string[];
 	toggleChat: (orgId?: string) => void;
-	closeChat: (orgId: string) => void;
 }
 
 export const useAsideChatStore = create(
@@ -62,11 +61,6 @@ export const useAsideChatStore = create(
 
 					return { openChats: newOpenChats };
 				});
-			},
-			closeChat: (orgId: string) => {
-				set((state) => ({
-					openChats: state.openChats.filter((id) => id !== orgId),
-				}));
 			},
 		}),
 		{
@@ -134,7 +128,6 @@ interface Message {
 }
 interface SocketStoreState {
 	messages: { [orgId: string]: Message[] };
-	notifications: { [key: string]: { hasUnreadMessages: boolean } };
 	setBulkNewMessages: (notifications: {
 		[orgId: string]: { hasUnreadMessages: boolean };
 	}) => void;
@@ -152,7 +145,6 @@ interface IOrgId {
 
 export const useSocketStore = create<SocketStoreState>((set, get) => ({
 	messages: {},
-	notifications: {},
 	hasNewMessages: {},
 	resetHasNewMessages: (orgId: string) => {
 		set((state) => ({

@@ -103,24 +103,6 @@ export interface HttpResponse {
 	data: string;
 }
 
-// Get Network Member Details by ID
-// https://docs.zerotier.com/service/v1/#operation/getControllerNetworkMember
-
-export interface ZTControllerMemberDetails {
-	id: string;
-	address: string;
-	nwid: string;
-	authorized: boolean;
-	activeBridge: boolean;
-	identity: string;
-	ipAssignments: string[];
-	revision: number;
-	vMajor: number;
-	vMinor: number;
-	vRev: number;
-	vProto: number;
-}
-
 // Delete Network Member by ID
 // https://docs.zerotier.com/service/v1/#operation/deleteControllerNetworkMember
 export type MemberDeleteResponse = 200 | 401 | 403 | 404;
@@ -130,27 +112,6 @@ export interface MemberDeleteInput {
 	nwid: string;
 	memberId: string;
 	central: boolean;
-}
-
-// Update Network Member by ID
-// https://docs.zerotier.com/service/v1/#operation/updateControllerNetworkMember
-export interface ZTControllerMemberUpdate {
-	activeBridge: boolean;
-	authorized: boolean;
-	capabilities: number[];
-	creationTime: number;
-	id: string;
-	identity: string;
-	ipAssignments: string[];
-	lastAuthorizedTime: number;
-	lastDeauthorizedTime: number;
-	noAutoAssignIps: boolean;
-	revision: number;
-	tags: Array<number[]>;
-	vMajor: number;
-	vMinor: number;
-	vRev: number;
-	vProto: number;
 }
 
 // Get all peers
