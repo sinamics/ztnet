@@ -31,6 +31,7 @@ import {
 	enforceQuota,
 } from "~/server/api/services/organizationQuotaService";
 import { ZT_MEMBER_ID_INVALID_MESSAGE, ZT_MEMBER_ID_PATTERN } from "~/utils/zerotierId";
+import { checkCentralNetwork } from "~/server/api/services/networkService";
 
 const memberIdSchema = (errorMessage: string) =>
 	z
@@ -68,7 +69,7 @@ export const networkMemberRouter = createTRPCRouter({
 		)
 		.query(async ({ ctx, input }) => {
 			// Check if the user has permission to access this network
-			await checkNetworkAccess(ctx, input.nwid, Role.READ_ONLY);
+			if (!input.central) await checkNetworkAccess(ctx, input.nwid, Role.READ_ONLY);
 
 			const ztMembers = await ztController.member_details(
 				ctx,
@@ -105,7 +106,9 @@ export const networkMemberRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Check if the user has permission to access this network
-			const organizationId = await checkNetworkAccess(ctx, input.nwid, Role.USER);
+			const organizationId = input.central
+				? await checkCentralNetwork(ctx, input.nwid)
+				: await checkNetworkAccess(ctx, input.nwid, Role.USER);
 
 			// Log the action
 			await ctx.prisma.activityLog.create({
@@ -430,12 +433,9 @@ export const networkMemberRouter = createTRPCRouter({
 		.mutation(async ({ ctx, input }) => {
 			const { nwid, memberId, central, updateParams } = input;
 			// Check if the user has permission to change these fields of the member
-			const organizationId = await checkMemberUpdateAccess(
-				ctx,
-				nwid,
-				memberId,
-				updateParams,
-			);
+			const organizationId = central
+				? await checkCentralNetwork(ctx, nwid)
+				: await checkMemberUpdateAccess(ctx, nwid, memberId, updateParams);
 
 			// Organization member cap: refuse to authorize one more member once the
 			// network is full. Re-saving an already authorized member passes, and a
@@ -464,7 +464,7 @@ export const networkMemberRouter = createTRPCRouter({
 
 			// Handle global name updates ONLY when global naming is enabled
 			// This section handles updating names across multiple networks, not the current network
-			if (updateParams.name) {
+			if (!central && updateParams.name) {
 				const shouldUpdateNameGlobally = userOptions?.renameNodeGlobally || false;
 
 				if (shouldUpdateNameGlobally && !organizationId) {
@@ -575,7 +575,9 @@ export const networkMemberRouter = createTRPCRouter({
 				payload[key] = value;
 			}
 
-			const finalUpdateParams = central ? { config: payload } : payload;
+			// Central keeps the name and description next to the config, not in it
+			const { name, description, ...config } = payload;
+			const finalUpdateParams = central ? { name, description, config } : payload;
 
 			// if central is true, send the request to the central API and return the response
 			const updatedMember = await ztController
@@ -584,7 +586,6 @@ export const networkMemberRouter = createTRPCRouter({
 					nwid: nwid,
 					memberId: memberId,
 					central: central,
-					// @ts-expect-error
 					updateParams: finalUpdateParams,
 				})
 				.catch(() => {
@@ -745,7 +746,9 @@ export const networkMemberRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Check if the user has permission to access this network
-			const organizationId = await checkNetworkAccess(ctx, input.nwid, Role.USER);
+			const organizationId = input.central
+				? await checkCentralNetwork(ctx, input.nwid)
+				: await checkNetworkAccess(ctx, input.nwid, Role.USER);
 
 			// Log the action
 			await ctx.prisma.activityLog.create({
@@ -770,7 +773,6 @@ export const networkMemberRouter = createTRPCRouter({
 					nwid: input.nwid,
 					memberId: input.memberId,
 					central: input.central,
-					// @ts-expect-error
 					updateParams,
 				})
 				.catch(() => {
@@ -985,7 +987,9 @@ export const networkMemberRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Check if the user has permission to access this network
-			const organizationId = await checkNetworkAccess(ctx, input.nwid, Role.USER);
+			const organizationId = input.central
+				? await checkCentralNetwork(ctx, input.nwid)
+				: await checkNetworkAccess(ctx, input.nwid, Role.USER);
 
 			// Log the action
 			await ctx.prisma.activityLog.create({
@@ -997,12 +1001,14 @@ export const networkMemberRouter = createTRPCRouter({
 			});
 
 			// Check if member is already stashed (deleted=true) in database
-			const existingMember = await ctx.prisma.network_members.findFirst({
-				where: {
-					id: input.id,
-					nwid: input.nwid,
-				},
-			});
+			const existingMember = input.central
+				? null
+				: await ctx.prisma.network_members.findFirst({
+						where: {
+							id: input.id,
+							nwid: input.nwid,
+						},
+					});
 
 			// If member is not already stashed, remove from controller first
 			if (!existingMember?.deleted) {

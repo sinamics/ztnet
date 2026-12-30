@@ -308,7 +308,7 @@
 			"noAction": "不，保留它"
 		},
 		"privatePublicSwitch": {
-			"accessControllMessage": "你的網路現在是 {authType}",
+			"accessControllMessage": "{authType, select, private {你的網路現在是私人的} other {你的網路現在是公開的,請謹慎使用!}}",
 			"privateCardTitle": "私人",
 			"privateCardContent": "每個使用者都需要網路管理員的授權。",
 			"publicCardTitle": "公開",

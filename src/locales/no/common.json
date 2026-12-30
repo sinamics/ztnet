@@ -308,7 +308,7 @@
 			"noAction": "Nei, behold det"
 		},
 		"privatePublicSwitch": {
-			"accessControllMessage": "Nettverket ditt er nå {authType}",
+			"accessControllMessage": "{authType, select, private {Nettverket ditt er nå privat} other {Nettverket ditt er nå offentlig. Bruk det med forsiktighet!}}",
 			"privateCardTitle": "Privat",
 			"privateCardContent": "Hver bruker må bli autorisert av nettverksadministratoren.",
 			"publicCardTitle": "Offentlig",

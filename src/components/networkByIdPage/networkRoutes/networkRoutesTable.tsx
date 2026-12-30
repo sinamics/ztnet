@@ -155,7 +155,7 @@ export const NetworkRoutesTable = React.memo(
 			[network?.routes, updateManageRoutes, organizationId, query.id, central],
 		);
 
-		const defaultColumn = useEditableColumn({ refetchNetworkById });
+		const defaultColumn = useEditableColumn({ refetchNetworkById, central });
 
 		// Memoize the routes data
 		const data = useMemo(() => network?.routes ?? [], [network?.routes]);

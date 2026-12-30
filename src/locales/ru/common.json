@@ -308,7 +308,7 @@
 			"noAction": "Нет, оставить"
 		},
 		"privatePublicSwitch": {
-			"accessControllMessage": "Ваша сеть теперь {authType}",
+			"accessControllMessage": "{authType, select, private {Ваша сеть теперь приватная} other {Ваша сеть теперь публичная. Используйте её с осторожностью!}}",
 			"privateCardTitle": "Приватная",
 			"privateCardContent": "Каждый пользователь должен быть авторизован администратором сети.",
 			"publicCardTitle": "Публичная",
