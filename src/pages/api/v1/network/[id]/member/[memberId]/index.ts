@@ -142,6 +142,19 @@ const POST_updateNetworkMember = SecuredPrivateApiRoute(
 				databasePayload.permanentlyDeleted = false;
 			}
 
+			// The controller goes first. A change that it refuses must not stay behind in
+			// the database, where nothing would correct it.
+			if (Object.keys(controllerPayload).length > 0) {
+				await ztController.member_update({
+					// @ts-expect-error
+					ctx,
+					nwid: networkId,
+					memberId: memberId,
+					// @ts-expect-error
+					updateParams: controllerPayload,
+				});
+			}
+
 			if (dbMember && Object.keys(databasePayload).length > 0) {
 				await ctx.prisma.network.update({
 					where: {
@@ -169,17 +182,6 @@ const POST_updateNetworkMember = SecuredPrivateApiRoute(
 							},
 						},
 					},
-				});
-			}
-
-			if (Object.keys(controllerPayload).length > 0) {
-				await ztController.member_update({
-					// @ts-expect-error
-					ctx,
-					nwid: networkId,
-					memberId: memberId,
-					// @ts-expect-error
-					updateParams: controllerPayload,
 				});
 			}
 
