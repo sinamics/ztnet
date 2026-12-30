@@ -5,11 +5,12 @@ import type { Session } from "~/lib/authTypes";
 import * as ztController from "~/utils/ztApi";
 import { appRouter } from "../../root";
 
-// Mock the ZeroTier controller. The member count is now computed from the
-// database, so member_details should only be hit by the background
-// reconciliation, never by the counting path.
+// Mock the ZeroTier controller. The member count is computed by the database, so
+// the controller should only be hit by the background reconciliation, with one
+// request per network.
 jest.mock("~/utils/ztApi", () => ({
 	member_details: jest.fn(),
+	network_members: jest.fn(),
 }));
 
 const mockSession: PartialDeep<Session> = {
@@ -29,15 +30,44 @@ const flushPromises = async (times = 20): Promise<void> => {
 	}
 };
 
-// Build a Prisma mock that satisfies both the role check and the org lookup.
-// biome-ignore lint/suspicious/noExplicitAny: building a minimal Prisma stub
-const createPrismaMock = (organization: any): PrismaClient => {
+const organizationId = "org";
+const organization = {
+	id: organizationId,
+	orgName: "Test Org",
+	ownerId: "userid",
+	userRoles: [],
+	users: [],
+	webhooks: [],
+	invitations: [],
+	networks: [
+		{ nwid: "nw1", name: "network-one" },
+		{ nwid: "nw2", name: "network-two" },
+		{ nwid: "nw3", name: "network-without-members" },
+	],
+};
+
+// Build a Prisma mock that satisfies the role check, the org lookup and the
+// member queries. `memberIds` are the active members of each network.
+const createPrismaMock = (
+	org: unknown,
+	memberIds: Record<string, string[]> = {},
+): PrismaClient => {
 	const prismaMock = new PrismaClient();
 	prismaMock.userOrganizationRole.findFirst = jest
 		.fn()
 		.mockResolvedValue({ role: "ADMIN" });
-	prismaMock.organization.findUnique = jest.fn().mockResolvedValue(organization);
-	prismaMock.network_members.delete = jest.fn().mockResolvedValue({});
+	prismaMock.organization.findUnique = jest.fn().mockResolvedValue(org);
+	(prismaMock.network_members as unknown as { groupBy: jest.Mock }).groupBy = jest
+		.fn()
+		.mockResolvedValue([
+			{ nwid: "nw1", authorized: true, _count: { _all: 1 } },
+			{ nwid: "nw1", authorized: false, _count: { _all: 1 } },
+			{ nwid: "nw2", authorized: true, _count: { _all: 1 } },
+		]);
+	prismaMock.network_members.findMany = jest.fn(({ where }) =>
+		Promise.resolve((memberIds[where.nwid] ?? []).map((id) => ({ id }))),
+	) as unknown as PrismaClient["network_members"]["findMany"];
+	prismaMock.network_members.deleteMany = jest.fn().mockResolvedValue({ count: 1 });
 	return prismaMock;
 };
 
@@ -53,189 +83,99 @@ const createCaller = (prismaMock: PrismaClient) =>
 describe("organization getOrgById member counts", () => {
 	beforeEach(() => {
 		jest.clearAllMocks();
+		jest.spyOn(console, "error").mockImplementation(() => {});
+		(ztController.network_members as jest.Mock).mockResolvedValue({});
 	});
 
-	it("counts authorized and total members from the database, ignoring deleted members", async () => {
-		const organizationId = "org-counts";
-		const organization = {
-			id: organizationId,
-			orgName: "Test Org",
-			ownerId: "userid",
-			userRoles: [],
-			users: [],
-			webhooks: [],
-			invitations: [],
-			networks: [
-				{
-					nwid: "nw1",
-					name: "network-one",
-					networkMembers: [
-						{
-							id: "m1",
-							nwid: "nw1",
-							authorized: true,
-							deleted: false,
-							permanentlyDeleted: false,
-						},
-						{
-							id: "m2",
-							nwid: "nw1",
-							authorized: false,
-							deleted: false,
-							permanentlyDeleted: false,
-						},
-						// Deleted and permanently deleted members must be excluded from the counts.
-						{
-							id: "m3",
-							nwid: "nw1",
-							authorized: true,
-							deleted: true,
-							permanentlyDeleted: false,
-						},
-						{
-							id: "m4",
-							nwid: "nw1",
-							authorized: true,
-							deleted: false,
-							permanentlyDeleted: true,
-						},
-					],
-				},
-				{
-					nwid: "nw2",
-					name: "network-two",
-					networkMembers: [
-						{
-							id: "m5",
-							nwid: "nw2",
-							authorized: true,
-							deleted: false,
-							permanentlyDeleted: false,
-						},
-					],
-				},
-			],
-		};
+	afterEach(() => {
+		jest.restoreAllMocks();
+	});
 
-		// The controller reports everyone as unauthorized. If counting used the
-		// controller, the authorized counts would be 0 - asserting they reflect the
-		// database `authorized` flag proves the count comes from the database.
-		(ztController.member_details as jest.Mock).mockResolvedValue({
-			authorized: false,
-		});
-
+	it("counts authorized and total members in the database, without the member rows", async () => {
 		const prismaMock = createPrismaMock(organization);
 		const result = await createCaller(prismaMock).org.getOrgById({ organizationId });
 
-		expect(result.networks[0].memberCounts).toEqual({
-			authorized: 1,
-			total: 2,
-			display: "1 (2)",
-		});
-		expect(result.networks[1].memberCounts).toEqual({
-			authorized: 1,
-			total: 1,
-			display: "1 (1)",
-		});
-		expect(result.memberCounts).toEqual({
-			authorized: 2,
-			total: 3,
-			display: "2 (3)",
-		});
+		expect(result.networks.map(({ memberCounts }) => memberCounts)).toEqual([
+			{ authorized: 1, total: 2, display: "1 (2)" },
+			{ authorized: 1, total: 1, display: "1 (1)" },
+			{ authorized: 0, total: 0, display: "0 (0)" },
+		]);
+		expect(result.memberCounts).toEqual({ authorized: 2, total: 3, display: "2 (3)" });
+
+		// Stashed and permanently deleted members are not counted
+		expect(prismaMock.network_members.groupBy as jest.Mock).toHaveBeenCalledWith(
+			expect.objectContaining({
+				where: {
+					nwid: { in: ["nw1", "nw2", "nw3"] },
+					deleted: false,
+					permanentlyDeleted: false,
+				},
+			}),
+		);
+		const { include } = (prismaMock.organization.findUnique as jest.Mock).mock
+			.calls[0][0];
+		expect(include.networks).toBe(true);
 
 		await flushPromises();
 	});
 
 	it("returns counts without blocking on the controller", async () => {
-		const organizationId = "org-nonblocking";
-		const organization = {
-			id: organizationId,
-			orgName: "Test Org",
-			ownerId: "userid",
-			userRoles: [],
-			users: [],
-			webhooks: [],
-			invitations: [],
-			networks: [
-				{
-					nwid: "nw1",
-					name: "network-one",
-					networkMembers: [
-						{
-							id: "m1",
-							nwid: "nw1",
-							authorized: true,
-							deleted: false,
-							permanentlyDeleted: false,
-						},
-						{
-							id: "m2",
-							nwid: "nw1",
-							authorized: true,
-							deleted: false,
-							permanentlyDeleted: false,
-						},
-					],
-				},
-			],
-		};
-
 		// A controller call that never resolves would hang the request if the
 		// counting path awaited it. The query must still resolve from the database.
-		(ztController.member_details as jest.Mock).mockImplementation(
+		(ztController.network_members as jest.Mock).mockImplementation(
 			() => new Promise(() => {}),
 		);
 
-		const prismaMock = createPrismaMock(organization);
-		const result = await createCaller(prismaMock).org.getOrgById({ organizationId });
+		// Another id, the reconciliation of this one stays in flight forever
+		const prismaMock = createPrismaMock(organization, { nw1: ["m1"] });
+		const result = await createCaller(prismaMock).org.getOrgById({
+			organizationId: "org-nonblocking",
+		});
 
-		expect(result.memberCounts.display).toBe("2 (2)");
+		expect(result.memberCounts.display).toBe("2 (3)");
 	});
 
-	it("removes orphaned members in the background when the controller returns 404", async () => {
-		const organizationId = "org-reconcile";
-		const organization = {
-			id: organizationId,
-			orgName: "Test Org",
-			ownerId: "userid",
-			userRoles: [],
-			users: [],
-			webhooks: [],
-			invitations: [],
-			networks: [
-				{
-					nwid: "nw1",
-					name: "network-one",
-					networkMembers: [
-						{
-							id: "m1",
-							nwid: "nw1",
-							authorized: true,
-							deleted: false,
-							permanentlyDeleted: false,
-						},
-					],
-				},
-			],
-		};
+	it("removes only members the controller no longer lists, with one request per network", async () => {
+		(ztController.network_members as jest.Mock).mockImplementation((_ctx, nwid) =>
+			Promise.resolve(nwid === "nw1" ? { m1: 4 } : { m3: 1 }),
+		);
 
-		// The controller no longer knows about this member - it is an orphan.
-		const notFound = new Error("Member not found");
-		// biome-ignore lint/suspicious/noExplicitAny: APIError exposes a status field
-		(notFound as any).status = 404;
-		(ztController.member_details as jest.Mock).mockRejectedValue(notFound);
-
-		const prismaMock = createPrismaMock(organization);
-		const result = await createCaller(prismaMock).org.getOrgById({ organizationId });
-
-		// Counts still come back immediately from the database.
-		expect(result.networks[0].memberCounts.display).toBe("1 (1)");
-
-		// The background reconciliation deletes the orphaned member row.
-		await flushPromises();
-		expect(prismaMock.network_members.delete).toHaveBeenCalledWith({
-			where: { id_nwid: { id: "m1", nwid: "nw1" } },
+		const prismaMock = createPrismaMock(organization, {
+			nw1: ["m1", "m2"],
+			nw2: ["m3"],
 		});
+		await createCaller(prismaMock).org.getOrgById({ organizationId });
+		await flushPromises();
+
+		expect(prismaMock.network_members.deleteMany).toHaveBeenCalledTimes(1);
+		expect(prismaMock.network_members.deleteMany).toHaveBeenCalledWith({
+			where: {
+				nwid: "nw1",
+				id: { in: ["m2"] },
+				deleted: false,
+				permanentlyDeleted: false,
+			},
+		});
+		// nw3 has no members to check
+		expect(ztController.network_members).toHaveBeenCalledTimes(2);
+		expect(ztController.member_details).not.toHaveBeenCalled();
+	});
+
+	it("deletes nothing in a network the controller cannot list, and goes on with the rest", async () => {
+		(ztController.network_members as jest.Mock).mockImplementation((_ctx, nwid) =>
+			nwid === "nw1"
+				? Promise.reject(new Error("Network or Member Not Found"))
+				: Promise.resolve({}),
+		);
+
+		const prismaMock = createPrismaMock(organization, { nw1: ["m1"], nw2: ["m3"] });
+		await createCaller(prismaMock).org.getOrgById({ organizationId });
+		await flushPromises();
+
+		expect(prismaMock.network_members.deleteMany).toHaveBeenCalledTimes(1);
+		expect(prismaMock.network_members.deleteMany).toHaveBeenCalledWith(
+			expect.objectContaining({ where: expect.objectContaining({ nwid: "nw2" }) }),
+		);
 	});
 });
 

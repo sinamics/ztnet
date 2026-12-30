@@ -69,7 +69,6 @@ export const NetworkTable = ({ tableData = [], onCreateNetwork }) => {
 		description: string;
 		nwid: string;
 		members: network_members[];
-		networkMembers: network_members[];
 		action: string;
 		memberCounts: {
 			authorized: number;
@@ -128,10 +127,9 @@ export const NetworkTable = ({ tableData = [], onCreateNetwork }) => {
 					);
 				},
 				cell: ({ row: { original } }) => {
-					if (!Array.isArray(original.networkMembers)) {
-						return <NetworkTableMemberCount count="0" />;
-					}
-					return <NetworkTableMemberCount count={original.memberCounts.display} />;
+					return (
+						<NetworkTableMemberCount count={original.memberCounts?.display ?? "0"} />
+					);
 				},
 			}),
 			columnHelper.accessor("action", {
