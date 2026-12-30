@@ -1,5 +1,6 @@
 import { createTranslator } from "next-intl";
 import en from "~/locales/en/common.json";
+import { supportedLocales } from "~/locales/lang";
 import lv from "~/locales/lv/common.json";
 
 const flatten = (node: object, path = ""): [string, string][] =>
@@ -39,14 +40,26 @@ describe("Latvian locale", () => {
 
 	it.each([
 		["private", "Jūsu tīkls tagad ir privāts"],
-		[
-			"public, please use with caution!",
-			"Jūsu tīkls tagad ir publisks. Lūdzu, izmantojiet to piesardzīgi!",
-		],
+		["public", "Jūsu tīkls tagad ir publisks. Lūdzu, izmantojiet to piesardzīgi!"],
 	])("translates the %p access type passed by the code", (authType, expected) => {
 		const t = createTranslator({ locale: "lv", messages: lv });
 		expect(t("networkById.privatePublicSwitch.accessControllMessage", { authType })).toBe(
 			expected,
 		);
+	});
+});
+
+describe("private and public network message", () => {
+	it.each(supportedLocales)("is translated as a whole in %s", (locale) => {
+		const { networkById } = jest.requireActual(`~/locales/${locale}/common.json`);
+		const t = createTranslator({ locale: "en", messages: { networkById } });
+		const text = (authType: string) =>
+			t("networkById.privatePublicSwitch.accessControllMessage", { authType });
+
+		expect(text("private")).not.toBe(text("public"));
+		if (locale !== "en") {
+			expect(text("private")).not.toContain("private");
+			expect(text("public")).not.toContain("caution");
+		}
 	});
 });

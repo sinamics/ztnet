@@ -78,7 +78,7 @@ export const NetworkMulticast = ({ central = false, organizationId }: IProp) => 
 		setState({ ...state, [e.target.name]: e.target.value });
 	};
 
-	const submitHandler = (e: React.MouseEvent<HTMLButtonElement>) => {
+	const submitHandler = (e: React.FormEvent<HTMLFormElement>) => {
 		e.preventDefault();
 
 		updateNetwork({
@@ -98,7 +98,7 @@ export const NetworkMulticast = ({ central = false, organizationId }: IProp) => 
 			<div className="collapse-title">{t("networkMulticast.Multicast")}</div>
 			<div className="collapse-content" style={{ width: "100%" }}>
 				<NetworkManageFieldset central={central}>
-					<form className="flex justify-between">
+					<form className="flex justify-between" onSubmit={submitHandler}>
 						<div className="form-control ">
 							<label className="label" htmlFor="multicastLimit">
 								<span className="label-text">
@@ -109,17 +109,15 @@ export const NetworkMulticast = ({ central = false, organizationId }: IProp) => 
 								<input
 									id="multicastLimit"
 									name="multicastLimit"
-									value={state.multicastLimit || 0}
+									value={state.multicastLimit ?? ""}
 									onChange={onChangeHandler}
 									className="input join-item input-sm input-bordered w-full"
 									placeholder={t("networkMulticast.NumberPlaceholder")}
 									type="number"
+									min={0}
+									required
 								/>
-								<button
-									type="submit"
-									onClick={submitHandler}
-									className="btn join-item btn-sm btn-active"
-								>
+								<button type="submit" className="btn join-item btn-sm btn-active">
 									{t("networkMulticast.Submit")}
 								</button>
 							</div>
@@ -163,7 +161,6 @@ export const NetworkMulticast = ({ central = false, organizationId }: IProp) => 
 								}
 							/>
 						</div>
-						<button type="submit" onClick={submitHandler} className="hidden" />
 					</form>
 				</NetworkManageFieldset>
 			</div>

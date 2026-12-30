@@ -308,7 +308,7 @@
 			"noAction": "No, conservarlo"
 		},
 		"privatePublicSwitch": {
-			"accessControllMessage": "Tu red es ahora {authType}",
+			"accessControllMessage": "{authType, select, private {Tu red es ahora privada} other {Tu red es ahora pública. ¡Úsala con precaución!}}",
 			"privateCardTitle": "Privado",
 			"privateCardContent": "Cada usuario necesita ser Autorizado por el administrador de la red.",
 			"publicCardTitle": "Público",
