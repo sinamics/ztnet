@@ -6,6 +6,7 @@ import BackupRestore from "~/pages/admin/backuprestore";
 import { useModalStore } from "~/utils/store";
 
 const restoreBackup = jest.fn();
+let mockRestored: (data: object) => void;
 
 jest.mock("~/components/layouts/layout", () => ({
 	LayoutAdminAuthenticated: ({ children }) => children,
@@ -23,7 +24,10 @@ jest.mock("~/utils/api", () => {
 				deleteBackup: mutation,
 				downloadBackup: mutation,
 				restoreBackup: {
-					useMutation: () => ({ mutate: restoreBackup, isPending: false }),
+					useMutation: ({ onSuccess }) => {
+						mockRestored = onSuccess;
+						return { mutate: restoreBackup, isPending: false };
+					},
 				},
 			},
 		},
@@ -82,5 +86,20 @@ describe("Restore from file", () => {
 
 		await waitFor(() => expect(useModalStore.getState().title).toBe("Upload Error"));
 		expect(restoreBackup).not.toHaveBeenCalled();
+	});
+
+	it("closes the last dialog with its own button", async () => {
+		render(
+			<NextIntlClientProvider locale="en" messages={enTranslation}>
+				<BackupRestore />
+			</NextIntlClientProvider>,
+		);
+		act(() => mockRestored({ restoredDatabase: false }));
+		const { content, isOpen } = useModalStore.getState();
+		expect(isOpen).toBe(true);
+
+		render(content);
+		fireEvent.click(screen.getByRole("button", { name: "Got it" }));
+		expect(useModalStore.getState().isOpen).toBe(false);
 	});
 });
