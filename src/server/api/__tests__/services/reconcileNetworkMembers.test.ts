@@ -83,6 +83,22 @@ describe("reconcileNetworkMembers — revision-delta sync", () => {
 		expect(result.map((m) => m.id).sort()).toEqual(["A", "B", "C"]);
 	});
 
+	test("keeps a device that was just added and is not on the controller yet", async () => {
+		ztMock.network_members.mockResolvedValue({});
+		dbMock.findMany
+			.mockResolvedValueOnce([
+				dbRow("OLD", { creationTime: new Date(Date.now() - 3_600_000) }),
+				dbRow("NEW", { creationTime: new Date() }),
+			])
+			.mockResolvedValueOnce([]);
+
+		await reconcileNetworkMembers(ctx, nwid);
+
+		expect(dbMock.deleteMany).toHaveBeenCalledWith({
+			where: { nwid, id: { in: ["OLD"] } },
+		});
+	});
+
 	test("fetches nothing when all revisions match (warm cache)", async () => {
 		ztMock.network_members.mockResolvedValue({ A: 1, B: 1 });
 		dbMock.findMany
