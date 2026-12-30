@@ -1448,7 +1448,8 @@ export const organizationRouter = createTRPCRouter({
 
 			try {
 				// The link in the first mail may have expired, so this one gets its own
-				const { email, role, invitedById } = orgInvite.invitation;
+				const { email, role, invitedById, token, url, expiresAt, mailSentAt } =
+					orgInvite.invitation;
 				const link = createInvitationLink({
 					email,
 					organizationId: orgInvite.organizationId,
@@ -1467,23 +1468,35 @@ export const organizationRouter = createTRPCRouter({
 					throw new Error("Organization not found.");
 				}
 
-				// Send email
-				await sendMailWithTemplate(MailTemplateKey.InviteOrganization, {
-					to: email,
-					userId: ctx.session.user.id,
-					templateData: {
-						toEmail: email,
-						fromAdmin: ctx.session.user.name,
-						fromOrganization: organization.orgName,
-						invitationLink: link.url,
-					},
-				});
-
-				// Only once the mail is out: until then the previous link stays valid
-				await ctx.prisma.invitation.update({
-					where: { id: orgInvite.invitationId },
+				// Store the link before it is mailed. Only one of two resends at the same
+				// time gets through, and none for an invitation that was just used.
+				const { count } = await ctx.prisma.invitation.updateMany({
+					where: { id: orgInvite.invitationId, token },
 					data: { ...link, mailSentAt: new Date() },
 				});
+				if (count !== 1) {
+					throw new Error("This invitation was just resent or is no longer pending.");
+				}
+
+				try {
+					await sendMailWithTemplate(MailTemplateKey.InviteOrganization, {
+						to: email,
+						userId: ctx.session.user.id,
+						templateData: {
+							toEmail: email,
+							fromAdmin: ctx.session.user.name,
+							fromOrganization: organization.orgName,
+							invitationLink: link.url,
+						},
+					});
+				} catch (error) {
+					// Nobody got the new link, so the previous one stays
+					await ctx.prisma.invitation.updateMany({
+						where: { id: orgInvite.invitationId, token: link.token },
+						data: { token, url, expiresAt, mailSentAt },
+					});
+					throw error;
+				}
 
 				return { success: true, message: "Invitation resent successfully." };
 			} catch (error) {

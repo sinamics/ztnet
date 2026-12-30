@@ -1,7 +1,6 @@
 /**
  * Resending an organization invitation mails a link that works again, also when
- * the first one has expired. The new link only replaces the old one once the
- * mail is out.
+ * the first one has expired. The old link stays when the mail cannot be sent.
  */
 jest.mock("~/utils/mail", () => ({ sendMailWithTemplate: jest.fn() }));
 jest.mock("~/utils/role", () => ({
@@ -23,8 +22,15 @@ const sendMail = sendMailWithTemplate as jest.Mock;
 const checkRole = checkUserOrganizationRole as jest.Mock;
 const HOUR = 60 * 60 * 1000;
 
+const old = {
+	token: "old-token",
+	url: "https://ztnet.example.com/old",
+	expiresAt: new Date(Date.now() - 24 * HOUR),
+	mailSentAt: new Date(Date.now() - 48 * HOUR),
+};
+
 const setup = () => {
-	const update = jest.fn().mockResolvedValue({});
+	const update = jest.fn().mockResolvedValue({ count: 1 });
 	const prisma = {
 		organizationInvitation: {
 			findFirst: jest.fn().mockResolvedValue({
@@ -32,19 +38,17 @@ const setup = () => {
 				invitationId: 7,
 				organizationId: "org-1",
 				invitation: {
-					token: "old-token",
+					...old,
 					email: "late@example.com",
 					role: "USER",
 					invitedById: "first-admin",
-					expiresAt: new Date(Date.now() - 24 * HOUR),
-					mailSentAt: new Date(Date.now() - 48 * HOUR),
 				},
 			}),
 		},
 		organization: {
 			findUnique: jest.fn().mockResolvedValue({ id: "org-1", orgName: "Acme" }),
 		},
-		invitation: { update },
+		invitation: { updateMany: update },
 	};
 	const caller = appRouter.createCaller({
 		session: { user: { id: "second-admin", name: "Admin" } } as unknown as Session,
@@ -77,7 +81,7 @@ test("mails and stores a new link that works for 24 hours", async () => {
 	await resend();
 
 	const { where, data } = update.mock.calls[0][0];
-	expect(where).toEqual({ id: 7 });
+	expect(where).toEqual({ id: 7, token: "old-token" });
 	expect(data.token).not.toBe("old-token");
 	expect(data.expiresAt.getTime()).toBeGreaterThan(Date.now() + 23 * HOUR);
 
@@ -103,7 +107,19 @@ test("keeps the previous link when the mail cannot be sent", async () => {
 	const { update, resend } = setup();
 
 	await expect(resend()).rejects.toThrow("SMTP down");
-	expect(update).not.toHaveBeenCalled();
+	const stored = update.mock.calls[0][0].data.token;
+	expect(update).toHaveBeenLastCalledWith({
+		where: { id: 7, token: stored },
+		data: old,
+	});
+});
+
+test("mails nothing when the invitation was resent or used in the meantime", async () => {
+	const { update, resend } = setup();
+	update.mockResolvedValue({ count: 0 });
+
+	await expect(resend()).rejects.toThrow("just resent or is no longer pending");
+	expect(sendMail).not.toHaveBeenCalled();
 });
 
 test("sends and stores nothing without the admin role", async () => {
