@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { createTRPCRouter, protectedProcedure } from "~/server/api/trpc";
-import { IPv4gen, getNetworkClassCIDR } from "~/utils/IPv4gen";
+import { IPv4gen, addRoutesForPools, isValidIpRange } from "~/utils/IPv4gen";
 import * as ztController from "~/utils/ztApi";
 import RuleCompiler from "~/utils/rule-compiler";
 import { sortIP } from "~/utils/sorting";
@@ -39,7 +39,6 @@ import {
 	networkProvisioningFactory,
 	removeNetworkFromController,
 } from "../services/networkService";
-import { Address4, Address6 } from "ip-address";
 import { MailTemplateKey } from "~/utils/enums";
 import { countMembersByNetwork } from "../services/memberCountService";
 import { syncNetworkRoutesOnce } from "../services/routesService";
@@ -984,17 +983,8 @@ export const networkRouter = createTRPCRouter({
 			});
 
 			// Validate the IP ranges
-			for (const ipRange of input.updateParams.ipAssignmentPools) {
-				if (
-					!(
-						(Address6.isValid(ipRange.ipRangeStart) &&
-							Address6.isValid(ipRange.ipRangeEnd)) ||
-						(Address4.isValid(ipRange.ipRangeStart) &&
-							Address4.isValid(ipRange.ipRangeEnd))
-					)
-				) {
-					return throwError("Invalid IP range provided");
-				}
+			if (!input.updateParams.ipAssignmentPools.every(isValidIpRange)) {
+				return throwError("Invalid IP range provided");
 			}
 
 			const { ipAssignmentPools } = input.updateParams;
@@ -1006,46 +996,21 @@ export const networkRouter = createTRPCRouter({
 				input.central,
 			);
 
-			/**
-			 *  getNetworkClassCIDR: Converts IP address ranges to CIDR notations.
-			 *  Accepts an array of `{ ipRangeStart, ipRangeEnd }` objects and returns an array of CIDR strings.
-			 */
-
-			const routes = getNetworkClassCIDR(
-				ipAssignmentPools as { ipRangeStart: string; ipRangeEnd: string }[],
-			);
-
-			/**
-			 * Combine the routes from the controller with the routes from the input.
-			 */
 			const currentRoutes = input.central
 				? controllerNetwork?.config?.routes
 				: controllerNetwork?.routes;
-			const combinedRoutes = [...(currentRoutes || []), ...routes];
-
-			/**
-			 * Create a map of unique routes using the target IP as the key.
-			 * This ensures that duplicate routes are not added to the network.
-			 */
-			const uniqueRoutesMap = new Map(
-				combinedRoutes.map((route) => {
-					const ip = route.target.split("/")[0];
-					return [ip, route];
-				}),
-			);
-
-			/**
-			 * Convert the map back to an array of unique routes.
-			 */
-			const uniqueRoutes = Array.from(uniqueRoutesMap.values());
+			const routes = addRoutesForPools(
+				(currentRoutes ?? []) as RoutesEntity[],
+				ipAssignmentPools as { ipRangeStart: string; ipRangeEnd: string }[],
+			) as RoutesEntity[];
 			const updateParams = input.central
 				? {
 						config: {
 							ipAssignmentPools,
-							routes: uniqueRoutes,
+							routes,
 						},
 					}
-				: { ipAssignmentPools, routes: uniqueRoutes };
+				: { ipAssignmentPools, routes };
 
 			try {
 				// Send webhook
