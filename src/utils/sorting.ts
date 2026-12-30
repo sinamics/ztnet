@@ -16,7 +16,7 @@ export const sortingMemberHex = (
 	if (numA < numB) return -1;
 	return 0;
 };
-export const hexToBigInt = (hex: string) => BigInt(`0x${hex}`);
+const hexToBigInt = (hex: string) => BigInt(`0x${hex}`);
 export const sortIP = (ip: string) => {
 	if (!ip) return BigInt(0);
 
@@ -41,37 +41,6 @@ export const sortingPhysicalIpAddress = (
 	const stripPort = (ip: string) => ip.split("/")[0];
 	const a = rowA.original?.physicalAddress;
 	const b = rowB.original?.physicalAddress;
-
-	const convertToBigInt = (value: string | string[] | undefined): bigint => {
-		if (Array.isArray(value)) {
-			return value.length ? sortIP(stripPort(value[0])) : BigInt(0);
-		}
-		return value?.length ? sortIP(stripPort(value)) : BigInt(0);
-	};
-
-	const numA = convertToBigInt(a);
-	const numB = convertToBigInt(b);
-
-	if (numA > numB) return 1;
-	if (numA < numB) return -1;
-	return 0;
-};
-export const sortingIpAddress = (
-	rowA: Row<MemberEntity>,
-	rowB: Row<MemberEntity>,
-	columnId?: string,
-): number => {
-	const stripPort = (ip: string) => ip.split("/")[0];
-	let a: string | string[] | undefined;
-	let b: string | string[] | undefined;
-
-	if (columnId) {
-		a = rowA.original[columnId] as string | string[];
-		b = rowB.original[columnId] as string | string[];
-	} else {
-		a = rowA.original.peers?.physicalAddress;
-		b = rowB.original?.peers?.physicalAddress;
-	}
 
 	const convertToBigInt = (value: string | string[] | undefined): bigint => {
 		if (Array.isArray(value)) {

@@ -103,19 +103,9 @@ export interface TagDetails {
 	default: number | null;
 }
 
-export interface TagsByName {
-	[tagName: string]: TagDetails;
-}
 export interface CapabilitiesByName {
 	[key: string]: number;
 }
-export interface Tag {
-	id: number;
-	default: number;
-	enums: TagEnums;
-	flags: Record<string, number>;
-}
-
 // Notations
 export interface NetworkMemberNotation {
 	notationId: number;

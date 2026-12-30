@@ -28,65 +28,6 @@ export function isPrivateIP(ip: string): boolean {
 }
 
 /**
- * Converts an IP address to a 32-bit unsigned integer.
- *
- * @param ip - The IP address to convert.
- * @returns The 32-bit unsigned integer representation of the IP address.
- */
-export function ip2long(ip: string) {
-	const parts = ip.split(".");
-	let res = 0;
-	res += parseInt(parts[0]) << 24;
-	res += parseInt(parts[1]) << 16;
-	res += parseInt(parts[2]) << 8;
-	res += parseInt(parts[3]);
-	return res >>> 0; // Convert to unsigned number
-}
-
-/**
- * Converts a long integer representation of an IP address to its dotted-quad notation.
- *
- * @param long - The long integer representation of the IP address.
- * @returns The IP address in dotted-quad notation.
- */
-export function long2ip(long: number) {
-	const part1 = (long & 255).toString();
-	const part2 = ((long >> 8) & 255).toString();
-	const part3 = ((long >> 16) & 255).toString();
-	const part4 = ((long >> 24) & 255).toString();
-
-	return `${part4}.${part3}.${part2}.${part1}`;
-}
-
-/**
- * Finds the next available IP address within the given IP ranges.
- *
- * @param ranges - An array of IP ranges, each containing a start and end IP address.
- * @param allAssignedIPs - An array of all assigned IP addresses.
- * @returns The next available IP address, or `null` if no IP address is available.
- */
-export function getNextIP(
-	ranges: { ipRangeStart: string; ipRangeEnd: string }[],
-	allAssignedIPs: string[],
-): string | null {
-	// For each range in the list of ranges
-	for (const range of ranges) {
-		const start = ip2long(range.ipRangeStart);
-		const end = ip2long(range.ipRangeEnd);
-
-		for (let ipLong = start; ipLong <= end; ipLong++) {
-			const ip = long2ip(ipLong);
-			if (!allAssignedIPs.includes(ip)) {
-				return ip;
-			}
-		}
-	}
-
-	// If we haven't returned by now, then there are no available IPs in the range
-	return null;
-}
-
-/**
  * Checks if a given CIDR (Classless Inter-Domain Routing) notation is valid.
  *
  * @param cidr - The CIDR notation to validate.
@@ -115,17 +56,6 @@ export function isValidCIDR(cidr: string): boolean {
  */
 export function isValidIP(ip: string): boolean {
 	return Address4.isValid(ip) || Address6.isValid(ip);
-}
-
-/**
- * Checks if a given domain is valid.
- *
- * @param domain - The domain to be validated.
- * @returns `true` if the domain is valid, `false` otherwise.
- */
-export function isValidDomain(domain: string): boolean {
-	const domainRegex = /^(?!-)[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)*\.[a-zA-Z]{2,}$/;
-	return domainRegex.test(domain);
 }
 
 /**

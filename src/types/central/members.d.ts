@@ -1,6 +1,6 @@
 import { type MemberEntity } from "../local/member";
 
-interface CentralMemberConfig {
+export interface CentralMemberConfig {
 	activeBridge: boolean;
 	address: string;
 	authorized: boolean;
@@ -24,8 +24,6 @@ interface CentralMemberConfig {
 	vProto: number;
 	ssoExempt: boolean;
 }
-
-export interface FlattenCentralMembers extends MemberEntity, CentralMemberConfig {}
 
 export interface CentralMemberEntity extends MemberEntity {
 	description: string;
