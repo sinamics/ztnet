@@ -155,6 +155,8 @@ model network_members {
   note               NetworkMemberNote?
 
   @@unique([id, nwid])
+  // The unique index above starts with the device id, it is of no use to list a network
+  @@index([nwid])
 }
 
 enum MemberConnectionStatus {
@@ -213,6 +215,9 @@ model network {
   notations          Notation[]
   routes             Routes[]
   note               NetworkNote?
+
+  @@index([authorId])
+  @@index([organizationId])
 }
 
 model Routes {
@@ -256,6 +261,7 @@ model NetworkMemberNotation {
   member     network_members @relation(fields: [nodeid], references: [nodeid], onDelete: Cascade)
 
   @@id([notationId, nodeid])
+  @@index([nodeid])
 }
 
 model NetworkMemberNote {
@@ -323,6 +329,8 @@ model Session {
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 model UserOptions {
@@ -550,6 +558,8 @@ model Messages {
   organizationId  String // Reference to the Organization model
   organization    Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   lastReadByUsers LastReadMessage[]
+
+  @@index([organizationId, createdAt])
 }
 
 model LastReadMessage {
@@ -618,6 +628,8 @@ model ActivityLog {
   organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@index([createdAt, id])
+  @@index([organizationId, createdAt])
+  @@index([performedById, createdAt])
 }
 
 // To map your data model to the database schema, you need to use the prisma migrate CLI commands:
