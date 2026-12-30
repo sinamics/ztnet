@@ -99,7 +99,7 @@ describe("Restore from file", () => {
 		expect(isOpen).toBe(true);
 
 		render(content);
-		fireEvent.click(screen.getByRole("button", { name: "Got it" }));
+		fireEvent.click(screen.getByRole("button", { name: "Got it!" }));
 		expect(useModalStore.getState().isOpen).toBe(false);
 	});
 });
