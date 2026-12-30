@@ -91,7 +91,6 @@ type IcallModal = {
 };
 
 type ModalStore = {
-	toggleModal?: () => void;
 	isOpen?: boolean;
 	disableClickOutside: boolean;
 	callModal: (IcallModal) => void;
@@ -104,30 +103,23 @@ type ModalStore = {
 	closeModal?: () => void;
 };
 
-export const useModalStore = create<ModalStore>((set, get) => ({
+const closedModal = {
 	isOpen: false,
 	description: "",
 	content: null,
 	title: "",
 	rootStyle: "",
 	showButtons: true,
+	yesAction: null,
 	disableClickOutside: false,
-	closeModal: () =>
-		set(() => ({
-			isOpen: false,
-			showButtons: true,
-			description: "",
-			content: null,
-			title: "",
-			yesAction: null,
-			rootStyle: "",
-		})),
-	toggleModal: () => set((state) => ({ isOpen: !state.isOpen })),
-	callModal: (data: IcallModal) => {
-		const { toggleModal } = get();
-		toggleModal();
-		set({ ...data });
-	},
+};
+
+export const useModalStore = create<ModalStore>((set) => ({
+	...closedModal,
+	closeModal: () => set(closedModal),
+	// Start from the defaults, so nothing from the previous modal (its confirm
+	// button above all) carries over to the next one.
+	callModal: (data: IcallModal) => set({ ...closedModal, ...data, isOpen: true }),
 }));
 
 interface Message {

@@ -31,6 +31,7 @@ import {
 	getStoredControllerOptions,
 } from "~/server/api/services/controllerOptionsService";
 import { pinnedHttpsAgent, resolveCentralApiTarget } from "~/utils/centralApiUrl";
+import { CONTROLLER_BATCH_SIZE, mapInBatches } from "~/utils/inBatches";
 import { inMemberOrder, queueDeauthorization } from "~/utils/deauthorizationQueue";
 import { Agent as HttpAgent } from "node:http";
 import type { Agent } from "node:https";
@@ -564,22 +565,15 @@ export const local_network_and_members = async (
 		const members = await network_members(ctx, nwid, false);
 
 		// Fetch member details in batches to avoid overwhelming the ZeroTier controller
-		const BATCH_SIZE = 5;
-		const memberEntries = Object.entries(members);
-		const membersArr: MemberEntity[] = [];
-
-		for (let i = 0; i < memberEntries.length; i += BATCH_SIZE) {
-			const batch = memberEntries.slice(i, i + BATCH_SIZE);
-			const batchResults = await Promise.all(
-				batch.map(async ([memberId]) => {
-					return await getData<MemberEntity>(
-						`${localControllerUrl}/controller/network/${nwid}/member/${memberId}`,
-						request,
-					);
-				}),
-			);
-			membersArr.push(...batchResults);
-		}
+		const membersArr = await mapInBatches(
+			Object.keys(members),
+			CONTROLLER_BATCH_SIZE,
+			(memberId) =>
+				getData<MemberEntity>(
+					`${localControllerUrl}/controller/network/${nwid}/member/${memberId}`,
+					request,
+				),
+		);
 
 		return {
 			network,
@@ -729,7 +723,7 @@ type memberUpdate = {
 	ctx: UserContext;
 	nwid: string;
 	memberId: string;
-	updateParams: Partial<MemberEntity> | Partial<CentralMemberConfig>;
+	updateParams: Partial<MemberEntity> | { config: Partial<CentralMemberConfig> };
 	central?: boolean;
 	/** Sends a deauthorization right away, also when others were just sent. */
 	immediate?: boolean;
