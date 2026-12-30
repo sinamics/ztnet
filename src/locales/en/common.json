@@ -308,7 +308,7 @@
 			"noAction": "No, keep it"
 		},
 		"privatePublicSwitch": {
-			"accessControllMessage": "Your network is now {authType}",
+			"accessControllMessage": "{authType, select, private {Your network is now private} other {Your network is now public, please use with caution!}}",
 			"privateCardTitle": "Private",
 			"privateCardContent": "Each user needs to be authorized by the network administrator.",
 			"publicCardTitle": "Public",

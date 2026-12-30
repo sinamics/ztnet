@@ -48,7 +48,7 @@ interface IProps {
 	orgIds: OrganizationId[];
 }
 
-const NetworkById = ({ orgIds }: IProps) => {
+const NetworkPage = ({ orgIds }: IProps) => {
 	const t = useTranslations();
 	const networkNameRef = useRef<HTMLDivElement>(null);
 
@@ -87,7 +87,7 @@ const NetworkById = ({ orgIds }: IProps) => {
 	if (errorNetwork) {
 		return (
 			<>
-				<HeadSection title={pageTitle} />
+				<HeadSection title={`${globalOptions?.siteName}`} />
 				<div className="flex flex-col items-center justify-center">
 					<h1 className="text-center text-2xl font-semibold">{errorNetwork.message}</h1>
 					<ul className="list-disc">
@@ -442,6 +442,14 @@ const NetworkById = ({ orgIds }: IProps) => {
 			</div>
 		</div>
 	);
+};
+
+// Next.js keeps the page mounted when one network leads to another (a link, or the
+// browser's back button). The key starts it afresh, so the forms never show, or
+// save, what belongs to the other network.
+const NetworkById = (props: IProps) => {
+	const { query } = useRouter();
+	return <NetworkPage key={query.id as string} {...props} />;
 };
 
 NetworkById.getLayout = function getLayout(page: ReactElement) {
