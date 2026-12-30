@@ -14,6 +14,7 @@ const BackupRestore = () => {
 	const c = useTranslations("common");
 	const fileInputRef = useRef<HTMLInputElement>(null);
 	const callModal = useModalStore((state) => state.callModal);
+	const closeModal = useModalStore((state) => state.closeModal);
 
 	const [createBackupOptions, setCreateBackupOptions] = useState({
 		includeDatabase: true,
@@ -169,7 +170,7 @@ const BackupRestore = () => {
 							<button
 								className="btn btn-primary"
 								onClick={() => {
-									callModal({ isOpen: false });
+									closeModal();
 									// Optionally refresh the page if database was restored
 									if (data.restoredDatabase) {
 										setTimeout(() => window.location.reload(), 1000);
