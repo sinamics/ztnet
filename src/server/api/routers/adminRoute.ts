@@ -27,7 +27,7 @@ import { getBackupPath } from "~/utils/backupPath";
 import { restoreDatabaseDump } from "~/utils/databaseRestore";
 import { parseDatabaseUrl } from "~/utils/databaseUrl";
 import { detectServerMajor, resolvePgDumpPath } from "~/utils/pgVersion";
-import { getNetworkClassCIDR } from "~/utils/IPv4gen";
+import { addRoutesForPools } from "~/utils/IPv4gen";
 import type { InvitationLinkType } from "~/types/invitation";
 import { MailTemplateKey } from "~/utils/enums";
 import {
@@ -635,9 +635,11 @@ export const adminRouter = createTRPCRouter({
 			for (const { network, memberCount } of details) {
 				totalMembers += memberCount;
 
-				// @ts-expect-error
-				const usedIp = getNetworkClassCIDR(network?.ipAssignmentPools);
-				if (usedIp[0]?.target) assignedIPs.add(usedIp[0]?.target);
+				const pools = (network?.ipAssignmentPools ?? []) as {
+					ipRangeStart: string;
+					ipRangeEnd: string;
+				}[];
+				for (const { target } of addRoutesForPools([], pools)) assignedIPs.add(target);
 			}
 
 			const controllerStatus = (await ztController.get_controller_status(
