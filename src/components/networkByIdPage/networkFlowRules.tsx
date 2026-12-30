@@ -34,7 +34,7 @@ export const NetworkFlowRules = ({ organizationId }: IProps) => {
 		data: defaultFlowRoute,
 		// isLoading,
 		mutate: fetchFlowRoute,
-	} = api.network.getFlowRule.useMutation();
+	} = api.network.getFlowRule.useMutation({ onError: handleApiError });
 
 	const [flowRoute, setFlowRoute] = useState(defaultFlowRoute);
 	const [ruleError, setRuleError] = useState(initialErrorState);
@@ -126,6 +126,8 @@ export const NetworkFlowRules = ({ organizationId }: IProps) => {
 					/>
 					<div className="space-x-4">
 						<button
+							// Without the saved rules, saving would replace them with nothing
+							disabled={defaultFlowRoute === undefined}
 							onClick={() =>
 								void updateFlowRoute({
 									nwid: query.id as string,

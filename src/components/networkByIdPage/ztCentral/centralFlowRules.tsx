@@ -33,7 +33,7 @@ export const CentralFlowRules = ({ central = true }: IProp) => {
 		data: defaultFlowRoute,
 		// isLoading,
 		mutate: fetchFlowRoute,
-	} = api.network.getFlowRule.useMutation();
+	} = api.network.getFlowRule.useMutation({ onError: handleApiError });
 
 	// Local state to store changes to the flow route
 	const {
