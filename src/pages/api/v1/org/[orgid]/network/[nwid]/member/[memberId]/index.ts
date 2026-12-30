@@ -190,6 +190,20 @@ export const POST_orgUpdateNetworkMember = SecuredOrganizationApiRoute(
 				databasePayload.permanentlyDeleted = false;
 			}
 
+			// Update the controller (this also creates the member on ZT if it doesn't exist).
+			// It goes first. A change that it refuses must not stay behind in the database,
+			// where nothing would correct it.
+			if (Object.keys(controllerPayload).length > 0) {
+				await ztController.member_update({
+					// @ts-expect-error
+					ctx,
+					nwid: networkId,
+					memberId: memberId,
+					// @ts-expect-error
+					updateParams: controllerPayload,
+				});
+			}
+
 			if (dbMember) {
 				// Member exists in DB, update if there are database fields to update
 				if (Object.keys(databasePayload).length > 0) {
@@ -225,8 +239,11 @@ export const POST_orgUpdateNetworkMember = SecuredOrganizationApiRoute(
 				// Member doesn't exist in DB, create it — seed the cached config fields
 				// (authorized/ipAssignments/flags) from the request so the DB-first list
 				// is correct immediately, not only after the next reconcile.
-				await ctx.prisma.network_members.create({
-					data: {
+				// A sync may have added it since the controller knows it.
+				await ctx.prisma.network_members.upsert({
+					where: { id_nwid: { id: memberId, nwid: networkId } },
+					update: databasePayload,
+					create: {
 						id: memberId,
 						address: memberId,
 						lastSeen: new Date(),
@@ -238,18 +255,6 @@ export const POST_orgUpdateNetworkMember = SecuredOrganizationApiRoute(
 						activeBridge: databasePayload.activeBridge,
 						nwid_ref: { connect: { nwid: networkId } },
 					},
-				});
-			}
-
-			// Update the controller (this also creates the member on ZT if it doesn't exist)
-			if (Object.keys(controllerPayload).length > 0) {
-				await ztController.member_update({
-					// @ts-expect-error
-					ctx,
-					nwid: networkId,
-					memberId: memberId,
-					// @ts-expect-error
-					updateParams: controllerPayload,
 				});
 			}
 
@@ -358,7 +363,12 @@ export const GET_orgNetworkMemberById = SecuredOrganizationApiRoute(
 				id: memberId,
 			});
 
-			return res.status(200).json({ ...networkAndMembers, ...controllerMemberDetails });
+			return res.status(200).json({
+				...networkAndMembers,
+				...controllerMemberDetails,
+				// The name set in ZTNET, as in the member list. The controller may have none.
+				name: networkAndMembers.name,
+			});
 		} catch (cause) {
 			return handleApiErrors(cause, res);
 		}
