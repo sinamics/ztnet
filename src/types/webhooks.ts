@@ -1,4 +1,3 @@
-import { network_members } from "@prisma/client";
 import { NetworkEntity } from "./local/network";
 import { MemberEntity } from "./local/member";
 
@@ -39,14 +38,6 @@ export interface MemberJoined extends HookBase {
 	memberId: string;
 }
 
-export interface NetworkMemberAuth extends HookBase {
-	networkId: string;
-	memberId: string;
-	userId: string;
-	userEmail: string;
-	memberMetadata: Record<string, Partial<network_members>>;
-}
-
 export interface MemberDeleted extends HookBase {
 	networkId: string;
 	userId: string;
@@ -67,14 +58,6 @@ export interface NetworkConfigChanged extends HookBase {
 	userEmail: string;
 	changes: Partial<NetworkEntity>;
 }
-export interface NetworkMemberDeauth extends HookBase {
-	networkId: string;
-	memberId: string;
-	userId: string;
-	userEmail: string;
-	memberMetadata: Record<string, Partial<network_members>>;
-}
-
 export interface NetworkDeleted extends HookBase {
 	networkId: string;
 	userId: string;

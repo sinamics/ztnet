@@ -178,5 +178,3 @@ const EditableCell: React.FC<EditableCellProps> = ({
 		/>
 	);
 };
-
-export default useEditableColumn;

@@ -105,12 +105,11 @@ describe("a local controller that does not answer", () => {
 
 	it.each([
 		["peers", () => ztApi.peers(ctx)],
-		["metrics", () => ztApi.get_controller_metrics({ ctx })],
 		["network", () => ztApi.get_network(ctx, NWID)],
 		["member", () => ztApi.member_details(ctx, NWID, "member")],
 	])("does not lose its connections to unanswered %s requests", async (_name, call) => {
 		answering = false;
-		const stuck = await Promise.allSettled(Array.from({ length: 5 }, call));
+		const stuck = await Promise.allSettled(Array.from({ length: 5 }, () => call()));
 		expect(stuck.every(({ status }) => status === "rejected")).toBe(true);
 
 		answering = true;

@@ -51,14 +51,6 @@ export const MEMBER_NOTES_EDIT_ROLE: Role = Role.USER;
 export const REMOVE_PERMANENTLY_DELETED_ROLE: Role = Role.ADMIN;
 
 export const networkMemberRouter = createTRPCRouter({
-	getAll: protectedProcedure.query(async ({ ctx }) => {
-		const networks = await ctx.prisma.network.findMany({
-			where: {
-				authorId: ctx.session.user.id,
-			},
-		});
-		return networks;
-	}),
 	getMemberById: protectedProcedure
 		.input(
 			z.object({
