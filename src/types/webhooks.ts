@@ -1,4 +1,3 @@
-import { network_members } from "@prisma/client";
 import { NetworkEntity } from "./local/network";
 import { MemberEntity } from "./local/member";
 

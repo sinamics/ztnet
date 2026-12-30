@@ -1,7 +1,6 @@
 import { serialize } from "cookie";
 import { GetServerSidePropsContext } from "next";
 import UAParser from "ua-parser-js";
-import { prisma } from "~/server/db";
 
 export const DEVICE_SALT_COOKIE_NAME = "next-auth.did-token";
 export interface ParsedUA {

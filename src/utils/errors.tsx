@@ -1,10 +1,8 @@
 import { TRPCError } from "@trpc/server";
 import { getHTTPStatusCodeFromError } from "@trpc/server/http";
 import { NextApiResponse } from "next";
-import toast from "react-hot-toast";
 import { ZodError } from "zod";
 import { APIError } from "~/server/helpers/errorHandler";
-import { ErrorData } from "~/types/errorHandling";
 
 interface FieldErrors {
 	[field: string]: string[];
