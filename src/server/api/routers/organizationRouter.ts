@@ -66,6 +66,31 @@ const INVITE_MAIL_LIMIT =
 	Number.parseInt(process.env.RATE_LIMIT_MAX_REQUESTS || "60", 10) || 60;
 const INVITE_MAIL_TOKEN = (userId: string) => `ORG_INVITE_MAIL:${userId}`;
 
+const INVITATION_LIFETIME_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * A new invitation link that works for 24 hours. The expiry is part of the
+ * token, so an existing link cannot be made to work longer.
+ */
+const createInvitationLink = (invitation: {
+	email: string;
+	organizationId: string;
+	role: Role;
+	invitedById: string;
+}) => {
+	const expiresAt = new Date(Date.now() + INVITATION_LIFETIME_MS);
+	const token = encrypt(
+		JSON.stringify({ ...invitation, expiresAt: expiresAt.getTime() }),
+		generateInstanceSecret(ORG_INVITE_TOKEN_SECRET),
+	);
+	const baseUrl = process.env.NEXTAUTH_URL.replace(/\/$/, "");
+	return {
+		token,
+		url: `${baseUrl}/locale-redirect?organizationInvite=${token}`,
+		expiresAt,
+	};
+};
+
 // Tracks in-flight background reconciliations per organization so that opening
 // the org page repeatedly does not pile up overlapping controller syncs.
 const orgReconcileInFlight = new Set<string>();
@@ -1422,8 +1447,14 @@ export const organizationRouter = createTRPCRouter({
 			}
 
 			try {
-				// create invitation link
-				const invitationLink = `${process.env.NEXTAUTH_URL}/locale-redirect?organizationInvite=${orgInvite.invitation.token}`;
+				// The link in the first mail may have expired, so this one gets its own
+				const { email, role, invitedById } = orgInvite.invitation;
+				const link = createInvitationLink({
+					email,
+					organizationId: orgInvite.organizationId,
+					role,
+					invitedById,
+				});
 
 				// get organization name
 				const organization = await ctx.prisma.organization.findUnique({
@@ -1438,20 +1469,20 @@ export const organizationRouter = createTRPCRouter({
 
 				// Send email
 				await sendMailWithTemplate(MailTemplateKey.InviteOrganization, {
-					to: orgInvite.invitation.email,
+					to: email,
 					userId: ctx.session.user.id,
 					templateData: {
-						toEmail: orgInvite.invitation.email,
+						toEmail: email,
 						fromAdmin: ctx.session.user.name,
 						fromOrganization: organization.orgName,
-						invitationLink: invitationLink,
+						invitationLink: link.url,
 					},
 				});
 
-				// Update mailSentAt
+				// Only once the mail is out: until then the previous link stays valid
 				await ctx.prisma.invitation.update({
 					where: { id: orgInvite.invitationId },
-					data: { mailSentAt: new Date() },
+					data: { ...link, mailSentAt: new Date() },
 				});
 
 				return { success: true, message: "Invitation resent successfully." };
@@ -1545,27 +1576,12 @@ export const organizationRouter = createTRPCRouter({
 			}
 
 			try {
-				const tokenPayload = {
-					email: email,
-					organizationId: organizationId,
-					role: role,
+				const link = createInvitationLink({
+					email,
+					organizationId,
+					role,
 					invitedById: ctx.session.user.id,
-					expiresAt: Date.now() + 86400000, // Current time + 24 hour
-				};
-
-				// Encrypt the payload
-				const secret = generateInstanceSecret(ORG_INVITE_TOKEN_SECRET); // Use SMTP_SECRET or any other relevant context
-				const encryptedToken = encrypt(JSON.stringify(tokenPayload), secret);
-
-				function normalizeBaseUrl(baseUrl: string) {
-					// Ensure there's no trailing slash
-					return baseUrl.endsWith("/") ? baseUrl.slice(0, -1) : baseUrl;
-				}
-
-				// create invitation link
-				const invitationLink = `${normalizeBaseUrl(
-					process.env.NEXTAUTH_URL,
-				)}/locale-redirect?organizationInvite=${encryptedToken}`;
+				});
 
 				// get organization name
 				const organization = await ctx.prisma.organization.findUnique({
@@ -1595,19 +1611,17 @@ export const organizationRouter = createTRPCRouter({
 						toEmail: email,
 						fromAdmin: ctx.session.user.name,
 						fromOrganization: organization.orgName,
-						invitationLink,
+						invitationLink: link.url,
 					},
 				});
 
 				// Store the token in the database
 				await ctx.prisma.invitation.create({
 					data: {
-						token: encryptedToken,
+						...link,
 						email: email,
-						url: invitationLink,
 						timesCanUse: 1,
 						invitedById: ctx.session.user.id,
-						expiresAt: new Date(tokenPayload.expiresAt),
 						mailSentAt: new Date(),
 						role: role,
 						organizations: {
@@ -1618,7 +1632,7 @@ export const organizationRouter = createTRPCRouter({
 					},
 				});
 
-				return { invitationLink, encryptedToken };
+				return { invitationLink: link.url, encryptedToken: link.token };
 			} catch (error) {
 				return throwError(error.message);
 			}
