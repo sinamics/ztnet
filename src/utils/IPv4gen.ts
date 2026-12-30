@@ -1,3 +1,5 @@
+import { Address4, Address6 } from "ip-address";
+
 const cidrOptions = [
 	"10.121.15.0/24",
 	"10.121.16.0/24",
@@ -93,46 +95,81 @@ function int32toIPv4String(int32: number) {
 	return ipv4;
 }
 
-export const getNetworkClassCIDR = (
-	ipRanges: { ipRangeStart: string; ipRangeEnd: string }[],
-): { target: string; via: null }[] => {
-	const result: { target: string; via: null }[] = [];
+interface IpRange {
+	ipRangeStart: string;
+	ipRangeEnd: string;
+}
 
-	const ipToBinary = (ip: string): string =>
-		ip
-			.split(".")
-			.map((octet) => parseInt(octet, 10).toString(2).padStart(8, "0"))
-			.join("");
+interface Route {
+	target?: string;
+	via?: string | null;
+}
 
-	const binaryToIp = (binary: string): string =>
-		binary
-			.match(/.{1,8}/g)
-			?.map((bin) => parseInt(bin, 2).toString(10))
-			.join(".") ?? "";
+const parseIp = (ip: string) => (ip.includes(":") ? new Address6(ip) : new Address4(ip));
 
-	const countCommonBits = (start: string, end: string): number => {
-		for (let i = 0; i < start.length; i++) {
-			if (start[i] !== end[i]) return i;
-		}
-		return start.length;
-	};
+const isInSubnet = (
+	address: Address4 | Address6,
+	subnet: Address4 | Address6,
+): boolean => {
+	if (address instanceof Address4 && subnet instanceof Address4) {
+		return address.isInSubnet(subnet);
+	}
+	if (address instanceof Address6 && subnet instanceof Address6) {
+		return address.isInSubnet(subnet);
+	}
+	return false;
+};
 
-	const ipToNumber = (ip: string): number =>
-		ip.split(".").reduce((acc, octet) => (acc << 8) + parseInt(octet, 10), 0);
+/** True when the range has two addresses of the same kind in the right order. */
+export const isValidIpRange = ({ ipRangeStart, ipRangeEnd }: IpRange): boolean => {
+	const isIpv4 = Address4.isValid(ipRangeStart) && Address4.isValid(ipRangeEnd);
+	const isIpv6 = Address6.isValid(ipRangeStart) && Address6.isValid(ipRangeEnd);
+	if (!isIpv4 && !isIpv6) return false;
+	return parseIp(ipRangeStart).bigInt() <= parseIp(ipRangeEnd).bigInt();
+};
 
-	for (const range of ipRanges) {
-		if (ipToNumber(range.ipRangeStart) >= ipToNumber(range.ipRangeEnd)) {
-			continue;
-		}
+/** The smallest network that holds the whole range, e.g. "10.0.0.0/24". */
+const getRangeCidr = ({ ipRangeStart, ipRangeEnd }: IpRange): string => {
+	const start = parseIp(ipRangeStart);
+	const bits = start instanceof Address4 ? 32 : 128;
+	const difference = start.bigInt() ^ parseIp(ipRangeEnd).bigInt();
+	const prefix = difference === BigInt(0) ? bits : bits - difference.toString(2).length;
+	return `${parseIp(`${start.addressMinusSuffix}/${prefix}`).startAddress().correctForm()}/${prefix}`;
+};
 
-		const binaryStart = ipToBinary(range.ipRangeStart);
-		const binaryEnd = ipToBinary(range.ipRangeEnd);
-		const commonBits = countCommonBits(binaryStart, binaryEnd);
-		const networkBinary = binaryStart.substring(0, commonBits).padEnd(32, "0");
-		const networkIp = binaryToIp(networkBinary);
-		const cidr = `${networkIp}/${commonBits}`;
-		result.push({ target: cidr, via: null });
+/**
+ * Devices only get an address from a pool that lies in a managed route without a
+ * gateway. Adds the routes that are missing for that, and keeps the existing ones.
+ */
+export const addRoutesForPools = <T extends Route>(
+	currentRoutes: T[],
+	pools: IpRange[],
+): (T | Route)[] => {
+	const routes: (T | Route)[] = [...currentRoutes];
+
+	for (const pool of pools) {
+		// One address says nothing about the size of its network
+		if (pool.ipRangeStart === pool.ipRangeEnd) continue;
+
+		const target = getRangeCidr(pool);
+		// That would be a route for all addresses
+		if (target.endsWith("/0")) continue;
+
+		const needed = parseIp(target);
+		const isCovered = routes.some(
+			(route) =>
+				route.target === target ||
+				(!route.via && isInSubnet(needed, parseIp(route.target))),
+		);
+		if (isCovered) continue;
+
+		// A pool that outgrew its network makes that route wider
+		const narrower = routes.findIndex(
+			(route) => !route.via && route.target.split("/")[0] === needed.addressMinusSuffix,
+		);
+		if (narrower === -1) routes.push({ target, via: null });
+		else routes[narrower] = { target, via: null };
 	}
 
-	return result;
+	return routes;
 };

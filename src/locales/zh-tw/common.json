@@ -22,7 +22,6 @@
 		"Checking": "正在檢查..."
 	},
 	"commonButtons": {
-		"confirm": "確認",
 		"add": "新增",
 		"change": "修改",
 		"create": "建立",
@@ -30,7 +29,6 @@
 		"cancel": "取消",
 		"delete": "刪除",
 		"remove": "移除",
-		"update": "更新",
 		"close": "關閉",
 		"stash": "隱藏",
 		"yes": "是",
@@ -42,11 +40,8 @@
 		"moveNetworkToOrganization": "將網路移至組織",
 		"leaveOrganization": "離開組織",
 		"inviteUser": "邀請使用者",
-		"meta": "元資料",
-		"users": "使用者",
 		"kickUser": "踢出使用者",
 		"deleteOrganization": "刪除組織",
-		"userActions": "使用者操作",
 		"addWebhooks": "新增 Webhooks",
 		"options": "選項",
 		"notes": "備註",
@@ -58,7 +53,6 @@
 		"next": "下一步",
 		"back": "返回",
 		"notification": "通知",
-		"changeTemplate": "更改範本",
 		"reset": "重設",
 		"saveChanges": "儲存變更",
 		"selectAll": "全選",
@@ -104,13 +98,11 @@
 				"userOffline": "使用者離線",
 				"userOnline": "使用者線上"
 			},
-			"status": "狀態",
 			"personName": "姓名",
 			"notations": "標註"
 		},
 		"search": {
-			"networkSearchPlaceholder": "搜尋網路",
-			"searchUserPlaceholder": "搜尋使用者"
+			"networkSearchPlaceholder": "搜尋網路"
 		},
 		"tableFooter": {
 			"show": "顯示",
@@ -205,8 +197,7 @@
 		},
 		"forgotReset": {
 			"forgotPasswordTitle": "重設密碼",
-			"forgotPasswordMessage": "請輸入您的新密碼",
-			"backToLogin": "返回登入"
+			"forgotPasswordMessage": "請輸入您的新密碼"
 		},
 		"mfaRecovery": {
 			"mfaRecoveryTitle": "2FA恢復",
@@ -215,8 +206,7 @@
 		},
 		"mfaRecoveryReset": {
 			"mfaRecoveryResetTitle": "2FA恢復",
-			"mfaRecoveryResetMessage": "請輸入您的憑證和恢復代碼",
-			"backToLogin": "返回登錄"
+			"mfaRecoveryResetMessage": "請輸入您的憑證和恢復代碼"
 		},
 		"emailVerification": {
 			"emailVerified": "電子郵件已驗證",
@@ -228,8 +218,6 @@
 		"passwordChangeRequired": {
 			"title": "需要更改密碼",
 			"description": "出於安全考慮，您必須在訪問應用程式之前更改密碼。",
-			"formTitle": "更改您的密碼",
-			"submitButton": "更新密碼",
 			"successMessage": "密碼更新成功！正在重定向...",
 			"updatingTitle": "正在更新密碼",
 			"updatingDescription": "請稍候，我們正在更新您的密碼並刷新您的會話。",
@@ -249,9 +237,7 @@
 		}
 	},
 	"networks": {
-		"loading": "載入中",
 		"title": "網路",
-		"description": "VPN網路",
 		"unlinkedNetworks": {
 			"title": "有{amount}個未分配的網絡註冊在控制器上。",
 			"navigate": "前往控制器"
@@ -261,7 +247,6 @@
 		"networkActionModal": {
 			"modalTitle": "網路操作 <span>{networkName}</span>",
 			"moveNetwork": {
-				"title": "移動網路",
 				"description": "您可以在組織的URL中找到ID。",
 				"warningText": "<strong>警告：</strong>轉移網路將把網路及其成員移至所選組織。此操作不可逆轉，也無法復原。在進行之前，請仔細確認組織的ID。<br></br>另外，請確保您有權將網路轉移到目標組織的寫入權限。"
 			},
@@ -296,24 +281,17 @@
 			"installZerotier": "安裝 ZeroTier",
 			"joinNetwork": "加入網路"
 		},
-		"networkMembersAlert": {
-			"message": "加入這個網路 ID，裝置會自動顯示"
-		},
-		"viewStashedMembers": "查看儲存的成員",
 		"networkActions": "網路操作",
 		"deleteNetwork": {
 			"title": "刪除網路 {networkName}",
-			"description": "你確定要刪除這個網路嗎？這個操作無法復原，所有成員將從這個網路中刪除",
-			"yesAction": "是的，刪除它",
-			"noAction": "不，保留它"
+			"description": "你確定要刪除這個網路嗎？這個操作無法復原，所有成員將從這個網路中刪除"
 		},
 		"privatePublicSwitch": {
-			"accessControllMessage": "你的網路現在是 {authType}",
+			"accessControllMessage": "{authType, select, private {你的網路現在是私人的} other {你的網路現在是公開的,請謹慎使用!}}",
 			"privateCardTitle": "私人",
 			"privateCardContent": "每個使用者都需要網路管理員的授權。",
 			"publicCardTitle": "公開",
-			"publicCardContent": "所有使用者都可以無需授權就可以連接到這個網路",
-			"loading": "載入中"
+			"publicCardContent": "所有使用者都可以無需授權就可以連接到這個網路"
 		},
 		"networkIpAssignments": {
 			"header": "IP 分配",
@@ -324,9 +302,7 @@
 			},
 			"ipv6": {
 				"rfc4193Label": "ZeroTier RFC4193 (/128 對於每一台裝置)",
-				"plane6Label": "ZeroTier 6PLANE (/80 可路由對於每一台裝置)",
-				"rfc4193Updated": "rfc4193 已更新",
-				"plane6Updated": "6plane 已更新"
+				"plane6Label": "ZeroTier 6PLANE (/80 可路由對於每一台裝置)"
 			},
 			"ipv4": {
 				"duplicateIpNotification": {
@@ -381,9 +357,7 @@
 			"destinationPlaceholder": "目的地",
 			"viaPlaceholder": "經由",
 			"notesPlaceholder": "點擊添加備註",
-			"destinationInputLabel": "目的地",
 			"destinationInputDescription": "請以CIDR表示法輸入目的地網路位址",
-			"viaInputLabel": "經由",
 			"viaInputDescription": "輸入下一跳的經由IP位址。留空以指向本地LAN"
 		},
 		"networkDns": {
@@ -405,7 +379,6 @@
 			"MulticastUpdatedSuccessfully": "多播更新成功"
 		},
 		"networkMembersTable": {
-			"searchPlaceholder": "搜尋任何東西...",
 			"optionModalTitle": "成員選項",
 			"notesModalTitle": "成員備註",
 			"notesPlaceholder": "新增關於此成員的備註(裝置詳情、位置、聯絡人等)",
@@ -418,14 +391,6 @@
 			"toggles": {
 				"showExtendedView": "擴展視圖",
 				"hideExtendedView": "緊湊視圖"
-			},
-			"toastMessages": {
-				"memberNameUpdated": "成員名稱更新成功"
-			},
-			"unauthorizedRowMessage": "未經授權的訪問",
-			"tableFooter": {
-				"RowsPerPage": "每頁行數",
-				"Of": "的"
 			},
 			"search": {
 				"placeholder": "搜尋任何東西..."
@@ -463,40 +428,24 @@
 			"labelText": "電子郵件邀請說明",
 			"placeholder": "ztnet@example.com",
 			"buttonText": "邀請",
-			"loadingText": "載入中...",
-			"successMessage": "成功！邀請郵件已送出至 {email}",
-			"errorMessage": {
-				"unknownError": "發生未知錯誤"
-			}
+			"successMessage": "成功！邀請郵件已送出至 {email}"
 		},
 		"addMemberById": {
 			"labelText": "手動新增成員。可用於取消刪除成員。",
 			"memberIdInput": "成員 ID",
 			"placeholder": "10位十六進位數",
-			"submitButton": "新增",
-			"error": {
-				"unknown": "發生未知錯誤"
-			}
+			"submitButton": "新增"
 		},
 		"memberOptionModal": {
 			"header": {
 				"created": "建立時間"
 			},
-			"loading": {
-				"text": "載入中..."
-			},
 			"handleSumbit": {
-				"errorAssigned": "IP {target} 已分配",
-				"errorNotValidIp": "IP {target} 不是有效的IP地址"
+				"errorAssigned": "IP {target} 已分配"
 			},
 			"ipAssignment": {
 				"header": "IP分配",
 				"description": "為此成員新增或刪除IP地址。"
-			},
-			"memberDescription": {
-				"header": "描述",
-				"description": "新增描述以幫助識別此成員",
-				"placeholder": "成員描述..."
 			},
 			"deleteIpAssignment": {
 				"title": "刪除IP分配"
@@ -673,7 +622,6 @@
 			"maxCharacters": "最多 {count} 個字元"
 		},
 		"mail": {
-			"mailSMTP": "郵件SMTP",
 			"senderSettings": "寄件人設定",
 			"smtpServer": "SMTP伺服器",
 			"authentication": "身分驗證",
@@ -718,9 +666,6 @@
 			"caCertificateNeedsIssuer": "未包含簽發此憑證的 CA 或其上層 CA。請新增該憑證，除非您的郵件伺服器會傳送它。",
 			"caCertificateHostMismatch": "SMTP 主機 {host} 未列於此憑證中，因此傳送將會失敗。請使用憑證中列出的主機名稱或 IP 位址。",
 			"caCertificateHostMismatchPossible": "如果這是郵件伺服器自己的憑證，傳送將會失敗：它未列出 SMTP 主機 {host}。如果這是簽署伺服器憑證的 CA，可以忽略此提示。",
-			"useSSL": "使用SSL",
-			"smtpRequireTLS": "驗證SSL憑證",
-			"smtpRequireTLSDescription": "強制要求有效的SSL/TLS憑證。僅在使用自行簽署憑證時停用。",
 			"inviteUserTemplate": "邀請使用者模板",
 			"emailVerificationTemplate": "電子郵件驗證模板",
 			"forgotPasswordTemplate": "忘記密碼模板",
@@ -835,13 +780,6 @@
 						"nameNotEqual": "您輸入的使用者名稱與使用者的名稱不同。"
 					}
 				},
-				"roleDescriptions": {
-					"admin": "作為管理員，此使用者將擁有完全的權限，包括訪問管理面板的權限。",
-					"user": "如果設定為使用者，此使用者將只擁有有限的權限，並且不能訪問管理面板。"
-				},
-				"changeRoleModal": {
-					"title": "修改{name}的角色"
-				},
 				"toastMessages": {
 					"roleChangeSuccess": "角色成功修改",
 					"errorOccurred": "發生未知錯誤"
@@ -897,10 +835,6 @@
 						"enabled": "已啟用",
 						"notEnabled": "未啟用",
 						"oauthOnly": "僅 OAuth"
-					},
-					"headers": {
-						"created": "建立時間",
-						"expires": "過期時間"
 					},
 					"values": {
 						"never": "永不"
@@ -999,14 +933,9 @@
 				"downloadPlanetUrl": "api/planet",
 				"generatePrivateRootLabel": "生成私有根",
 				"generatePrivateRootPlaceholder": "為您的控制器新增私有根",
-				"commentDescription": "為此行星(Planet)新增註釋（可選）",
-				"commentPlaceholder": "輸入註釋",
-				"identityDescription": "身份（可選）。預設值是當前 identity.public 的內容",
 				"endpointsDescription": "輸入您控制器的外部 IP 地址。對於多個地址，請使用逗號分隔的格式（IP/埠）。例如：'84.17.53.155/9993,2a02:6ea0:d405::/9993'。如果您希望本地網路外的節點連接，請確保這些地址可以全球訪問。",
-				"endpointsPlaceholder": "外部 IP/9993",
 				"plRecommend": "自動生成ID",
 				"birthLabel": "出生 (plBirth)",
-				"birthPlaceholder": "輸入出生日期",
 				"idLabel": "身份 (plID)",
 				"idPlaceholder": "輸入ID",
 				"buttons": {
@@ -1053,7 +982,6 @@
 					}
 				},
 				"deleteOrganizationModal": {
-					"title": "刪除組織",
 					"description": "你確定要刪除這個組織嗎？",
 					"description2": "此操作將永久刪除該組織及其所有網路、成員和相關資料。此操作無法復原。",
 					"confirmation": "請確認你想繼續刪除組織。",
@@ -1069,9 +997,7 @@
 				"owner": "擁有者：",
 				"ownerDeleted": "已刪除的使用者",
 				"description": "描述：",
-				"numberOfMembers": "成員數量：",
-				"pendingInvitations": "待處理的邀請：",
-				"activeWebhooks": "活躍的 Webhooks:"
+				"numberOfMembers": "成員數量："
 			},
 			"quotas": {
 				"title": "組織配額",
@@ -1092,7 +1018,6 @@
 			}
 		},
 		"backupRestore": {
-			"title": "備份與還原",
 			"description": "此部分允許您建立伺服器的備份。您可以選擇在備份中包含資料庫和/或ZeroTier設定。備份將以指定的名稱儲存，並可在建立後立即下載。",
 			"createBackup": {
 				"sectionTitle": "建立備份",
@@ -1136,7 +1061,6 @@
 				"selectedFile": "已選擇檔案：{fileName} ({size})",
 				"restoreButton": "從檔案還原",
 				"processingButton": "正在處理...",
-				"restoringButton": "正在還原...",
 				"uploadSuccessToast": "備份上傳成功",
 				"restoreSuccessToast": "還原成功完成。請重新啟動應用程式。",
 				"invalidFileModal": {
@@ -1217,8 +1141,7 @@
 		"tabs": {
 			"account": "帳戶",
 			"network": "網路",
-			"notification": "通知",
-			"user": "使用者"
+			"notification": "通知"
 		},
 		"account": {
 			"accountSettings": {
@@ -1226,16 +1149,11 @@
 				"nameLabel": "姓名",
 				"emailLabel": "電子郵件",
 				"verifiedBadge": "已驗證",
-				"notVerifiedBadge": "未驗證",
 				"passwordLabel": "密碼",
 				"currentPasswordPlaceholder": "當前密碼",
 				"newPasswordPlaceholder": "新密碼",
 				"repeatNewPasswordPlaceholder": "重複新密碼",
 				"role": "角色",
-				"passwordChangeRequired": {
-					"title": "需要更改密碼",
-					"description": "您必須在訪問應用程式的其他部分之前更改密碼。請在下面的安全部分更新您的密碼。"
-				},
 				"verificationSent": "請查看電子郵件中的驗證連結",
 				"notVerifiedResend": "未驗證，點擊重新傳送",
 				"security": "安全性",
@@ -1284,10 +1202,7 @@
 			},
 			"userDevices": {
 				"connectedDevices": "已連接裝置",
-				"logoutAll": "全部登出",
-				"accessDenied": "拒絕存取",
 				"noDevicesFound": "未找到裝置。",
-				"activeNow": "目前使用中",
 				"currentDevice": "當前裝置",
 				"logout": "登出"
 			},
@@ -1324,8 +1239,7 @@
 					}
 				},
 				"buttons": {
-					"submitToken": "生成Token",
-					"cancle": "刪除Token"
+					"submitToken": "生成Token"
 				},
 				"response": {
 					"title": "點擊Token以複製",
@@ -1396,10 +1310,6 @@
 		"errors": {
 			"getOrgError": "聯繫組織管理員以確保你擁有適當的權限"
 		},
-		"loading": "載入中...",
-		"organizationDashboard": {
-			"header": "組織儀表板"
-		},
 		"membersSection": {
 			"title": "成員",
 			"editUser": "編輯使用者",
@@ -1432,7 +1342,6 @@
 			"description": "離開此組織後，您將從與其相關的所有網路和組織中移除。此操作無法復原。"
 		},
 		"chatSidebar": {
-			"toggleChatLabel": "訊息",
 			"chatHeader": "組織訊息",
 			"chatInfo": "組織內的每個人都能看到你的訊息。",
 			"messageInputPlaceholder": "輸入訊息...",
@@ -1446,11 +1355,6 @@
 		},
 		"settings": {
 			"invitation": {
-				"title": "團隊擴展：邀請新成員",
-				"description": "邀請更多人加入您的團隊！您可以通過電子郵件發送邀請，也可以找到並添加已經使用平台的人。 <br></br> 這樣可以讓您的團隊更容易地擴展並包括更多成員。",
-				"pendingInvitations": {
-					"title": "待處理邀請"
-				},
 				"inviteByEmail": {
 					"title": "通過電子郵件邀請",
 					"description": "受邀用戶如果當前不是應用程式的成員，將需要通過邀請電子郵件中提供的鏈接註冊。鏈接有效期為 24 小時。",
@@ -1489,10 +1393,6 @@
 				}
 			},
 			"notifications": {
-				"adminNotifications": {
-					"title": "管理員通知",
-					"description": "配置組織管理員何時應收到重要事件的通知。這些通知有助於讓管理員了解組織內的變化和活動。"
-				},
 				"nodeEvents": {
 					"title": "節點事件",
 					"nodeAdded": {
@@ -1561,11 +1461,8 @@
 			}
 		},
 		"webhook": {
-			"title": "組織 Webhooks",
 			"description": "通過我們的 webhook 整合增強您的組織，為關鍵事件提供即時通知。<br></br>通過即時更新直接輸送到您的系統中，保持領先，確保無縫的工作流程和立即的響應能力。",
 			"createWebhook": {
-				"editWebhookTitle": "編輯 Webhook",
-				"createWebhookTitle": "為組織創建 Webhook <span>{organization}</span>",
 				"webhookName": "Webhook 名稱",
 				"webhookNameDescription": "此欄位用於輸入 webhook 的名稱。名稱用於標識 webhook，應該足夠描述性以將其與其他 webhooks 區分開來。",
 				"selectWebhookActions": "選擇 webhook 動作",
@@ -1574,7 +1471,6 @@
 				"webhookUrlDescription": "此欄位用於輸入 webhook 將發送數據的 URL。它必須是一個有效且可訪問的 URL 終點，能夠接收和處理來自 webhook 的數據。"
 			},
 			"listWebhooks": {
-				"activeWebhooks": "活躍的 Webhooks",
 				"description": "描述",
 				"url": "網址",
 				"lastDelivery": "最後送達",

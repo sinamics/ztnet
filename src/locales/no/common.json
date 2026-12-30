@@ -22,14 +22,12 @@
 		"Checking": "Sjekker..."
 	},
 	"commonButtons": {
-		"confirm": "Bekreft",
 		"add": "Legg til",
 		"change": "Endre",
 		"create": "Opprett",
 		"submit": "Send inn",
 		"cancel": "Avbryt",
 		"delete": "Slett",
-		"update": "Oppdater",
 		"remove": "Fjern",
 		"close": "Lukk",
 		"stash": "Stash",
@@ -42,11 +40,8 @@
 		"moveNetworkToOrganization": "Flytt nettverk til organisasjon",
 		"leaveOrganization": "Forlat Organisasjon",
 		"inviteUser": "Inviter Bruker",
-		"meta": "Meta",
-		"users": "Brukere",
 		"kickUser": "Spark Bruker",
 		"deleteOrganization": "Slett Organisasjon",
-		"userActions": "Brukerhandlinger",
 		"addWebhooks": "Legg til Webhooks",
 		"options": "Alternativer",
 		"notes": "Notater",
@@ -58,7 +53,6 @@
 		"next": "Neste",
 		"back": "Tilbake",
 		"notification": "Varsler",
-		"changeTemplate": "Endre Mal",
 		"reset": "Tilbakestill",
 		"saveChanges": "Lagre endringer",
 		"selectAll": "Velg alle",
@@ -104,13 +98,11 @@
 				"userOffline": "Brukeren er frakoblet",
 				"userOnline": "Brukeren er pålogget"
 			},
-			"status": "Status",
 			"personName": "Navn",
 			"notations": "Merknader"
 		},
 		"search": {
-			"networkSearchPlaceholder": "Søk etter et nettverk",
-			"searchUserPlaceholder": "Søk etter en bruker"
+			"networkSearchPlaceholder": "Søk etter et nettverk"
 		},
 		"tableFooter": {
 			"show": "Vis",
@@ -205,8 +197,7 @@
 		},
 		"forgotReset": {
 			"forgotPasswordTitle": "Tilbakestill Passord",
-			"forgotPasswordMessage": "Vennligst skriv inn ditt nye passord",
-			"backToLogin": "Tilbake til Innlogging"
+			"forgotPasswordMessage": "Vennligst skriv inn ditt nye passord"
 		},
 		"mfaRecovery": {
 			"mfaRecoveryTitle": "Gjenoppretting av 2FA",
@@ -215,8 +206,7 @@
 		},
 		"mfaRecoveryReset": {
 			"mfaRecoveryResetTitle": "Gjenoppretting av 2FA",
-			"mfaRecoveryResetMessage": "Vennligst skriv inn dine legitimasjonsbeskrivelser og gjenopprettingskode",
-			"backToLogin": "Tilbake til innlogging"
+			"mfaRecoveryResetMessage": "Vennligst skriv inn dine legitimasjonsbeskrivelser og gjenopprettingskode"
 		},
 		"emailVerification": {
 			"emailVerified": "E-post bekreftet",
@@ -228,8 +218,6 @@
 		"passwordChangeRequired": {
 			"title": "Passordendring påkrevd",
 			"description": "Av sikkerhetsgrunner må du endre passordet ditt før du får tilgang til applikasjonen.",
-			"formTitle": "Endre passordet ditt",
-			"submitButton": "Oppdater passord",
 			"successMessage": "Passord oppdatert vellykket! Omdirigerer...",
 			"updatingTitle": "Oppdaterer passord",
 			"updatingDescription": "Vennligst vent mens vi oppdaterer passordet ditt og oppdaterer økten din.",
@@ -249,9 +237,7 @@
 		}
 	},
 	"networks": {
-		"loading": "Laster",
 		"title": "Nettverk",
-		"description": "VPN-nettverk",
 		"unlinkedNetworks": {
 			"title": "Det er {amount} ufordelt nettverk registrert med kontrolleren.",
 			"navigate": "Gå til Kontroller"
@@ -261,7 +247,6 @@
 		"networkActionModal": {
 			"modalTitle": "Aksjon for Nettverk <span>{networkName}</span>",
 			"moveNetwork": {
-				"title": "Flytt nettverk",
 				"description": "Du kan finne ID-en i organisasjonens URL.",
 				"warningText": "<strong>Advarsel:</strong> Overføring av nettverket vil flytte både nettverket og dets medlemmer til den valgte organisasjonen. Denne handlingen er ugjenkallelig og kan ikke angres. Vennligst bekreft organisasjonens ID nøye før du fortsetter.<br></br>I tillegg, sørg for at du har skriverettigheter til organisasjonen du overfører nettverket til."
 			},
@@ -296,24 +281,17 @@
 			"installZerotier": "Installer ZeroTier",
 			"joinNetwork": "Bli med på nettverket"
 		},
-		"networkMembersAlert": {
-			"message": "Bli med på dette nettverks-ID og enheten vil automatisk bli vist"
-		},
-		"viewStashedMembers": "Se stashed medlemmer",
 		"networkActions": "Nettverksaksjoner",
 		"deleteNetwork": {
 			"title": "Slett nettverk {networkName}",
-			"description": "Er du sikker på at du vil slette dette nettverket? Dette kan ikke angres og alle medlemmer vil bli slettet fra dette nettverket",
-			"yesAction": "Ja, slett det",
-			"noAction": "Nei, behold det"
+			"description": "Er du sikker på at du vil slette dette nettverket? Dette kan ikke angres og alle medlemmer vil bli slettet fra dette nettverket"
 		},
 		"privatePublicSwitch": {
-			"accessControllMessage": "Nettverket ditt er nå {authType}",
+			"accessControllMessage": "{authType, select, private {Nettverket ditt er nå privat} other {Nettverket ditt er nå offentlig. Bruk det med forsiktighet!}}",
 			"privateCardTitle": "Privat",
 			"privateCardContent": "Hver bruker må bli autorisert av nettverksadministratoren.",
 			"publicCardTitle": "Offentlig",
-			"publicCardContent": "Alle brukere kan koble seg til dette nettverket uten autorisasjon",
-			"loading": "Laster"
+			"publicCardContent": "Alle brukere kan koble seg til dette nettverket uten autorisasjon"
 		},
 		"networkIpAssignments": {
 			"header": "IP-tilordninger",
@@ -324,9 +302,7 @@
 			},
 			"ipv6": {
 				"rfc4193Label": "ZeroTier RFC4193 (/128 for hver enhet)",
-				"plane6Label": "ZeroTier 6PLANE (/80 rutbare for hver enhet)",
-				"rfc4193Updated": "rfc4193 oppdatert",
-				"plane6Updated": "6plane oppdatert"
+				"plane6Label": "ZeroTier 6PLANE (/80 rutbare for hver enhet)"
 			},
 			"ipv4": {
 				"duplicateIpNotification": {
@@ -381,9 +357,7 @@
 			"destinationPlaceholder": "Destinasjon",
 			"viaPlaceholder": "Via",
 			"notesPlaceholder": "Klikk for å legge til notater",
-			"destinationInputLabel": "Destinasjon",
 			"destinationInputDescription": "Skriv inn destinasjonsnettverksadressen i CIDR-notasjon",
-			"viaInputLabel": "Via",
 			"viaInputDescription": "Skriv inn via-IP-adressen for neste hopp. La stå tom for å målrette lokalt LAN"
 		},
 		"networkDns": {
@@ -405,7 +379,6 @@
 			"MulticastUpdatedSuccessfully": "Multicast oppdatert vellykket"
 		},
 		"networkMembersTable": {
-			"searchPlaceholder": "Søk etter noe...",
 			"optionModalTitle": "Alternativer for medlem",
 			"notesModalTitle": "Notater for medlem",
 			"notesPlaceholder": "Legg til notater om dette medlemmet (enhetsdetaljer, plassering, kontakter ...)",
@@ -418,14 +391,6 @@
 			"toggles": {
 				"showExtendedView": "Utvidet visning",
 				"hideExtendedView": "Kompakt visning"
-			},
-			"toastMessages": {
-				"memberNameUpdated": "Medlemnavnet oppdatert vellykket"
-			},
-			"unauthorizedRowMessage": "Uautorisert tilgang",
-			"tableFooter": {
-				"RowsPerPage": "Rader per side",
-				"Of": "av"
 			},
 			"search": {
 				"placeholder": "Søk etter noe..."
@@ -463,40 +428,24 @@
 			"labelText": "E-postinvitasjonsinstruksjoner",
 			"placeholder": "ztnet@example.com",
 			"buttonText": "Inviter",
-			"loadingText": "Laster...",
-			"successMessage": "Suksess! En invitasjonsmail har blitt sendt til {email}",
-			"errorMessage": {
-				"unknownError": "En ukjent feil oppstod"
-			}
+			"successMessage": "Suksess! En invitasjonsmail har blitt sendt til {email}"
 		},
 		"addMemberById": {
 			"labelText": "Legg til medlem manuelt. Kan brukes til å gjenopprette et medlem.",
 			"memberIdInput": "Medlems ID",
 			"placeholder": "10-sifret heksadesimalt nummer",
-			"submitButton": "Legg til",
-			"error": {
-				"unknown": "En ukjent feil oppsto"
-			}
+			"submitButton": "Legg til"
 		},
 		"memberOptionModal": {
 			"header": {
 				"created": "Opprettet"
 			},
-			"loading": {
-				"text": "Laster..."
-			},
 			"handleSumbit": {
-				"errorAssigned": "IP {target} er allerede tildelt",
-				"errorNotValidIp": "IP {target} er ikke en gyldig IP-adresse"
+				"errorAssigned": "IP {target} er allerede tildelt"
 			},
 			"ipAssignment": {
 				"header": "IP-tildeling",
 				"description": "Legg til eller fjern en IP-adresse for dette medlemmet."
-			},
-			"memberDescription": {
-				"header": "Beskrivelse",
-				"description": "Legg til en beskrivelse for å hjelpe med å identifisere dette medlemmet",
-				"placeholder": "Medlemsbeskrivelse..."
 			},
 			"deleteIpAssignment": {
 				"title": "Slett IP-tildeling"
@@ -673,7 +622,6 @@
 			"maxCharacters": "Maks. {count} tegn"
 		},
 		"mail": {
-			"mailSMTP": "Mail SMTP",
 			"senderSettings": "Avsenderinnstillinger",
 			"smtpServer": "SMTP-server",
 			"authentication": "Autentisering",
@@ -718,9 +666,6 @@
 			"caCertificateNeedsIssuer": "CA-en som utstedte dette sertifikatet, eller en CA over den, er ikke inkludert. Legg den til, med mindre e-postserveren din sender den.",
 			"caCertificateHostMismatch": "SMTP-verten {host} er ikke oppført i dette sertifikatet, så sending vil mislykkes. Bruk et vertsnavn eller en IP-adresse som sertifikatet oppgir.",
 			"caCertificateHostMismatchPossible": "Hvis dette er e-postserverens eget sertifikat, vil sending mislykkes: det oppgir ikke SMTP-verten {host}. Hvis det er en CA som signerer serverens sertifikat, kan du se bort fra dette.",
-			"useSSL": "Bruk SSL",
-			"smtpRequireTLS": "Verifiser SSL-sertifikat",
-			"smtpRequireTLSDescription": "Krev gyldige SSL/TLS-sertifikater. Deaktiver kun ved bruk av selvsignerte sertifikater.",
 			"inviteUserTemplate": "Inviter bruker mal",
 			"emailVerificationTemplate": "E-post verifikasjons mal",
 			"forgotPasswordTemplate": "Glemt passord mal",
@@ -835,13 +780,6 @@
 						"nameNotEqual": "Brukernavnet du skrev inn er ikke det samme som brukeren."
 					}
 				},
-				"roleDescriptions": {
-					"admin": "Som en administrator vil denne brukeren ha fulle tillatelser, inkludert tilgang til administrasjonspanelet.",
-					"user": "Hvis satt til Bruker, vil denne brukeren ha begrensede tillatelser og vil ikke kunne få tilgang til administrasjonspanelet."
-				},
-				"changeRoleModal": {
-					"title": "Endre rolle for {name}"
-				},
 				"toastMessages": {
 					"roleChangeSuccess": "Rolle endret vellykket",
 					"errorOccurred": "Det oppstod en ukjent feil"
@@ -897,10 +835,6 @@
 						"enabled": "Aktivert",
 						"notEnabled": "Ikke aktivert",
 						"oauthOnly": "Kun OAuth"
-					},
-					"headers": {
-						"created": "Opprettet",
-						"expires": "Utløper"
 					},
 					"values": {
 						"never": "Aldri"
@@ -999,14 +933,9 @@
 				"downloadPlanetUrl": "api/planet",
 				"generatePrivateRootLabel": "Generer privat rot",
 				"generatePrivateRootPlaceholder": "Legg til en privat rot i kontrolleren din",
-				"commentDescription": "Legg til en kommentar for denne planeten (valgfritt)",
-				"commentPlaceholder": "Skriv inn Kommentar",
-				"identityDescription": "Identitet (valgfritt). Standardverdien er innholdet av nåværende identitet.public",
 				"endpointsDescription": "Skriv inn den eksterne IP-adressen til kontrolleren din. Bruk et kommaseparert format (IP/PORT) for flere adresser. For eksempel: '84.17.53.155/9993,2a02:6ea0:d405::/9993'. Pass på at disse adressene er globalt tilgjengelige hvis du vil at noder utenfor det lokale nettverket ditt skal koble til.",
-				"endpointsPlaceholder": "ekstern ip/9993",
 				"plRecommend": "Auto-Generer IDs",
 				"birthLabel": "Fødsel (plBirth)",
-				"birthPlaceholder": "Skriv inn Fødsel ID",
 				"idLabel": "ID (plID)",
 				"idPlaceholder": "Skriv inn ID",
 				"buttons": {
@@ -1053,7 +982,6 @@
 					}
 				},
 				"deleteOrganizationModal": {
-					"title": "Slett Organisasjon",
 					"description": "Er du sikker på at du vil slette denne organisasjonen?",
 					"description2": "Denne handlingen vil permanent slette organisasjonen sammen med alle dens nettverk, medlemmer og relaterte data. Denne handlingen kan ikke angres.",
 					"confirmation": "Vennligst bekreft at du vil fortsette med å slette organisasjonen.",
@@ -1069,9 +997,7 @@
 				"owner": "Eier:",
 				"ownerDeleted": "Slettet bruker",
 				"description": "Beskrivelse:",
-				"numberOfMembers": "Antall Medlemmer:",
-				"pendingInvitations": "Ventende Invitasjoner:",
-				"activeWebhooks": "Aktive Webhooks:"
+				"numberOfMembers": "Antall Medlemmer:"
 			},
 			"quotas": {
 				"title": "Organisasjonskvoter",
@@ -1092,7 +1018,6 @@
 			}
 		},
 		"backupRestore": {
-			"title": "Sikkerhetskopi og Gjenoppretting",
 			"description": "Denne seksjonen lar deg opprette en sikkerhetskopi av serveren din. Du kan velge å inkludere databasen og/eller ZeroTier-konfigurasjonen i sikkerhetskopien. Sikkerhetskopien vil bli lagret med det spesifiserte navnet og kan lastes ned umiddelbart etter opprettelse.",
 			"createBackup": {
 				"sectionTitle": "Opprett Sikkerhetskopi",
@@ -1136,7 +1061,6 @@
 				"selectedFile": "Valgt fil: {fileName} ({size})",
 				"restoreButton": "Gjenopprett fra Fil",
 				"processingButton": "Behandler...",
-				"restoringButton": "Gjenoppretter...",
 				"uploadSuccessToast": "Sikkerhetskopi lastet opp vellykket",
 				"restoreSuccessToast": "Gjenoppretting fullført vellykket. Vennligst start applikasjonen på nytt.",
 				"invalidFileModal": {
@@ -1217,8 +1141,7 @@
 		"tabs": {
 			"account": "Konto",
 			"network": "Nettverk",
-			"notification": "Varsel",
-			"user": "Bruker"
+			"notification": "Varsel"
 		},
 		"account": {
 			"accountSettings": {
@@ -1226,16 +1149,11 @@
 				"nameLabel": "Navn",
 				"emailLabel": "E-post",
 				"verifiedBadge": "Bekreftet",
-				"notVerifiedBadge": "Ikke Bekreftet",
 				"passwordLabel": "Passord",
 				"currentPasswordPlaceholder": "Nåværende Passord",
 				"newPasswordPlaceholder": "Nytt Passord",
 				"repeatNewPasswordPlaceholder": "Gjenta Nytt Passord",
 				"role": "Rolle",
-				"passwordChangeRequired": {
-					"title": "Passordendring Påkrevd",
-					"description": "Du må endre passordet ditt før du får tilgang til andre deler av applikasjonen. Vennligst oppdater passordet ditt i Sikkerhet-seksjonen nedenfor."
-				},
 				"verificationSent": "Sjekk e-posten din for bekreftelseslenken",
 				"notVerifiedResend": "Ikke bekreftet, klikk for å sende på nytt",
 				"security": "Sikkerhet",
@@ -1284,10 +1202,7 @@
 			},
 			"userDevices": {
 				"connectedDevices": "Tilkoblede Enheter",
-				"logoutAll": "Logg ut Alle",
-				"accessDenied": "Tilgang Nektet",
 				"noDevicesFound": "Ingen enheter funnet.",
-				"activeNow": "Aktiv Nå",
 				"currentDevice": "Nåværende enhet",
 				"logout": "Logg ut"
 			},
@@ -1324,8 +1239,7 @@
 					}
 				},
 				"buttons": {
-					"submitToken": "Generer token",
-					"cancle": "Slett token"
+					"submitToken": "Generer token"
 				},
 				"response": {
 					"title": "Klikk på tokenet for å kopiere det",
@@ -1396,10 +1310,6 @@
 		"errors": {
 			"getOrgError": "Kontakt organisasjonsadmin for å forsikre deg om at du har riktige tillatelser"
 		},
-		"loading": "Laster...",
-		"organizationDashboard": {
-			"header": "Organisasjonspanel"
-		},
 		"membersSection": {
 			"title": "Medlemmer",
 			"editUser": "Rediger bruker",
@@ -1432,7 +1342,6 @@
 			"description": "Hvis du forlater denne organisasjonen, fjernes du fra alle nettverk og organisasjoner som er knyttet til den. Dette kan ikke angres."
 		},
 		"chatSidebar": {
-			"toggleChatLabel": "MSG",
 			"chatHeader": "Organisasjonsmeldinger",
 			"chatInfo": "Alle i organisasjonen vil kunne se meldingen din.",
 			"messageInputPlaceholder": "Skriv en melding...",
@@ -1446,11 +1355,6 @@
 		},
 		"settings": {
 			"invitation": {
-				"title": "Teamutvidelse: Inviter nye medlemmer",
-				"description": "Inviter flere personer til laget ditt! Du kan sende invitasjoner via e-post eller finne og legge til personer som allerede bruker plattformen. <br></br> Dette gjør det enkelt for laget ditt å vokse og inkludere flere medlemmer.",
-				"pendingInvitations": {
-					"title": "Ventende invitasjoner"
-				},
 				"inviteByEmail": {
 					"title": "Inviter via e-post",
 					"description": "Inviterte brukere som ikke er medlemmer av applikasjonen for øyeblikket, må registrere seg via lenken som er gitt i invitasjons-e-posten. Lenken er gyldig i 24 timer.",
@@ -1489,10 +1393,6 @@
 				}
 			},
 			"notifications": {
-				"adminNotifications": {
-					"title": "Administrator-varsler",
-					"description": "Konfigurer når organisasjonsadministratorer skal motta varsler om viktige hendelser. Disse varslene hjelper med å holde administratorer informert om endringer og aktiviteter i organisasjonen."
-				},
 				"nodeEvents": {
 					"title": "Node-hendelser",
 					"nodeAdded": {
@@ -1561,11 +1461,8 @@
 			}
 		},
 		"webhook": {
-			"title": "Organisasjons Webhooks",
 			"description": "Styrk organisasjonen din med vår webhook-integrasjon, som tilbyr sanntidsvarsler for kritiske hendelser.<br></br>Hold deg i forkant med øyeblikkelige oppdateringer, direkte inn i systemet ditt, og sikre en sømløs arbeidsflyt og umiddelbare responsmuligheter.",
 			"createWebhook": {
-				"editWebhookTitle": "Rediger Webhook",
-				"createWebhookTitle": "Opprett Webhook for Organisasjonen <span>{organization}</span>",
 				"webhookName": "Navn på Webhook",
 				"webhookNameDescription": "Dette feltet er for å angi navnet på webhooken. Navnet brukes til å identifisere webhooken og bør være beskrivende nok til å skille den fra andre webhooks.",
 				"selectWebhookActions": "Velg webhook-aksjoner",
@@ -1574,7 +1471,6 @@
 				"webhookUrlDescription": "Dette feltet er for å angi URL-en hvor webhooken vil sende data. Det må være en gyldig og tilgjengelig URL-endepunkt som kan motta og behandle innkommende webhook-data."
 			},
 			"listWebhooks": {
-				"activeWebhooks": "Aktive Webhooks",
 				"description": "Beskrivelse",
 				"url": "URL",
 				"lastDelivery": "Siste Levering",

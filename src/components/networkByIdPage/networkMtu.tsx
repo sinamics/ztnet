@@ -68,7 +68,7 @@ export const NetworkMTU = ({ central = false, organizationId }: IProp) => {
 		setState({ ...state, [e.target.name]: e.target.value });
 	};
 
-	const submitHandler = (e: React.MouseEvent<HTMLButtonElement>) => {
+	const submitHandler = (e: React.FormEvent<HTMLFormElement>) => {
 		e.preventDefault();
 
 		updateNetwork({
@@ -83,7 +83,7 @@ export const NetworkMTU = ({ central = false, organizationId }: IProp) => {
 
 	const { network } = networkByIdQuery || {};
 	return (
-		<form className="flex justify-between">
+		<form className="flex justify-between" onSubmit={submitHandler}>
 			<div className="form-control">
 				<label className="label-text">{t("networkIpAssignments.mtu.title")}</label>
 				<label className="text-gray-500 text-sm mb-2">
@@ -101,12 +101,11 @@ export const NetworkMTU = ({ central = false, organizationId }: IProp) => {
 						className="input join-item input-sm input-bordered w-full"
 						placeholder={t("networkMtu.placeholder", { value: "2800" })}
 						type="number"
+						min={1280}
+						max={10000}
+						required
 					/>
-					<button
-						type="submit"
-						onClick={submitHandler}
-						className="btn join-item btn-sm btn-active"
-					>
+					<button type="submit" className="btn join-item btn-sm btn-active">
 						{t("networkMulticast.Submit")}
 					</button>
 				</div>

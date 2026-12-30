@@ -91,6 +91,30 @@ describe("<NetworkMulticast />", () => {
 		});
 	});
 
+	it("does not submit an empty limit", () => {
+		const mutate = jest.fn();
+		api.network.getNetworkById.useQuery = jest.fn().mockReturnValue({
+			data: { network: { nwid: "test-id", multicastLimit: 5, enableBroadcast: false } },
+			isPending: false,
+			refetch: jest.fn(),
+		});
+		api.network.multiCast.useMutation = jest.fn().mockReturnValue({ mutate });
+		render(
+			<QueryClientProvider client={queryClient}>
+				<NextIntlClientProvider locale="en" messages={enTranslation}>
+					<NetworkMulticast />
+				</NextIntlClientProvider>
+			</QueryClientProvider>,
+		);
+
+		const input = screen.getByPlaceholderText("Number");
+		fireEvent.change(input, { target: { value: "" } });
+		expect(input).toHaveDisplayValue("");
+		fireEvent.click(screen.getByText("Submit"));
+		expect(input).toBeInvalid();
+		expect(mutate).not.toHaveBeenCalled();
+	});
+
 	it("toggles enableBroadcast correctly", async () => {
 		// ... Most of the mocking stays the same ...
 		const mockMutation = jest.fn();

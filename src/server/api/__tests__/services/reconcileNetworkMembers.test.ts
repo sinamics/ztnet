@@ -83,6 +83,22 @@ describe("reconcileNetworkMembers — revision-delta sync", () => {
 		expect(result.map((m) => m.id).sort()).toEqual(["A", "B", "C"]);
 	});
 
+	test("keeps a device that was just added and is not on the controller yet", async () => {
+		ztMock.network_members.mockResolvedValue({});
+		dbMock.findMany
+			.mockResolvedValueOnce([
+				dbRow("OLD", { creationTime: new Date(Date.now() - 3_600_000) }),
+				dbRow("NEW", { creationTime: new Date() }),
+			])
+			.mockResolvedValueOnce([]);
+
+		await reconcileNetworkMembers(ctx, nwid);
+
+		expect(dbMock.deleteMany).toHaveBeenCalledWith({
+			where: { nwid, id: { in: ["OLD"] } },
+		});
+	});
+
 	test("fetches nothing when all revisions match (warm cache)", async () => {
 		ztMock.network_members.mockResolvedValue({ A: 1, B: 1 });
 		dbMock.findMany
@@ -127,11 +143,78 @@ describe("reconcileNetworkMembers — revision-delta sync", () => {
 
 		await reconcileNetworkMembers(ctx, nwid);
 
-		// Exactly one status write — for A (online flipped). B is skipped.
+		// A gets its status and its address, B is skipped.
+		expect(dbMock.updateMany.mock.calls.map(([call]) => call)).toEqual([
+			{ where: { nwid, id: "A" }, data: { physicalAddress: "10.0.0.1/9993" } },
+			{
+				where: { nwid, id: { in: ["A"] } },
+				data: { online: true, lastSeen: expect.any(Date) },
+			},
+		]);
+	});
+
+	test("writes the status of any number of members in two statements", async () => {
+		const online = Array.from({ length: 50 }, (_, i) => `on${i}`);
+		const offline = Array.from({ length: 50 }, (_, i) => `off${i}`);
+		const physicalAddress = "10.0.0.1/9993";
+		const rows = [
+			...online.map((id) => dbRow(id, { physicalAddress })),
+			// They were online at the last run and have no peer any more
+			...offline.map((id) => dbRow(id, { online: true, physicalAddress })),
+		];
+		ztMock.network_members.mockResolvedValue(
+			Object.fromEntries(rows.map(({ id }) => [id, 1])),
+		);
+		dbMock.findMany.mockResolvedValue(rows);
+		ztMock.peers.mockResolvedValue(
+			online.map((address) => ({
+				address,
+				latency: 10,
+				paths: [{ address: physicalAddress, active: true, preferred: true }],
+			})),
+		);
+
+		await reconcileNetworkMembers(ctx, nwid);
+
+		expect(dbMock.updateMany.mock.calls.map(([call]) => call)).toEqual([
+			{
+				where: { nwid, id: { in: online } },
+				data: { online: true, lastSeen: expect.any(Date) },
+			},
+			// The last known address of an offline member stays
+			{ where: { nwid, id: { in: offline } }, data: { online: false } },
+		]);
+	});
+
+	test("does not rewrite an address and version that are already stored", async () => {
+		const stored = {
+			online: true,
+			physicalAddress: "10.0.0.1/9993",
+			vMajor: 1,
+			vMinor: 14,
+			vRev: 2,
+		};
+		ztMock.network_members.mockResolvedValue({ A: 1 });
+		dbMock.findMany.mockResolvedValue([dbRow("A", stored)]);
+		ztMock.peers.mockResolvedValue([
+			{
+				address: "A",
+				versionMajor: 1,
+				versionMinor: 14,
+				versionRev: 2,
+				latency: 10,
+				paths: [{ address: "10.0.0.1/9993", active: true, preferred: true }],
+			},
+		]);
+
+		await reconcileNetworkMembers(ctx, nwid);
+
+		// lastSeen still moves on every run
 		expect(dbMock.updateMany).toHaveBeenCalledTimes(1);
-		const call = dbMock.updateMany.mock.calls[0][0];
-		expect(call.where).toEqual({ nwid, id: "A" });
-		expect(call.data.online).toBe(true);
+		expect(dbMock.updateMany.mock.calls[0][0].data).toEqual({
+			online: true,
+			lastSeen: expect.any(Date),
+		});
 	});
 
 	test("caches the controller-reported client version on detail fetch (#984)", async () => {

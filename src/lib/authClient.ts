@@ -8,4 +8,4 @@ export const authClient = createAuthClient({
 	plugins: [inferAdditionalFields<Auth>()],
 });
 
-export const { signIn, signOut, signUp, useSession, getSession } = authClient;
+export const { signOut } = authClient;

@@ -1,11 +1,13 @@
 import cn from "classnames";
-import { useCallback, useRef } from "react";
+import { useRouter } from "next/router";
+import { useCallback, useEffect, useRef } from "react";
 import { useOnClickOutside } from "usehooks-ts";
 import { useModalStore } from "~/utils/store";
 import { useTranslations } from "next-intl";
 
 const Modal = () => {
 	const t = useTranslations("commonButtons");
+	const { events } = useRouter();
 	const ref = useRef(null);
 	// Select only the necessary state
 	const isOpen = useModalStore((state) => state.isOpen);
@@ -18,7 +20,6 @@ const Modal = () => {
 	const disableClickOutside = useModalStore((state) => state.disableClickOutside);
 
 	// Use separate selectors for actions to prevent unnecessary re-renders
-	const toggleModal = useModalStore(useCallback((state) => state.toggleModal, []));
 	const closeModal = useModalStore(useCallback((state) => state.closeModal, []));
 
 	// eslint-disable-next-line @typescript-eslint/no-unsafe-call
@@ -28,9 +29,16 @@ const Modal = () => {
 		}
 	});
 
+	// A link inside the modal leads to another page, which it must not cover.
+	useEffect(() => {
+		events.on("routeChangeStart", closeModal);
+		return () => events.off("routeChangeStart", closeModal);
+	}, [events, closeModal]);
+
+	// Close first, so an action that opens another modal is not undone.
 	const actionHandler = () => {
+		closeModal();
 		yesAction?.();
-		toggleModal();
 	};
 
 	const modalClass = cn({
