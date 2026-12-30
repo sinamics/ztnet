@@ -13,7 +13,7 @@ describe("<Anotation />", () => {
 	});
 
 	beforeEach(() => {
-		add.mockClear();
+		add.mockReset();
 		Object.assign(api.network, {
 			getAnotation: query([{ name: "srv" }]),
 			addAnotation: { useMutation: () => ({ mutate: add }) },
@@ -35,6 +35,19 @@ describe("<Anotation />", () => {
 		await userEvent.keyboard("{Enter}");
 		expect(add).toHaveBeenCalledTimes(1);
 		expect(add.mock.calls[0][0]).toMatchObject({ name: "srv2" });
+	});
+
+	it("does not add an existing name reached by deleting", async () => {
+		await userEvent.type(screen.getByRole("combobox"), "srv2{Backspace}");
+		expect(add).not.toHaveBeenCalled();
+	});
+
+	it("adds a typed existing name once, with Enter, and clears the field", async () => {
+		add.mockImplementation((_values, options) => options.onSuccess());
+		const input = screen.getByRole("combobox");
+		await userEvent.type(input, "srv{Enter}");
+		expect(add).toHaveBeenCalledTimes(1);
+		expect(input).toHaveValue("");
 	});
 
 	it.each([

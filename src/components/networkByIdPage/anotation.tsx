@@ -129,6 +129,9 @@ const Anotation = ({ nwid, nodeid, organizationId }: IProps) => {
 					value={input?.name || ""}
 					onChange={inputHandler}
 					list="anotation-list"
+					// A corrected word looks like a choice from the list
+					autoCorrect="off"
+					spellCheck={false}
 				/>
 				<datalist id="anotation-list">
 					{filteredAnotations?.map((anotation) => (
