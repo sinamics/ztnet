@@ -1,5 +1,5 @@
 import { useRouter } from "next/router";
-import { useRef, type ReactElement } from "react";
+import { useRef, type ComponentProps, type ReactElement } from "react";
 import { LayoutAuthenticated } from "~/components/layouts/layout";
 import { NetworkRoutes } from "~/components/networkByIdPage/networkRoutes/networkRoutes";
 import { NetworkMembersTable } from "~/components/networkByIdPage/table/members/NetworkMembersTable";
@@ -37,7 +37,7 @@ const HeadSection = ({ title }: { title: string }) => (
 	</Head>
 );
 
-const CentralNetworkById = ({ orgIds }) => {
+const NetworkPage = ({ orgIds }) => {
 	const t = useTranslations();
 	const networkNameRef = useRef<HTMLDivElement>(null);
 	const callModal = useModalStore((state) => state.callModal);
@@ -78,7 +78,7 @@ const CentralNetworkById = ({ orgIds }) => {
 	if (errorNetwork) {
 		return (
 			<>
-				<HeadSection title={pageTitle} />
+				<HeadSection title={`${globalOptions?.siteName}`} />
 				<div className="flex flex-col items-center justify-center">
 					<h1 className="text-center text-2xl font-semibold">{errorNetwork.message}</h1>
 					<ul className="list-disc">
@@ -288,7 +288,7 @@ const CentralNetworkById = ({ orgIds }) => {
 			<div className="mx-auto grid grid-cols-1 space-y-3 px-4 py-4 text-sm sm:px-10 md:text-base xl:flex xl:space-y-0">
 				{/* Ipv4 assignment  */}
 				<div className="flex w-full flex-wrap space-x-0 space-y-5 xl:space-x-5 xl:space-y-0">
-					<InviteMemberByMail />
+					<InviteMemberByMail central />
 					<AddMemberById central />
 				</div>
 			</div>
@@ -325,6 +325,14 @@ const CentralNetworkById = ({ orgIds }) => {
 			</div>
 		</div>
 	);
+};
+
+// Next.js keeps the page mounted when one network leads to another (a link, or the
+// browser's back button). The key starts it afresh, so the forms never show, or
+// save, what belongs to the other network.
+const CentralNetworkById = (props: ComponentProps<typeof NetworkPage>) => {
+	const { query } = useRouter();
+	return <NetworkPage key={query.id as string} {...props} />;
 };
 
 CentralNetworkById.getLayout = function getLayout(page: ReactElement) {

@@ -51,6 +51,8 @@ type OrganizationSettingsContext = {
  * The organizationId is always looked up from the database, NOT from client input,
  * which prevents attackers from bypassing the check by omitting organizationId.
  *
+ * Networks in ZeroTier Central are not in the database, use checkCentralNetwork for them.
+ *
  * Returns the organization the network belongs to, or null for a personal network.
  * Use this value for logs, webhooks, notifications and queries.
  */
