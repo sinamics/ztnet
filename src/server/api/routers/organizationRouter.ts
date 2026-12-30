@@ -1482,6 +1482,8 @@ export const organizationRouter = createTRPCRouter({
 					await sendMailWithTemplate(MailTemplateKey.InviteOrganization, {
 						to: email,
 						userId: ctx.session.user.id,
+						// a mail in the background fails without telling us
+						sendInBackground: false,
 						templateData: {
 							toEmail: email,
 							fromAdmin: ctx.session.user.name,

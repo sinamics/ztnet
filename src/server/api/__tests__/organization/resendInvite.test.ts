@@ -85,7 +85,9 @@ test("mails and stores a new link that works for 24 hours", async () => {
 	expect(data.token).not.toBe("old-token");
 	expect(data.expiresAt.getTime()).toBeGreaterThan(Date.now() + 23 * HOUR);
 
-	const { to, templateData } = sendMail.mock.calls[0][1];
+	const { to, templateData, sendInBackground } = sendMail.mock.calls[0][1];
+	// otherwise a refused mail is only logged and the previous link is lost
+	expect(sendInBackground).toBe(false);
 	expect(to).toBe("late@example.com");
 	expect(templateData.invitationLink).toBe(
 		`https://ztnet.example.com/locale-redirect?organizationInvite=${data.token}`,
