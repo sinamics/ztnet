@@ -45,7 +45,6 @@ export const useEditableColumn = ({ refetchNetworkById }: useEditableColumnProps
 		},
 		onError: (error) => {
 			toast.error(error.message || m("errorOccurred"));
-			// Refetch to reset the input values
 			void refetchNetworkById();
 		},
 	});
@@ -78,11 +77,14 @@ interface EditableCellProps {
 	getValue: () => any;
 	original: RoutesEntity;
 	columnConfig: EditableColumnConfig;
-	updateManageRoutes: (params: {
-		nwid: string;
-		// biome-ignore lint/suspicious/noExplicitAny: <explanation>
-		updateParams: Record<string, any>;
-	}) => void;
+	updateManageRoutes: (
+		params: {
+			nwid: string;
+			// biome-ignore lint/suspicious/noExplicitAny: <explanation>
+			updateParams: Record<string, any>;
+		},
+		options: { onError: () => void },
+	) => void;
 }
 
 const EditableCell: React.FC<EditableCellProps> = ({
@@ -107,13 +109,17 @@ const EditableCell: React.FC<EditableCellProps> = ({
 
 	const handleUpdate = () => {
 		if (value !== initialValue) {
-			updateManageRoutes({
-				nwid,
-				updateParams: {
-					[columnConfig.updateParam]: value,
-					routeId: original.id,
+			updateManageRoutes(
+				{
+					nwid,
+					updateParams: {
+						[columnConfig.updateParam]: value,
+						routeId: original.id,
+					},
 				},
-			});
+				// A refused value must not look saved
+				{ onError: () => setValue(initialValue) },
+			);
 		}
 	};
 

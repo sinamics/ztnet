@@ -43,6 +43,7 @@ export const DeletedNetworkMembersTable = ({
 			enabled: !!query.id,
 		});
 
+	const handleApiError = useTrpcApiErrorHandler();
 	const invalidate = async () => {
 		await utils.network.getNetworkById.invalidate(networkByIdInput(nwid));
 		await utils.network.getNetworkMembers.invalidate();
@@ -51,14 +52,16 @@ export const DeletedNetworkMembersTable = ({
 
 	const { mutate: updateUser } = api.networkMember.UpdateDatabaseOnly.useMutation({
 		onSuccess: invalidate,
+		onError: handleApiError,
 	});
 	const { mutate: deleteMember } = api.networkMember.delete.useMutation({
 		onSuccess: invalidate,
+		onError: handleApiError,
 	});
 	const { mutate: bulkDeleteStashed } = api.networkMember.bulkDeleteStashed.useMutation({
 		onSuccess: invalidate,
+		onError: handleApiError,
 	});
-	const handleApiError = useTrpcApiErrorHandler();
 	const { mutate: removeMember } = api.networkMember.removePermanentlyDeleted.useMutation(
 		{
 			onSuccess: invalidate,

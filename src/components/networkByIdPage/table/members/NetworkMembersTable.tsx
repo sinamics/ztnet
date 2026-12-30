@@ -26,6 +26,9 @@ declare module "@tanstack/react-table" {
 	// biome-ignore lint/correctness/noUnusedVariables: module augmentation
 	interface TableMeta<TData extends RowData> {
 		updateData?: (rowIndex: number, columnId: string, value: unknown) => void;
+		// Shows an edited value until the server answers. By member id, because rows
+		// can move while someone is typing.
+		updateMember?: (memberId: string, columnId: string, value: unknown) => void;
 		// Live data read by cells at render time (so columns stay stable across
 		// refetches and cells avoid per-row query subscriptions).
 		network?: NetworkEntity;
@@ -141,6 +144,13 @@ export const NetworkMembersTable = ({ nwid, central = false, organizationId }: I
 		setPagination((p) => ({ ...p, pageIndex: 0 }));
 	}, [globalFilter, sorting]);
 
+	// The last page can end up empty when its devices are stashed or deleted.
+	useEffect(() => {
+		if (!membersData) return;
+		const lastPage = Math.max(0, Math.ceil(totalCount / safePageSize) - 1);
+		setPagination((p) => (p.pageIndex > lastPage ? { ...p, pageIndex: lastPage } : p));
+	}, [membersData, totalCount, safePageSize]);
+
 	// Mirror the fetched page into local state, but freeze updates while an inline
 	// editor is focused so a background refetch never rebuilds the row being typed
 	// in. The latest snapshot is flushed when editing ends.
@@ -164,11 +174,32 @@ export const NetworkMembersTable = ({ nwid, central = false, organizationId }: I
 		}
 	}, [memoizedMembers]);
 
+	const updateMember = useCallback(
+		(memberId: string, columnId: string, value: unknown) => {
+			setData((old = []) =>
+				old.map((row) => (row.id === memberId ? { ...row, [columnId]: value } : row)),
+			);
+		},
+		[],
+	);
+
+	// A refused edit goes back to what the server has.
+	const handleUpdateFailed = useCallback(
+		(memberId: string, columnIds: string[]) => {
+			const saved = memoizedMembers.find((row) => row.id === memberId);
+			for (const columnId of saved ? columnIds : []) {
+				updateMember(memberId, columnId, saved[columnId]);
+			}
+		},
+		[memoizedMembers, updateMember],
+	);
+
 	const columns = useMemberColumns({
 		nwid,
 		central,
 		organizationId,
 		onEditingChange: handleEditingChange,
+		onUpdateFailed: handleUpdateFailed,
 	});
 
 	const table = useReactTable({
@@ -185,13 +216,7 @@ export const NetworkMembersTable = ({ nwid, central = false, organizationId }: I
 		onColumnVisibilityChange: setColumnVisibility,
 		getCoreRowModel: getCoreRowModel(),
 		meta: {
-			updateData: (rowIndex, columnId, value) => {
-				setData((old = []) =>
-					old.map((row, index) =>
-						index === rowIndex ? { ...old[rowIndex]!, [columnId]: value } : row,
-					),
-				);
-			},
+			updateMember,
 			network: networkById?.network as NetworkEntity | undefined,
 			deAuthorizeWarning: !!me?.options?.deAuthorizeWarning,
 			showNotationMarker: !!me?.options?.showNotationMarkerInTableRow,

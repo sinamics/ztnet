@@ -24,6 +24,8 @@ interface IProp {
 	/** Signals when an inline editor gains/loses focus, so the table can pause
 	 * applying background data refreshes while editing. */
 	onEditingChange?: (editing: boolean) => void;
+	/** Called when the server refuses a change, with the fields it was about. */
+	onUpdateFailed?: (memberId: string, fields: string[]) => void;
 }
 
 const leftAligned = { meta: { style: { textAlign: "left" as const } } };
@@ -42,6 +44,7 @@ export const useMemberColumns = ({
 	central = false,
 	organizationId,
 	onEditingChange,
+	onUpdateFailed,
 }: IProp) => {
 	const c = useTranslations("commonTable");
 
@@ -55,6 +58,7 @@ export const useMemberColumns = ({
 	);
 
 	const { mutate: stashUser } = api.networkMember.stash.useMutation({
+		onError: handleApiError,
 		onSuccess: async () => {
 			await utils.network.getNetworkById.invalidate({ nwid, central });
 			await utils.network.getNetworkMembers.invalidate();
@@ -62,6 +66,7 @@ export const useMemberColumns = ({
 		},
 	});
 	const { mutate: deleteMember } = api.networkMember.delete.useMutation({
+		onError: handleApiError,
 		onSuccess: async () => {
 			await utils.network.getNetworkById.invalidate({ nwid, central });
 			await utils.network.getNetworkMembers.invalidate();
@@ -69,7 +74,10 @@ export const useMemberColumns = ({
 		},
 	});
 	const { mutate: updateMember } = api.networkMember.Update.useMutation({
-		onError: handleApiError,
+		onError: (error, change) => {
+			handleApiError(error);
+			if (change) onUpdateFailed?.(change.memberId, Object.keys(change.updateParams));
+		},
 		onSuccess: async () => {
 			await utils.network.getNetworkById.invalidate({ nwid, central });
 			await utils.network.getNetworkMembers.invalidate();
