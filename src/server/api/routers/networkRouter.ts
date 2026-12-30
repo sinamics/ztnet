@@ -34,6 +34,7 @@ import { determineConnectionStatus } from "../utils/memberUtils";
 import { compareMemberStatus } from "~/utils/memberStatus";
 import { isValidCIDR, isValidDns, isValidIP } from "../utils/ipUtils";
 import {
+	checkCentralNetwork,
 	networkProvisioningFactory,
 	removeNetworkFromController,
 } from "../services/networkService";
@@ -681,7 +682,7 @@ export const networkRouter = createTRPCRouter({
 		.mutation(async ({ ctx, input }) => {
 			// Check if the user has permission to access this network
 			const organizationId = input.central
-				? null
+				? await checkCentralNetwork(ctx, input.nwid)
 				: await checkNetworkAccess(ctx, input.nwid, Role.USER);
 
 			await deleteNetworkWithoutAccessCheck(ctx, {
@@ -708,7 +709,7 @@ export const networkRouter = createTRPCRouter({
 		.mutation(async ({ ctx, input }) => {
 			// IP assignment needs the organization's network configuration role
 			const organizationId = input.central
-				? null
+				? await checkCentralNetwork(ctx, input.nwid)
 				: await checkNetworkConfigAccess(ctx, input.nwid);
 
 			// Log the action
@@ -774,7 +775,7 @@ export const networkRouter = createTRPCRouter({
 		.mutation(async ({ ctx, input }) => {
 			// IP assignment needs the organization's network configuration role
 			const organizationId = input.central
-				? null
+				? await checkCentralNetwork(ctx, input.nwid)
 				: await checkNetworkConfigAccess(ctx, input.nwid);
 
 			// Log the action
@@ -833,14 +834,17 @@ export const networkRouter = createTRPCRouter({
 		.mutation(async ({ ctx, input }) => {
 			// Routes need the organization's network configuration role; other roles can view them
 			const organizationId = input.central
-				? null
+				? await checkCentralNetwork(ctx, input.nwid)
 				: await checkNetworkConfigAccess(ctx, input.nwid);
 
 			const { note, via, routeId } = input.updateParams;
+			if (input.central && !input.updateParams.routes) {
+				throwError("ZeroTier Central needs the full list of routes");
+			}
 
 			// Editing the note or via of one route sends that field without the route list
 			const editedRoute =
-				!input.central && !input.updateParams.routes && routeId
+				!input.updateParams.routes && routeId
 					? await ctx.prisma.routes.findFirst({
 							where: { id: routeId, networkId: input.nwid },
 							select: { target: true },
@@ -864,7 +868,7 @@ export const networkRouter = createTRPCRouter({
 			});
 
 			// if note, add it to the database
-			if (!input.central && typeof note === "string") {
+			if (typeof note === "string") {
 				await ctx.prisma.routes.update({
 					where: {
 						id: input.updateParams.routeId,
@@ -879,7 +883,7 @@ export const networkRouter = createTRPCRouter({
 			let { routes } = input.updateParams;
 
 			// if via is being updated, fetch current routes and update the specific route
-			if (!input.central && via !== undefined && input.updateParams.routeId) {
+			if (via !== undefined && input.updateParams.routeId) {
 				// validate via is a valid IP or empty/null
 				if (via !== null && via !== "" && !isValidIP(via)) {
 					throwError("Via must be a valid IP address or empty for LAN");
@@ -939,7 +943,7 @@ export const networkRouter = createTRPCRouter({
 		.mutation(async ({ ctx, input }) => {
 			// Replaces the network routes, so it needs the same role as managedRoutes
 			const organizationId = input.central
-				? null
+				? await checkCentralNetwork(ctx, input.nwid)
 				: await checkNetworkConfigAccess(ctx, input.nwid);
 
 			await ctx.prisma.activityLog.create({
@@ -1004,7 +1008,7 @@ export const networkRouter = createTRPCRouter({
 		.mutation(async ({ ctx, input }) => {
 			// Adds routes for the pools, so it needs the same role as managedRoutes
 			const organizationId = input.central
-				? null
+				? await checkCentralNetwork(ctx, input.nwid)
 				: await checkNetworkConfigAccess(ctx, input.nwid);
 
 			// Log the action
@@ -1118,7 +1122,7 @@ export const networkRouter = createTRPCRouter({
 		.mutation(async ({ ctx, input }) => {
 			// Check if the user has permission to access this network
 			const organizationId = input.central
-				? null
+				? await checkCentralNetwork(ctx, input.nwid)
 				: await checkNetworkAccess(ctx, input.nwid, Role.USER);
 
 			// A public network authorizes every node that joins, so it cannot be
@@ -1184,7 +1188,7 @@ export const networkRouter = createTRPCRouter({
 		.mutation(async ({ ctx, input }) => {
 			// Check if the user has permission to access this network
 			const organizationId = input.central
-				? null
+				? await checkCentralNetwork(ctx, input.nwid)
 				: await checkNetworkAccess(ctx, input.nwid, Role.USER);
 
 			// Log the action
@@ -1251,7 +1255,7 @@ export const networkRouter = createTRPCRouter({
 		.mutation(async ({ ctx, input }) => {
 			// Check if the user has permission to access this network
 			const organizationId = input.central
-				? null
+				? await checkCentralNetwork(ctx, input.nwid)
 				: await checkNetworkAccess(ctx, input.nwid, Role.USER);
 
 			// Log the action
@@ -1334,7 +1338,7 @@ export const networkRouter = createTRPCRouter({
 		.mutation(async ({ ctx, input }) => {
 			// DNS needs the organization's network configuration role; other roles can view it
 			const organizationId = input.central
-				? null
+				? await checkCentralNetwork(ctx, input.nwid)
 				: await checkNetworkConfigAccess(ctx, input.nwid);
 
 			// Log the action
@@ -1399,7 +1403,7 @@ export const networkRouter = createTRPCRouter({
 		.mutation(async ({ ctx, input }) => {
 			// Check if the user has permission to access this network
 			const organizationId = input.central
-				? null
+				? await checkCentralNetwork(ctx, input.nwid)
 				: await checkNetworkAccess(ctx, input.nwid, Role.USER);
 
 			// Log the action
@@ -1463,7 +1467,7 @@ export const networkRouter = createTRPCRouter({
 		.mutation(async ({ ctx, input }) => {
 			// Check if the user has permission to access this network
 			const organizationId = input.central
-				? null
+				? await checkCentralNetwork(ctx, input.nwid)
 				: await checkNetworkAccess(ctx, input.nwid, Role.USER);
 
 			// Log the action
@@ -1535,7 +1539,7 @@ export const networkRouter = createTRPCRouter({
 		.mutation(async ({ ctx, input }) => {
 			// Flow rules need the organization's network configuration role
 			const organizationId = input.central
-				? null
+				? await checkCentralNetwork(ctx, input.nwid)
 				: await checkNetworkConfigAccess(ctx, input.nwid);
 
 			// Log the action
@@ -1725,7 +1729,7 @@ accept;`;
 		.mutation(async ({ ctx, input }) => {
 			// Check if the user has permission to access this network
 			const organizationId = input.central
-				? null
+				? await checkCentralNetwork(ctx, input.nwid)
 				: await checkNetworkAccess(ctx, input.nwid, Role.USER);
 
 			// Bound the invitations one user can send, so the server's address is
@@ -1741,13 +1745,6 @@ accept;`;
 				);
 			} catch {
 				throwError("Rate limit exceeded, try again later.", "TOO_MANY_REQUESTS");
-			}
-
-			// Nothing is sent to Central here, so ask it for the network. Only a real
-			// network id goes into the mail.
-			if (input.central) {
-				if (!/^[0-9a-f]{16}$/.test(input.nwid)) throwError("Invalid network ID provided");
-				await ztController.get_network(ctx, input.nwid, true);
 			}
 
 			// Log the action

@@ -31,6 +31,7 @@ import {
 	enforceQuota,
 } from "~/server/api/services/organizationQuotaService";
 import { ZT_MEMBER_ID_INVALID_MESSAGE, ZT_MEMBER_ID_PATTERN } from "~/utils/zerotierId";
+import { checkCentralNetwork } from "~/server/api/services/networkService";
 
 const memberIdSchema = (errorMessage: string) =>
 	z
@@ -106,7 +107,7 @@ export const networkMemberRouter = createTRPCRouter({
 		.mutation(async ({ ctx, input }) => {
 			// Check if the user has permission to access this network
 			const organizationId = input.central
-				? null
+				? await checkCentralNetwork(ctx, input.nwid)
 				: await checkNetworkAccess(ctx, input.nwid, Role.USER);
 
 			// Log the action
@@ -433,7 +434,7 @@ export const networkMemberRouter = createTRPCRouter({
 			const { nwid, memberId, central, updateParams } = input;
 			// Check if the user has permission to change these fields of the member
 			const organizationId = central
-				? null
+				? await checkCentralNetwork(ctx, nwid)
 				: await checkMemberUpdateAccess(ctx, nwid, memberId, updateParams);
 
 			// Organization member cap: refuse to authorize one more member once the
@@ -746,7 +747,7 @@ export const networkMemberRouter = createTRPCRouter({
 		.mutation(async ({ ctx, input }) => {
 			// Check if the user has permission to access this network
 			const organizationId = input.central
-				? null
+				? await checkCentralNetwork(ctx, input.nwid)
 				: await checkNetworkAccess(ctx, input.nwid, Role.USER);
 
 			// Log the action
@@ -987,7 +988,7 @@ export const networkMemberRouter = createTRPCRouter({
 		.mutation(async ({ ctx, input }) => {
 			// Check if the user has permission to access this network
 			const organizationId = input.central
-				? null
+				? await checkCentralNetwork(ctx, input.nwid)
 				: await checkNetworkAccess(ctx, input.nwid, Role.USER);
 
 			// Log the action

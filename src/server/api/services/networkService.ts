@@ -128,6 +128,22 @@ export const networkProvisioningFactory = async ({ ctx, input }) => {
 };
 
 /**
+ * The access check for a network in ZeroTier Central. It is not in the database, so
+ * Central is asked, with the user's own API key. Throws when Central does not give the
+ * network to this user. Returns null, because it belongs to no organization.
+ *
+ * Such a request must not read or change anything stored for a local network.
+ */
+export const checkCentralNetwork = async (
+	ctx: UserContext,
+	nwid: string,
+): Promise<null> => {
+	if (!/^[0-9a-f]{16}$/.test(nwid)) throwError("Invalid network ID provided");
+	await ztController.get_network(ctx, nwid, true);
+	return null;
+};
+
+/**
  * True when the local controller answers and does not have the network. The list
  * is asked instead of trusting a 404, which a wrong controller URL also gives.
  */
