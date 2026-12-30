@@ -22,7 +22,6 @@
 		"Checking": "Verifica in corso..."
 	},
 	"commonButtons": {
-		"confirm": "Conferma",
 		"add": "Aggiungi",
 		"change": "Modifica",
 		"create": "Crea",
@@ -30,7 +29,6 @@
 		"cancel": "Annulla",
 		"delete": "Elimina",
 		"remove": "Rimuovi",
-		"update": "Aggiorna",
 		"close": "Chiudi",
 		"stash": "Archivia",
 		"yes": "Sì",
@@ -42,11 +40,8 @@
 		"moveNetworkToOrganization": "Sposta rete in un'organizzazione",
 		"leaveOrganization": "Abbandona organizzazione",
 		"inviteUser": "Invita utente",
-		"meta": "Meta",
-		"users": "Utenti",
 		"kickUser": "Espelli utente",
 		"deleteOrganization": "Elimina organizzazione",
-		"userActions": "Azioni utente",
 		"addWebhooks": "Aggiungi webhook",
 		"options": "Opzioni",
 		"notes": "Note",
@@ -58,7 +53,6 @@
 		"next": "Avanti",
 		"back": "Indietro",
 		"notification": "Notifiche",
-		"changeTemplate": "Cambia modello",
 		"reset": "Reimposta",
 		"saveChanges": "Salva modifiche",
 		"selectAll": "Seleziona tutto",
@@ -104,13 +98,11 @@
 				"userOffline": "L'utente è offline",
 				"userOnline": "L'utente è online"
 			},
-			"status": "Stato",
 			"personName": "Nome",
 			"notations": "Annotazioni"
 		},
 		"search": {
-			"networkSearchPlaceholder": "Cerca una rete",
-			"searchUserPlaceholder": "Cerca un utente"
+			"networkSearchPlaceholder": "Cerca una rete"
 		},
 		"tableFooter": {
 			"show": "Mostra",
@@ -205,8 +197,7 @@
 		},
 		"forgotReset": {
 			"forgotPasswordTitle": "Reimposta password",
-			"forgotPasswordMessage": "Inserire la nuova password",
-			"backToLogin": "Torna all'accesso"
+			"forgotPasswordMessage": "Inserire la nuova password"
 		},
 		"mfaRecovery": {
 			"mfaRecoveryTitle": "Recupero 2FA",
@@ -215,8 +206,7 @@
 		},
 		"mfaRecoveryReset": {
 			"mfaRecoveryResetTitle": "Recupero 2FA",
-			"mfaRecoveryResetMessage": "Inserire le credenziali e il codice di recupero",
-			"backToLogin": "Torna all'accesso"
+			"mfaRecoveryResetMessage": "Inserire le credenziali e il codice di recupero"
 		},
 		"emailVerification": {
 			"emailVerified": "Email verificata",
@@ -228,8 +218,6 @@
 		"passwordChangeRequired": {
 			"title": "Cambio password obbligatorio",
 			"description": "Per motivi di sicurezza, è necessario cambiare la password prima di accedere all'applicazione.",
-			"formTitle": "Cambia la password",
-			"submitButton": "Aggiorna password",
 			"successMessage": "Password aggiornata! Reindirizzamento in corso...",
 			"updatingTitle": "Aggiornamento della password",
 			"updatingDescription": "Attendere: la password viene aggiornata e la sessione rinnovata.",
@@ -249,9 +237,7 @@
 		}
 	},
 	"networks": {
-		"loading": "Caricamento",
 		"title": "Reti",
-		"description": "Reti VPN",
 		"unlinkedNetworks": {
 			"title": "Nel controller è registrata {amount} rete non assegnata.",
 			"navigate": "Vai al controller"
@@ -261,7 +247,6 @@
 		"networkActionModal": {
 			"modalTitle": "Opzioni per la rete <span>{networkName}</span>",
 			"moveNetwork": {
-				"title": "Sposta rete",
 				"description": "L'ID si trova nell'URL dell'organizzazione.",
 				"warningText": "<strong>Attenzione:</strong> il trasferimento sposta la rete e i relativi membri nell'organizzazione selezionata. L'azione è irreversibile e non può essere annullata. Verificare con attenzione l'ID dell'organizzazione prima di procedere.<br></br>Sono inoltre necessari i permessi di scrittura sull'organizzazione di destinazione."
 			},
@@ -296,24 +281,17 @@
 			"installZerotier": "Installa ZeroTier",
 			"joinNetwork": "Unirsi alla rete"
 		},
-		"networkMembersAlert": {
-			"message": "Unendosi a questo ID di rete, il dispositivo verrà mostrato automaticamente"
-		},
-		"viewStashedMembers": "Mostra membri archiviati",
 		"networkActions": "Azioni sulla rete",
 		"deleteNetwork": {
 			"title": "Elimina rete {networkName}",
-			"description": "Eliminare questa rete? L'operazione non può essere annullata e tutti i membri verranno rimossi dalla rete",
-			"yesAction": "Sì, elimina",
-			"noAction": "No, mantieni"
+			"description": "Eliminare questa rete? L'operazione non può essere annullata e tutti i membri verranno rimossi dalla rete"
 		},
 		"privatePublicSwitch": {
-			"accessControllMessage": "La rete è ora {authType}",
+			"accessControllMessage": "{authType, select, private {La rete è ora privata} other {La rete è ora pubblica. Usala con cautela!}}",
 			"privateCardTitle": "Privata",
 			"privateCardContent": "Ogni utente deve essere autorizzato dall'amministratore della rete.",
 			"publicCardTitle": "Pubblica",
-			"publicCardContent": "Tutti gli utenti possono connettersi a questa rete senza autorizzazione",
-			"loading": "Caricamento"
+			"publicCardContent": "Tutti gli utenti possono connettersi a questa rete senza autorizzazione"
 		},
 		"networkIpAssignments": {
 			"header": "Assegnazione IP",
@@ -324,9 +302,7 @@
 			},
 			"ipv6": {
 				"rfc4193Label": "ZeroTier RFC4193 (/128 per ogni dispositivo)",
-				"plane6Label": "ZeroTier 6PLANE (/80 instradabile per ogni dispositivo)",
-				"rfc4193Updated": "rfc4193 aggiornato",
-				"plane6Updated": "6plane aggiornato"
+				"plane6Label": "ZeroTier 6PLANE (/80 instradabile per ogni dispositivo)"
 			},
 			"ipv4": {
 				"duplicateIpNotification": {
@@ -381,9 +357,7 @@
 			"destinationPlaceholder": "Destinazione",
 			"viaPlaceholder": "Via",
 			"notesPlaceholder": "Fare clic per aggiungere note",
-			"destinationInputLabel": "Destinazione",
 			"destinationInputDescription": "Inserire l'indirizzo della rete di destinazione in notazione CIDR",
-			"viaInputLabel": "Via",
 			"viaInputDescription": "Inserire l'indirizzo IP del next hop. Lasciare vuoto per puntare alla LAN locale"
 		},
 		"networkDns": {
@@ -405,7 +379,6 @@
 			"MulticastUpdatedSuccessfully": "Multicast aggiornato"
 		},
 		"networkMembersTable": {
-			"searchPlaceholder": "Cerca...",
 			"optionModalTitle": "Opzioni del membro",
 			"notesModalTitle": "Note per il membro",
 			"notesPlaceholder": "Aggiungi note su questo membro (dettagli del dispositivo, posizione, contatti...)",
@@ -418,14 +391,6 @@
 			"toggles": {
 				"showExtendedView": "Vista estesa",
 				"hideExtendedView": "Vista compatta"
-			},
-			"toastMessages": {
-				"memberNameUpdated": "Nome del membro aggiornato"
-			},
-			"unauthorizedRowMessage": "Accesso non autorizzato",
-			"tableFooter": {
-				"RowsPerPage": "Righe per pagina",
-				"Of": "di"
 			},
 			"search": {
 				"placeholder": "Cerca..."
@@ -463,40 +428,24 @@
 			"labelText": "Istruzioni di adesione via email",
 			"placeholder": "ztnet@example.com",
 			"buttonText": "Invita",
-			"loadingText": "Caricamento...",
-			"successMessage": "Operazione riuscita! Email di invito inviata a {email}",
-			"errorMessage": {
-				"unknownError": "Si è verificato un errore sconosciuto"
-			}
+			"successMessage": "Operazione riuscita! Email di invito inviata a {email}"
 		},
 		"addMemberById": {
 			"labelText": "Aggiunta manuale di un membro. Utilizzabile anche per ripristinare un membro eliminato.",
 			"memberIdInput": "ID membro",
 			"placeholder": "Numero esadecimale di 10 cifre",
-			"submitButton": "Aggiungi",
-			"error": {
-				"unknown": "Si è verificato un errore sconosciuto"
-			}
+			"submitButton": "Aggiungi"
 		},
 		"memberOptionModal": {
 			"header": {
 				"created": "Creato"
 			},
-			"loading": {
-				"text": "Caricamento..."
-			},
 			"handleSumbit": {
-				"errorAssigned": "IP {target} già assegnato",
-				"errorNotValidIp": "L'IP {target} non è un indirizzo IP valido"
+				"errorAssigned": "IP {target} già assegnato"
 			},
 			"ipAssignment": {
 				"header": "Assegnazione IP",
 				"description": "Aggiunta o rimozione di un indirizzo IP per questo membro."
-			},
-			"memberDescription": {
-				"header": "Descrizione",
-				"description": "Aggiungere una descrizione per identificare più facilmente il membro",
-				"placeholder": "Descrizione del membro..."
 			},
 			"deleteIpAssignment": {
 				"title": "Elimina assegnazione IP"
@@ -673,7 +622,6 @@
 			"maxCharacters": "Max {count} caratteri"
 		},
 		"mail": {
-			"mailSMTP": "Email SMTP",
 			"senderSettings": "Impostazioni mittente",
 			"smtpServer": "Server SMTP",
 			"authentication": "Autenticazione",
@@ -718,9 +666,6 @@
 			"caCertificateNeedsIssuer": "La CA che ha emesso questo certificato, o una di livello superiore, non è inclusa. Aggiungila, a meno che il server di posta non la invii.",
 			"caCertificateHostMismatch": "L'host SMTP {host} non è indicato in questo certificato, quindi l'invio non riuscirà. Usa un nome host o un indirizzo IP indicato nel certificato.",
 			"caCertificateHostMismatchPossible": "Se questo è il certificato del server di posta, l'invio non riuscirà: non indica l'host SMTP {host}. Se è una CA che firma il certificato del server, puoi ignorare questo avviso.",
-			"useSSL": "Usa SSL",
-			"smtpRequireTLS": "Verifica certificato SSL",
-			"smtpRequireTLSDescription": "Impone certificati SSL/TLS validi. Disattivare solo se si usano certificati autofirmati.",
 			"inviteUserTemplate": "Modello di invito utente",
 			"emailVerificationTemplate": "Modello di verifica email",
 			"forgotPasswordTemplate": "Modello di password dimenticata",
@@ -835,13 +780,6 @@
 						"nameNotEqual": "Il nome digitato non corrisponde a quello dell'utente."
 					}
 				},
-				"roleDescriptions": {
-					"admin": "Un utente amministratore ha tutti i permessi, incluso l'accesso al pannello di amministrazione.",
-					"user": "Con il ruolo Utente i permessi sono limitati e il pannello di amministrazione non è accessibile."
-				},
-				"changeRoleModal": {
-					"title": "Cambia ruolo di {name}"
-				},
 				"toastMessages": {
 					"roleChangeSuccess": "Ruolo modificato",
 					"errorOccurred": "Si è verificato un errore sconosciuto"
@@ -897,10 +835,6 @@
 						"enabled": "Attiva",
 						"notEnabled": "Non attiva",
 						"oauthOnly": "Solo OAuth"
-					},
-					"headers": {
-						"created": "Creato",
-						"expires": "Scadenza"
 					},
 					"values": {
 						"never": "Mai"
@@ -999,14 +933,9 @@
 				"downloadPlanetUrl": "api/planet",
 				"generatePrivateRootLabel": "Genera root server privato",
 				"generatePrivateRootPlaceholder": "Aggiungere un server root privato al controller",
-				"commentDescription": "Aggiungere un commento per questo planet (facoltativo)",
-				"commentPlaceholder": "Inserire un commento",
-				"identityDescription": "Identità (facoltativa). Il valore predefinito è il contenuto di identity.public corrente",
 				"endpointsDescription": "Inserire l'indirizzo IP esterno del controller. Per più indirizzi, usare il formato separato da virgole (IP/PORTA). Ad esempio: '84.17.53.155/9993,2a02:6ea0:d405::/9993'. Verificare che gli indirizzi siano raggiungibili globalmente, se i nodi esterni alla rete locale devono potersi connettere.",
-				"endpointsPlaceholder": "ip esterno/9993",
 				"plRecommend": "Genera ID automaticamente",
 				"birthLabel": "Birth (plBirth)",
-				"birthPlaceholder": "Inserire Birth",
 				"idLabel": "ID (plID)",
 				"idPlaceholder": "Inserire ID",
 				"buttons": {
@@ -1053,7 +982,6 @@
 					}
 				},
 				"deleteOrganizationModal": {
-					"title": "Elimina organizzazione",
 					"description": "Eliminare questa organizzazione?",
 					"description2": "L'azione elimina definitivamente l'organizzazione insieme a tutte le sue reti, ai membri e ai dati correlati. L'operazione non può essere annullata.",
 					"confirmation": "Confermare di voler procedere con l'eliminazione dell'organizzazione.",
@@ -1069,9 +997,7 @@
 				"owner": "Proprietario:",
 				"ownerDeleted": "Utente eliminato",
 				"description": "Descrizione:",
-				"numberOfMembers": "Numero di membri:",
-				"pendingInvitations": "Inviti in sospeso:",
-				"activeWebhooks": "Webhook attivi:"
+				"numberOfMembers": "Numero di membri:"
 			},
 			"quotas": {
 				"title": "Quote delle organizzazioni",
@@ -1092,7 +1018,6 @@
 			}
 		},
 		"backupRestore": {
-			"title": "Backup e ripristino",
 			"description": "Questa sezione consente di creare un backup del server. Nel backup è possibile includere il database e/o la configurazione di ZeroTier. Il backup viene salvato con il nome indicato e può essere scaricato subito dopo la creazione.",
 			"createBackup": {
 				"sectionTitle": "Crea backup",
@@ -1136,7 +1061,6 @@
 				"selectedFile": "File selezionato: {fileName} ({size})",
 				"restoreButton": "Ripristina da file",
 				"processingButton": "Elaborazione...",
-				"restoringButton": "Ripristino in corso...",
 				"uploadSuccessToast": "Backup caricato",
 				"restoreSuccessToast": "Ripristino completato. Riavviare l'applicazione.",
 				"invalidFileModal": {
@@ -1217,8 +1141,7 @@
 		"tabs": {
 			"account": "Account",
 			"network": "Rete",
-			"notification": "Notifiche",
-			"user": "Utente"
+			"notification": "Notifiche"
 		},
 		"account": {
 			"accountSettings": {
@@ -1226,16 +1149,11 @@
 				"nameLabel": "Nome",
 				"emailLabel": "Email",
 				"verifiedBadge": "Verificato",
-				"notVerifiedBadge": "Non verificato",
 				"passwordLabel": "Password",
 				"currentPasswordPlaceholder": "Password attuale",
 				"newPasswordPlaceholder": "Nuova password",
 				"repeatNewPasswordPlaceholder": "Ripeti la nuova password",
 				"role": "Ruolo",
-				"passwordChangeRequired": {
-					"title": "Cambio password obbligatorio",
-					"description": "È necessario cambiare la password prima di accedere alle altre sezioni dell'applicazione. Aggiornare la password nella sezione Sicurezza qui sotto."
-				},
 				"verificationSent": "Controlla la tua email per il link di verifica",
 				"notVerifiedResend": "Non verificata, fai clic per inviare di nuovo",
 				"security": "Sicurezza",
@@ -1284,10 +1202,7 @@
 			},
 			"userDevices": {
 				"connectedDevices": "Dispositivi connessi",
-				"logoutAll": "Disconnetti tutti",
-				"accessDenied": "Accesso negato",
 				"noDevicesFound": "Nessun dispositivo trovato.",
-				"activeNow": "Attivo ora",
 				"currentDevice": "Dispositivo corrente",
 				"logout": "Esci"
 			},
@@ -1324,8 +1239,7 @@
 					}
 				},
 				"buttons": {
-					"submitToken": "Genera token",
-					"cancle": "Elimina token"
+					"submitToken": "Genera token"
 				},
 				"response": {
 					"title": "Fare clic sul token per copiarlo",
@@ -1396,10 +1310,6 @@
 		"errors": {
 			"getOrgError": "Contattare l'amministratore dell'organizzazione per verificare di disporre dei permessi necessari"
 		},
-		"loading": "Caricamento...",
-		"organizationDashboard": {
-			"header": "Dashboard dell'organizzazione"
-		},
 		"membersSection": {
 			"title": "Membri",
 			"editUser": "Modifica utente",
@@ -1432,7 +1342,6 @@
 			"description": "Se lasci questa organizzazione, verrai rimosso da tutte le reti e le organizzazioni associate. L'operazione non può essere annullata."
 		},
 		"chatSidebar": {
-			"toggleChatLabel": "MSG",
 			"chatHeader": "Messaggi dell'organizzazione",
 			"chatInfo": "Tutti i membri dell'organizzazione potranno vedere il messaggio.",
 			"messageInputPlaceholder": "Scrivere un messaggio...",
@@ -1446,11 +1355,6 @@
 		},
 		"settings": {
 			"invitation": {
-				"title": "Ampliare il team: invitare nuovi membri",
-				"description": "Invitare altre persone nel team! Gli inviti possono essere inviati via email, oppure si possono cercare e aggiungere persone che usano già la piattaforma. <br></br> In questo modo il team può crescere con facilità.",
-				"pendingInvitations": {
-					"title": "Inviti in sospeso"
-				},
 				"inviteByEmail": {
 					"title": "Invita via email",
 					"description": "Gli utenti invitati che non sono ancora iscritti all'applicazione dovranno registrarsi tramite il link contenuto nell'email di invito. Il link è valido per 24 ore.",
@@ -1489,10 +1393,6 @@
 				}
 			},
 			"notifications": {
-				"adminNotifications": {
-					"title": "Notifiche per gli amministratori",
-					"description": "Configurazione dei casi in cui gli amministratori dell'organizzazione ricevono notifiche sugli eventi importanti. Queste notifiche tengono gli amministratori aggiornati su modifiche e attività dell'organizzazione."
-				},
 				"nodeEvents": {
 					"title": "Eventi dei nodi",
 					"nodeAdded": {
@@ -1561,11 +1461,8 @@
 			}
 		},
 		"webhook": {
-			"title": "Webhook dell'organizzazione",
 			"description": "Webhook per l'organizzazione: notifiche in tempo reale sugli eventi critici.<br></br>Aggiornamenti immediati, inviati direttamente al proprio sistema, per un flusso di lavoro fluido e una risposta tempestiva.",
 			"createWebhook": {
-				"editWebhookTitle": "Modifica webhook",
-				"createWebhookTitle": "Crea webhook per l'organizzazione <span>{organization}</span>",
 				"webhookName": "Nome del webhook",
 				"webhookNameDescription": "Campo per il nome del webhook. Il nome serve a identificare il webhook e dovrebbe essere abbastanza descrittivo da distinguerlo dagli altri.",
 				"selectWebhookActions": "Seleziona le azioni del webhook",
@@ -1574,7 +1471,6 @@
 				"webhookUrlDescription": "Campo per l'URL a cui il webhook invierà i dati. Deve essere un endpoint valido e raggiungibile, in grado di ricevere ed elaborare i dati del webhook in ingresso."
 			},
 			"listWebhooks": {
-				"activeWebhooks": "Webhook attivi",
 				"description": "Descrizione",
 				"url": "URL",
 				"lastDelivery": "Ultimo invio",

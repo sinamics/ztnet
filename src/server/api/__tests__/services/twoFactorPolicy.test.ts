@@ -65,7 +65,6 @@ const publicProcedures = [
 	"mfaAuth.mfaValidateToken",
 	"mfaAuth.mfaResetLink",
 	"mfaAuth.mfaResetValidation",
-	"mfaAuth.validateRecoveryToken",
 	"org.preValidateUserInvite",
 	"public.registrationAllowed",
 	"public.getWelcomeMessage",

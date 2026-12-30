@@ -27,9 +27,13 @@ const EDITABLE_COLUMNS: EditableColumnConfig[] = [
 
 interface useEditableColumnProps {
 	refetchNetworkById: () => void;
+	central?: boolean;
 }
 
-export const useEditableColumn = ({ refetchNetworkById }: useEditableColumnProps) => {
+export const useEditableColumn = ({
+	refetchNetworkById,
+	central = false,
+}: useEditableColumnProps) => {
 	const m = useTranslations("commonToast");
 	const utils = api.useUtils();
 	const { query } = useRouter();
@@ -55,6 +59,10 @@ export const useEditableColumn = ({ refetchNetworkById }: useEditableColumnProps
 			const columnConfig = EDITABLE_COLUMNS.find((col) => col.id === id);
 			if (!columnConfig) {
 				return getValue();
+			}
+			// Edits are saved on the stored route, and Central routes are not stored
+			if (central) {
+				return getValue() || columnConfig.placeholder;
 			}
 
 			return (
@@ -170,5 +178,3 @@ const EditableCell: React.FC<EditableCellProps> = ({
 		/>
 	);
 };
-
-export default useEditableColumn;

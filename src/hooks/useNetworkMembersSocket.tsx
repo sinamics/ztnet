@@ -84,5 +84,3 @@ export const useNetworkMembersSocket = (nwid: string, central = false): void => 
 		};
 	}, [nwid, central, utils, setConnected]);
 };
-
-export default useNetworkMembersSocket;

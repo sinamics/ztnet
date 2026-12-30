@@ -31,6 +31,7 @@ import {
 	getStoredControllerOptions,
 } from "~/server/api/services/controllerOptionsService";
 import { pinnedHttpsAgent, resolveCentralApiTarget } from "~/utils/centralApiUrl";
+import { CONTROLLER_BATCH_SIZE, mapInBatches } from "~/utils/inBatches";
 import { inMemberOrder, queueDeauthorization } from "~/utils/deauthorizationQueue";
 import { Agent as HttpAgent } from "node:http";
 import type { Agent } from "node:https";
@@ -315,24 +316,6 @@ export const ping_api = async ({ ctx }: Ictx) => {
 	return await getData<ZTControllerStatus>(addr, request);
 };
 
-// Check for controller function and return controller status.
-// https://docs.zerotier.com/service/v1/#operation/getControllerStatus
-
-//Get Version
-export const get_controller_version = async ({ ctx }: Ictx) => {
-	// get headers based on local or central api
-	const { request, localControllerUrl } = await getOptions(ctx, false);
-
-	const addr = `${localControllerUrl}/controller`;
-
-	try {
-		return await getData<ZTControllerStatus>(addr, request);
-	} catch (error) {
-		const message = "An error occurred while getting get_controller_version";
-		throw new APIError(message, error as AxiosError);
-	}
-};
-
 // List IDs of all networks hosted by this controller.
 // https://docs.zerotier.com/service/v1/#operation/getControllerNetworks
 
@@ -582,22 +565,15 @@ export const local_network_and_members = async (
 		const members = await network_members(ctx, nwid, false);
 
 		// Fetch member details in batches to avoid overwhelming the ZeroTier controller
-		const BATCH_SIZE = 5;
-		const memberEntries = Object.entries(members);
-		const membersArr: MemberEntity[] = [];
-
-		for (let i = 0; i < memberEntries.length; i += BATCH_SIZE) {
-			const batch = memberEntries.slice(i, i + BATCH_SIZE);
-			const batchResults = await Promise.all(
-				batch.map(async ([memberId]) => {
-					return await getData<MemberEntity>(
-						`${localControllerUrl}/controller/network/${nwid}/member/${memberId}`,
-						request,
-					);
-				}),
-			);
-			membersArr.push(...batchResults);
-		}
+		const membersArr = await mapInBatches(
+			Object.keys(members),
+			CONTROLLER_BATCH_SIZE,
+			(memberId) =>
+				getData<MemberEntity>(
+					`${localControllerUrl}/controller/network/${nwid}/member/${memberId}`,
+					request,
+				),
+		);
 
 		return {
 			network,
@@ -747,7 +723,7 @@ type memberUpdate = {
 	ctx: UserContext;
 	nwid: string;
 	memberId: string;
-	updateParams: Partial<MemberEntity> | Partial<CentralMemberConfig>;
+	updateParams: Partial<MemberEntity> | { config: Partial<CentralMemberConfig> };
 	central?: boolean;
 	/** Sends a deauthorization right away, also when others were just sent. */
 	immediate?: boolean;
@@ -821,43 +797,6 @@ export const peers = async (
 		return response.data as ZTControllerGetPeer[];
 	} catch (error) {
 		const message = `${error} (peers)`;
-		throw new APIError(message, error as AxiosError);
-	}
-};
-
-// Get information about a specific peer by Node ID.
-// https://docs.zerotier.com/service/v1/#operation/getPeer
-export const peer = async (ctx: UserContext, userZtAddress: string) => {
-	const { localControllerUrl } = await getOptions(ctx, false);
-
-	const addr = `${localControllerUrl}/peer/${userZtAddress}`;
-	try {
-		// get headers based on local or central api
-		const { request } = await getOptions(ctx, false);
-		const response = await getData<ZTControllerGetPeer>(addr, request);
-
-		if (!response) return {} as ZTControllerGetPeer;
-		return response as ZTControllerGetPeer;
-	} catch (_error) {
-		return [];
-	}
-};
-
-// Get controller metrics
-export const get_controller_metrics = async ({ ctx }: Ictx) => {
-	// get headers based on local api
-	const { request, localControllerUrl } = await getOptions(ctx, false);
-
-	const addr = `${localControllerUrl}/metrics`;
-
-	try {
-		const response = await axios.get(addr, {
-			...withTimeLimits(request),
-			responseType: "text",
-		});
-		return response.data;
-	} catch (error) {
-		const message = "An error occurred while getting controller metrics";
 		throw new APIError(message, error as AxiosError);
 	}
 };

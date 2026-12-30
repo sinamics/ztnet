@@ -7,131 +7,7 @@ import { sendWebhook } from "~/utils/webhook";
 import { HookType, MemberJoined } from "~/types/webhooks";
 import { throwError } from "~/server/helpers/errorHandler";
 import { network_members, Prisma } from "@prisma/client";
-
-/**
- * syncMemberPeersAndStatus
- * Synchronizes the peers and connection status of the given members.
- * @param ctx - The user context.
- * @param members - An array of member entities.
- */
-export const syncMemberPeersAndStatus = async (
-	ctx: UserContext,
-	nwid: string,
-	ztMembers: MemberEntity[],
-) => {
-	if (ztMembers.length === 0) return [];
-
-	// PERFORMANCE OPTIMIZATION: Fetch all database members in a single query instead of N queries
-	const dbMembersArray = await prisma.network_members.findMany({
-		where: {
-			nwid,
-			id: { in: ztMembers.map((m) => m.id) },
-			deleted: false,
-		},
-		include: { notations: { include: { label: true } } },
-	});
-
-	// Create a Map for O(1) lookup instead of repeated database queries
-	const dbMembersMap = new Map(dbMembersArray.map((m) => [m.id, m]));
-
-	// get peers
-	const controllerPeers = await ztController.peers(ctx);
-
-	//!TODO Promise.all causing race condition. Need to refactor to use for loop
-	const updatedMembers = await Promise.all(
-		ztMembers.map(async (ztMember) => {
-			// TODO currently there is no way to distinguish peers by network id, so we have to fetch all peers
-			// this will make the node active in all networks it is part of if it is active in one of them.
-			// Should open a issue at ZeroTier
-			const peers = controllerPeers.filter(
-				(peer) => peer.address === ztMember.address,
-			)[0];
-
-			// PERFORMANCE: Retrieve from in-memory Map instead of database query
-			const dbMember = dbMembersMap.get(ztMember.id) || null;
-
-			// Find the active preferred path in the peers object
-			const activePreferredPath = findActivePreferredPeerPath(peers);
-			const { physicalAddress, ...restOfDbMembers } = dbMember || {};
-
-			// Capture DB name before merge so we can restore it if controller data overwrites with empty value
-			// Need to safely access because restOfDbMembers may be an empty object
-			const dbName = (restOfDbMembers as { name?: string } | undefined)?.name;
-
-			// Merge the data from the database with the data from Controller
-			const updatedMember = {
-				...restOfDbMembers,
-				...ztMember,
-				physicalAddress: activePreferredPath?.address ?? physicalAddress,
-				peers: peers || {},
-			} as MemberEntity;
-
-			// ISSUE #719: Smart name preservation - use database name if available, fallback to controller name
-			if (dbName?.trim()) {
-				// Database has a name - use it (preserves user customizations)
-				updatedMember.name = dbName;
-			} else if (!dbName && ztMember.name && ztMember.name.trim()) {
-				// Database has no name but controller does - use controller name
-				updatedMember.name = ztMember.name;
-			} else if (dbName && !updatedMember.name) {
-				// Fallback: preserve any database name if controller provides empty
-				updatedMember.name = dbName;
-			}
-
-			// Update the connection status
-			updatedMember.conStatus = determineConnectionStatus(updatedMember);
-
-			// Check if the member is connected and has peers
-			const memberIsOnline =
-				Object.keys(updatedMember.peers).length > 0 && updatedMember.conStatus !== 0;
-
-			// Create the object with the data to be updated
-			const updateData: Partial<network_members> = {
-				id: updatedMember.id,
-				address: updatedMember.address,
-				authorized: updatedMember.authorized,
-				online: memberIsOnline,
-			};
-
-			// add lastSeen to updateData if the member is connected
-			if (memberIsOnline) {
-				updateData.lastSeen = new Date();
-			}
-
-			// update physicalAddress if the member is connected
-			if (memberIsOnline && updatedMember?.physicalAddress) {
-				updateData.physicalAddress = updatedMember.physicalAddress;
-			}
-
-			// ISSUE #719: Persist resolved name to database to ensure consistency
-			if (updatedMember.name !== dbMember?.name) {
-				updateData.name = updatedMember.name;
-			}
-
-			// Update the member in the database
-			const updateResult = await prisma.network_members.updateMany({
-				where: { nwid: updatedMember.nwid, id: updatedMember.id },
-				data: updateData,
-			});
-
-			// If the member was not found in the database, add it
-			if (updateResult.count === 0) {
-				await addNetworkMember(ctx, updatedMember).catch(console.error);
-			}
-
-			// Return null if the member is deleted.
-			if (!dbMember) {
-				return null;
-			}
-
-			// Return the updated member
-			return updatedMember;
-		}),
-	);
-	// console.log(updatedMembers);
-	// console.log(updatedMembers[0].peers?.paths);
-	return updatedMembers.filter(Boolean); // Filter out any null values
-};
+import { CONTROLLER_BATCH_SIZE, mapInBatches } from "~/utils/inBatches";
 
 /**
  * Determines the active preferred path from the given peers.
@@ -356,32 +232,14 @@ const addNetworkMember = async (ctx, member: MemberEntity) => {
 };
 
 /**
- * Fetches zombie members from the database based on the provided network ID and enriched members.
- * A zombie member is a member that has been deleted.
- *
- * @param nwid - The network ID.
- * @param enrichedMembers - An array of enriched member entities.
- * @returns An array of zombie members.
+ * A device that is added by hand is stored in the database first and sent to the
+ * controller after that. Rows this young are therefore not treated as orphans when
+ * the controller does not list them yet.
  */
-export const fetchZombieMembers = async (
-	nwid: string,
-	enrichedMembers: MemberEntity[],
-) => {
-	const getZombieMembersPromises = enrichedMembers.map((member) => {
-		return prisma.network_members.findFirst({
-			where: {
-				nwid,
-				id: member.id,
-				deleted: true,
-			},
-		});
-	});
+const NEW_MEMBER_GRACE_MS = 60_000;
 
-	const zombieMembers = await Promise.all(getZombieMembersPromises);
-	return zombieMembers.filter(Boolean).map(serializeMemberRow);
-};
-
-const MEMBER_DETAIL_BATCH_SIZE = 5;
+/** Rows created after this may still be on their way to the controller. */
+export const orphanCutoff = () => new Date(Date.now() - NEW_MEMBER_GRACE_MS);
 
 /**
  * Fetches full member detail from the controller for the given ids, in small
@@ -392,20 +250,13 @@ const fetchMemberDetailsBatched = async (
 	nwid: string,
 	ids: string[],
 ): Promise<MemberEntity[]> => {
-	const results: MemberEntity[] = [];
-	for (let i = 0; i < ids.length; i += MEMBER_DETAIL_BATCH_SIZE) {
-		const batch = ids.slice(i, i + MEMBER_DETAIL_BATCH_SIZE);
-		const batchResults = await Promise.all(
-			batch.map((id) =>
-				ztController.member_details(ctx, nwid, id, false).catch((err) => {
-					console.error(`reconcileNetworkMembers: failed to fetch member ${id}:`, err);
-					return null;
-				}),
-			),
-		);
-		for (const r of batchResults) if (r) results.push(r as MemberEntity);
-	}
-	return results;
+	const details = await mapInBatches(ids, CONTROLLER_BATCH_SIZE, (id) =>
+		ztController.member_details(ctx, nwid, id, false).catch((err) => {
+			console.error(`reconcileNetworkMembers: failed to fetch member ${id}:`, err);
+			return null;
+		}),
+	);
+	return details.filter(Boolean);
 };
 
 /**
@@ -419,7 +270,8 @@ const fetchMemberDetailsBatched = async (
  *      their config (authorized, ipAssignments, flags, revision) in the DB,
  *   3. removes DB rows for members the controller no longer has (drift cleanup),
  *   4. computes live status from a single `peers` call (Map lookup, not O(n²)) and
- *      writes back only the members whose status actually changed.
+ *      writes back only the members whose status actually changed, in a fixed
+ *      number of statements however many members are online.
  *
  * Pass `{ full: true }` to ignore cached revisions and refetch every member
  * (used by the periodic backstop resync).
@@ -439,10 +291,7 @@ export const reconcileNetworkMembers = async (
 	const controllerIds = Object.keys(revisionMap);
 
 	// 2. Current DB rows for this network.
-	const dbMembers = await prisma.network_members.findMany({
-		where: { nwid },
-		include: { notations: { include: { label: true } } },
-	});
+	const dbMembers = await prisma.network_members.findMany({ where: { nwid } });
 	const dbMap = new Map(dbMembers.map((m) => [m.id, m]));
 
 	// 3. Which members need a fresh detail fetch? New, revision-changed, or full
@@ -487,8 +336,15 @@ export const reconcileNetworkMembers = async (
 
 	// 5. Drift cleanup: active DB members the controller no longer knows about.
 	const controllerIdSet = new Set(controllerIds);
+	const cutoff = orphanCutoff();
 	const orphanIds = dbMembers
-		.filter((m) => !controllerIdSet.has(m.id) && !m.deleted && !m.permanentlyDeleted)
+		.filter(
+			(m) =>
+				!controllerIdSet.has(m.id) &&
+				!m.deleted &&
+				!m.permanentlyDeleted &&
+				!(m.creationTime > cutoff),
+		)
 		.map((m) => m.id);
 	if (orphanIds.length > 0) {
 		await prisma.network_members.deleteMany({ where: { nwid, id: { in: orphanIds } } });
@@ -508,38 +364,78 @@ export const reconcileNetworkMembers = async (
 		include: { notations: { include: { label: true } } },
 	});
 
-	const statusWrites: Promise<unknown>[] = [];
+	const onlineIds: string[] = [];
+	const wentOfflineIds: string[] = [];
+	const peerDataWrites: Promise<unknown>[] = [];
 	const enriched = activeDbMembers.map((db) => {
 		const peers = peersByAddress.get(db.address || "") ?? ({} as Peers);
 		const member = buildServedMember(db, peers);
 		const online = Object.keys(peers).length > 0 && member.conStatus !== 0;
 
-		// diff-skip: offline-and-unchanged members are never rewritten.
-		if (online || db.online !== online) {
-			const data: Partial<network_members> = { online };
-			if (online) {
-				data.lastSeen = new Date();
-				if (member.physicalAddress) data.physicalAddress = member.physicalAddress;
-				// The controller does not bump a member's revision when its client
-				// version changes, so the revision-gated detail fetch above can't keep
-				// the cached version fresh. Persist the live peer version while online;
-				// offline members keep the last known value (#984). The peer object
-				// carries no protocol version, so vProto stays detail-sourced.
-				if (typeof peers.versionMajor === "number" && peers.versionMajor !== -1) {
-					data.vMajor = peers.versionMajor;
-					data.vMinor = peers.versionMinor;
-					data.vRev = peers.versionRev;
-				}
+		if (online) {
+			onlineIds.push(db.id);
+			const data = changedPeerData(db, member, peers);
+			if (Object.keys(data).length > 0) {
+				peerDataWrites.push(
+					prisma.network_members.updateMany({ where: { nwid, id: db.id }, data }),
+				);
 			}
-			statusWrites.push(
-				prisma.network_members.updateMany({ where: { nwid, id: db.id }, data }),
-			);
+		} else if (db.online !== online) {
+			// diff-skip: offline-and-unchanged members are never rewritten.
+			wentOfflineIds.push(db.id);
 		}
 		return member;
 	});
 
-	await Promise.all(statusWrites);
+	// Every online member gets a new lastSeen on every run. One statement for all of
+	// them: one per member would keep every database connection busy, and with a few
+	// hundred devices online the other users would wait for them every ten seconds.
+	if (onlineIds.length > 0) {
+		await prisma.network_members.updateMany({
+			where: { nwid, id: { in: onlineIds } },
+			data: { online: true, lastSeen: new Date() },
+		});
+	}
+	if (wentOfflineIds.length > 0) {
+		await prisma.network_members.updateMany({
+			where: { nwid, id: { in: wentOfflineIds } },
+			data: { online: false },
+		});
+	}
+	await Promise.all(peerDataWrites);
 	return enriched;
+};
+
+/**
+ * What the live peer of an online member says that its row does not say yet: a new
+ * address or a new client version. Both change rarely, so this is mostly empty.
+ */
+const changedPeerData = (
+	db: network_members,
+	member: MemberEntity,
+	peers: Peers,
+): Partial<network_members> => {
+	const data: Partial<network_members> = {};
+	if (member.physicalAddress && member.physicalAddress !== db.physicalAddress) {
+		data.physicalAddress = member.physicalAddress;
+	}
+	// The controller does not bump a member's revision when its client
+	// version changes, so the revision-gated detail fetch can't keep the
+	// cached version fresh. Persist the live peer version while online;
+	// offline members keep the last known value (#984). The peer object
+	// carries no protocol version, so vProto stays detail-sourced.
+	if (
+		typeof peers.versionMajor === "number" &&
+		peers.versionMajor !== -1 &&
+		(peers.versionMajor !== db.vMajor ||
+			peers.versionMinor !== db.vMinor ||
+			peers.versionRev !== db.vRev)
+	) {
+		data.vMajor = peers.versionMajor;
+		data.vMinor = peers.versionMinor;
+		data.vRev = peers.versionRev;
+	}
+	return data;
 };
 
 /**
