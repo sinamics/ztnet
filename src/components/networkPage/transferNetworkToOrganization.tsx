@@ -75,16 +75,6 @@ export const TransferNetworkToOrganization = ({
 						}));
 					}}
 				/>
-				{/* <select
-					onChange={dropdownHandler}
-					className=" select select-bordered w-full select-md"
-				>
-					{data?.map((org) => (
-						<option key={org.id} value={org.id}>
-							{org.orgName} - {org.id}
-						</option>
-					))}
-				</select> */}
 			</div>
 			{action.moveNetwork ? (
 				<form className="space-y-5">

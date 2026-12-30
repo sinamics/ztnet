@@ -26,7 +26,6 @@ const PrivatePublicCard: React.FC<CardProps> = ({
 				<div className="flex items-center justify-between">
 					<span>{title}</span>
 					<span className={`${faded ? "hidden" : "block"}`}>
-						{/* <CheckCircleOutlineIcon className={`text-${color}-500`} /> */}
 						<svg
 							xmlns="http://www.w3.org/2000/svg"
 							fill="none"

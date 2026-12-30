@@ -40,9 +40,6 @@ const HeadSection = ({ title }: { title: string }) => (
 const NetworkPage = ({ orgIds }) => {
 	const t = useTranslations();
 	const networkNameRef = useRef<HTMLDivElement>(null);
-	// const [state, setState] = useState({
-	//   viewZombieTable: false,
-	// });
 	const callModal = useModalStore((state) => state.callModal);
 	const { query, push: router } = useRouter();
 
@@ -295,31 +292,6 @@ const NetworkPage = ({ orgIds }) => {
 					<AddMemberById central />
 				</div>
 			</div>
-			{/* <div className="mx-auto w-full px-4 py-4 text-sm sm:px-10 md:text-base">
-        <div className="mb-4 md:mb-0">
-          {networkById?.zombieMembers?.length > 0 ? (
-            <>
-              <button
-                onClick={() =>
-                  setState({
-                    ...state,
-                    viewZombieTable: !state.viewZombieTable,
-                  })
-                }
-                className="btn btn-wide"
-              >
-                View stashed members ({networkById?.zombieMembers?.length})
-              </button>
-
-              {state.viewZombieTable ? (
-                <div className="membersTable-wrapper text-center">
-                  <DeletedNetworkMembersTable nwid={network.id} />
-                </div>
-              ) : null}
-            </>
-          ) : null}
-        </div>
-      </div> */}
 
 			<div className="mx-auto flex px-4 py-4 text-sm sm:px-10 md:text-base">
 				<CentralFlowRules />

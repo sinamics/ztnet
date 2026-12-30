@@ -42,7 +42,6 @@ export const Ipv6assignment = ({ central = false, organizationId }: IProp) => {
 			});
 			handleApiSuccess({
 				actions: [refecthNetworkById],
-				// toastMessage: t("networkIpAssignments.ipv6.rfc4193Updated"),
 			})();
 		},
 	});

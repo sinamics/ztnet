@@ -176,7 +176,6 @@ export const authRouter = createTRPCRouter({
 			if (!z.string().nonempty().parse(email)) return new Error("Email not supported!");
 
 			// Fecth from database
-			// const user = await client.query(`SELECT * FROM users WHERE email = $1 FETCH FIRST ROW ONLY`, [email]);
 			const registerUser = await ctx.prisma.user.findFirst({
 				where: {
 					email,
@@ -185,13 +184,9 @@ export const authRouter = createTRPCRouter({
 
 			// validate
 			if (registerUser) {
-				// eslint-disable-next-line no-throw-literal
-				// throw new AuthenticationError(`email "${email}" already taken`);
 				throw new TRPCError({
 					code: "NOT_FOUND",
 					message: `email "${email}" already taken`,
-					// optional: pass the original error to retain stack trace
-					// cause: theError,
 				});
 			}
 
@@ -201,15 +196,12 @@ export const authRouter = createTRPCRouter({
 					throw new TRPCError({
 						code: "BAD_REQUEST",
 						message: "Password does not meet the requirements!",
-						// optional: pass the original error to retain stack trace
-						// cause: theError,
 					});
 			}
 
 			const hash = bcrypt.hashSync(password, 10);
 
 			// TODO send validation link to user by mail
-			// sendMailValidationLink(i);
 
 			// Check the total number of users in the database
 			const userCount = await ctx.prisma.user.count();
@@ -543,8 +535,6 @@ export const authRouter = createTRPCRouter({
 					throw new TRPCError({
 						code: "BAD_REQUEST",
 						message: "Password does not meet the requirements!",
-						// optional: pass the original error to retain stack trace
-						// cause: theError,
 					});
 
 				// check if old password is correct
@@ -555,8 +545,6 @@ export const authRouter = createTRPCRouter({
 					throw new TRPCError({
 						code: "BAD_REQUEST",
 						message: "Passwords do not match!",
-						// optional: pass the original error to retain stack trace
-						// cause: theError,
 					});
 				}
 
