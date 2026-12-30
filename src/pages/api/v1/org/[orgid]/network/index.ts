@@ -2,6 +2,7 @@ import { Role } from "@prisma/client";
 import type { NextApiRequest, NextApiResponse } from "next";
 import { appRouter } from "~/server/api/root";
 import { SecuredOrganizationApiRoute } from "~/utils/apiRouteAuth";
+import { controllerNetworkIds } from "~/server/api/services/networkService";
 import { handleApiErrors } from "~/utils/errors";
 import rateLimit, { RATE_LIMIT_CONFIG } from "~/utils/rateLimit";
 import * as ztController from "~/utils/ztApi";
@@ -77,9 +78,15 @@ export const GET_orgUserNetworks = SecuredOrganizationApiRoute(
 			const organization = await caller.org
 				.getOrgById({ organizationId: orgId })
 				.then(async (org) => {
+					if (org.networks.length === 0) return [];
+
+					// One network that is gone from the controller must not fail the whole list
+					const onController = await controllerNetworkIds(ctx);
+					const networks = org.networks.filter(({ nwid }) => onController.has(nwid));
+
 					// Fetch all network descriptions in a single query
 					const networkDescriptions = await prisma.network.findMany({
-						where: { nwid: { in: org.networks.map((n) => n.nwid) } },
+						where: { nwid: { in: networks.map((n) => n.nwid) } },
 						select: { nwid: true, description: true },
 					});
 
@@ -91,7 +98,7 @@ export const GET_orgUserNetworks = SecuredOrganizationApiRoute(
 					// Use Promise.all to wait for all network detail fetches to complete
 					// PERFORMANCE: Use lightweight version to avoid N+1 HTTP calls for member details
 					const networksDetails = await Promise.all(
-						org.networks.map(async (network) => {
+						networks.map(async (network) => {
 							const controller = await ztController.local_network_and_membercount(
 								//@ts-expect-error ctx is mocked
 								ctx,

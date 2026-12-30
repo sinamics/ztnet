@@ -27,6 +27,7 @@ paths:
       summary: Returns a list of Networks you have access to
       description: |
         Returns an array of Networks you have access to.
+        Networks that no longer exist on the ZeroTier controller are left out.
       operationId: getUserNetworks
       responses:
         200:

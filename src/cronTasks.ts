@@ -3,6 +3,7 @@ import { prisma } from "./server/db";
 import * as ztController from "~/utils/ztApi";
 
 import { reconcileNetworkMembers } from "./server/api/services/memberService";
+import { controllerNetworkIds } from "./server/api/services/networkService";
 import {
 	MEMBER_STATUS_LOG_IDLE_POLL_SECONDS,
 	pruneMemberStatusEvents,
@@ -169,7 +170,7 @@ export const CheckExpiredUsers = async () => {
  * Reconciles the networks of every user that has been inactive for five
  * minutes. Viewed networks are synced by the SyncManager, so this is only the
  * backstop that keeps idle networks converged with the controller.
- * Returns the ids of the networks that were reconciled.
+ * Returns the ids of the networks it went through.
  */
 export const reconcileInactiveUsersNetworks = async (): Promise<string[]> => {
 	// fetch all users
@@ -245,11 +246,17 @@ export const reconcileInactiveUsersNetworks = async (): Promise<string[]> => {
 				// self-healing). Replaces the old per-member N+1 fetch + write storm,
 				// and serves as the periodic backstop that keeps idle networks' caches
 				// converged with the controller.
-				await reconcileNetworkMembers(
-					// @ts-expect-error fake context for the cron
-					context,
-					network.nwid,
-				);
+				try {
+					await reconcileNetworkMembers(
+						// @ts-expect-error fake context for the cron
+						context,
+						network.nwid,
+					);
+				} catch (error) {
+					// A network that is gone from the controller cannot be reconciled,
+					// the ones after it still need the backstop.
+					if ((await controllerNetworkIds(context)).has(network.nwid)) throw error;
+				}
 			}
 		}
 	}
