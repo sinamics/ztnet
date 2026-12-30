@@ -77,7 +77,6 @@ const Header = forwardRef<HTMLDivElement, React.HTMLProps<HTMLDivElement>>(
 						</label>
 					</div>
 					<div className="ml-auto flex">
-						{/* <a href="#" className="flex flex-row items-center"> */}
 						<div className="dropdown dropdown-end">
 							<label tabIndex={0} className="btn btn-primary btn-sm m-1">
 								{theme.toUpperCase()}
@@ -103,7 +102,6 @@ const Header = forwardRef<HTMLDivElement, React.HTMLProps<HTMLDivElement>>(
 								{me?.role}
 							</span>
 						</span>
-						{/* </a> */}
 					</div>
 				</div>
 			</header>

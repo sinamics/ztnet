@@ -137,7 +137,6 @@ const RootForm: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 
 	const { mutate: makeWorld } = api.admin.makeWorld.useMutation({
 		onSuccess: () => {
-			// refetchOptions();
 			callModal({
 				title: <p>{t("controller.generatePlanet.modal.noteTitle")}</p>,
 				rootStyle: "text-left border border-yellow-300/30",
