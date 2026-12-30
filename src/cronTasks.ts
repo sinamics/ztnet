@@ -3,6 +3,7 @@ import { prisma } from "./server/db";
 import * as ztController from "~/utils/ztApi";
 
 import { reconcileNetworkMembers } from "./server/api/services/memberService";
+import { controllerNetworkIds } from "./server/api/services/networkService";
 import {
 	MEMBER_STATUS_LOG_IDLE_POLL_SECONDS,
 	pruneMemberStatusEvents,
@@ -200,6 +201,14 @@ export const reconcileInactiveUsersNetworks = async (): Promise<string[]> => {
 		return !user?.lastseen || new Date(user.lastseen) < fiveMinutesAgo;
 	});
 
+	if (inactiveUsers.length === 0) return [];
+
+	// A network that is gone from the controller cannot be reconciled. Asking for
+	// it would end the run and leave the networks after it without the backstop.
+	const onController = await controllerNetworkIds({
+		session: { user: { id: inactiveUsers[0].id } },
+	});
+
 	// keep track of processed networks
 	const processedNetworks = new Set<string>();
 
@@ -231,7 +240,7 @@ export const reconcileInactiveUsersNetworks = async (): Promise<string[]> => {
 
 		// fetch all members for each network
 		for (const network of allNetworks) {
-			if (network && !processedNetworks.has(network.nwid)) {
+			if (onController.has(network.nwid) && !processedNetworks.has(network.nwid)) {
 				processedNetworks.add(network.nwid);
 				const context: FakeContext = {
 					session: {

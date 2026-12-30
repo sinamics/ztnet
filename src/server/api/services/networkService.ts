@@ -144,12 +144,18 @@ export const checkCentralNetwork = async (
 };
 
 /**
- * True when the local controller answers and does not have the network. The list
- * is asked instead of trusting a 404, which a wrong controller URL also gives.
+ * The ids of all networks the local controller has. ZTNET can still know a
+ * network that is gone there, and asking for it fails. This list tells the two
+ * apart, a 404 does not: a wrong controller URL gives that as well.
  */
-const isGoneFromController = async (ctx: UserContext, nwid: string) => {
-	const networks = (await ztController.get_controller_networks(ctx)) as string[];
-	return Array.isArray(networks) && !networks.includes(nwid);
+export const controllerNetworkIds = async (ctx: {
+	session: { user: { id: string } };
+}): Promise<Set<string>> => {
+	const networks = await ztController.get_controller_networks(ctx as UserContext);
+	if (!Array.isArray(networks)) {
+		throw new Error("The controller did not return a list of networks");
+	}
+	return new Set(networks as string[]);
 };
 
 /**
@@ -167,7 +173,7 @@ export const removeNetworkFromController = async (
 		members = await ztController.network_members(ctx, nwid, central);
 	} catch (error) {
 		const notFound = error instanceof APIError && error.status === 404;
-		if (!central && notFound && (await isGoneFromController(ctx, nwid))) return;
+		if (!central && notFound && !(await controllerNetworkIds(ctx)).has(nwid)) return;
 		throw error;
 	}
 	// Central returns a list of members, the local controller an object keyed by id

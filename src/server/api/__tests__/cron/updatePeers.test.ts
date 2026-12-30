@@ -1,6 +1,6 @@
 // NOTE: use the global `jest` (not @jest/globals) so ts-jest hoists `jest.mock`
 // above the imports.
-jest.mock("~/utils/ztApi", () => ({}));
+jest.mock("~/utils/ztApi", () => ({ get_controller_networks: jest.fn() }));
 jest.mock("~/server/api/services/memberService", () => ({
 	reconcileNetworkMembers: jest.fn().mockResolvedValue([]),
 }));
@@ -11,6 +11,7 @@ jest.mock("~/server/api/services/memberStatusLogService", () => ({
 
 import { prisma } from "~/server/db";
 import { reconcileNetworkMembers } from "~/server/api/services/memberService";
+import * as ztController from "~/utils/ztApi";
 import { memberStatusSampler, reconcileInactiveUsersNetworks } from "~/cronTasks";
 import {
 	runMemberStatusSampler,
@@ -34,6 +35,7 @@ const user = (
 // biome-ignore lint/suspicious/noExplicitAny: the cron uses the prisma singleton; reassign its methods
 const db = prisma as any;
 const reconcileMock = reconcileNetworkMembers as jest.Mock;
+const controllerList = ztController.get_controller_networks as jest.Mock;
 
 const mockNetworksByAuthor = (byAuthor: Record<string, string[]>) => {
 	db.network.findMany = jest.fn(({ where }) =>
@@ -42,6 +44,29 @@ const mockNetworksByAuthor = (byAuthor: Record<string, string[]>) => {
 };
 
 describe("reconcileInactiveUsersNetworks", () => {
+	beforeEach(() => {
+		controllerList.mockResolvedValue(["nw1", "nw-a", "nw-b", "org-nw"]);
+	});
+
+	test("a network that is gone from the controller does not stop the ones after it", async () => {
+		db.user.findMany = jest.fn().mockResolvedValue([user("a"), user("b")]);
+		mockNetworksByAuthor({ a: ["gone", "nw-a"], b: ["nw-b"] });
+
+		expect(await reconcileInactiveUsersNetworks()).toEqual(["nw-a", "nw-b"]);
+		expect(reconcileMock.mock.calls.map(([, nwid]) => nwid)).toEqual(["nw-a", "nw-b"]);
+		// one request, however many users and networks there are
+		expect(controllerList).toHaveBeenCalledTimes(1);
+	});
+
+	test("reconciles nothing when the controller does not answer", async () => {
+		controllerList.mockRejectedValue(new Error("connect ECONNREFUSED"));
+		db.user.findMany = jest.fn().mockResolvedValue([user("a")]);
+		mockNetworksByAuthor({ a: ["nw-a"] });
+
+		await expect(reconcileInactiveUsersNetworks()).rejects.toThrow("ECONNREFUSED");
+		expect(reconcileMock).not.toHaveBeenCalled();
+	});
+
 	test("an inactive user without networks does not stop the users after them", async () => {
 		db.user.findMany = jest
 			.fn()
