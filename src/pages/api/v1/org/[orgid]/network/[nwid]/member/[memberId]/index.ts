@@ -239,7 +239,8 @@ export const POST_orgUpdateNetworkMember = SecuredOrganizationApiRoute(
 				// Member doesn't exist in DB, create it — seed the cached config fields
 				// (authorized/ipAssignments/flags) from the request so the DB-first list
 				// is correct immediately, not only after the next reconcile.
-				// A sync may have added it since the controller knows it.
+				// A sync may have added it since the controller knows it. With `nwid` instead
+				// of a nested `connect` this is one statement, so the two can't collide.
 				await ctx.prisma.network_members.upsert({
 					where: { id_nwid: { id: memberId, nwid: networkId } },
 					update: databasePayload,
@@ -253,7 +254,7 @@ export const POST_orgUpdateNetworkMember = SecuredOrganizationApiRoute(
 						ipAssignments: databasePayload.ipAssignments,
 						noAutoAssignIps: databasePayload.noAutoAssignIps,
 						activeBridge: databasePayload.activeBridge,
-						nwid_ref: { connect: { nwid: networkId } },
+						nwid: networkId,
 					},
 				});
 			}

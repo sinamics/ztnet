@@ -92,6 +92,25 @@ describe("REST member changes", () => {
 		},
 	);
 
+	test.each([
+		["personal network", apiMemberHandler, null],
+		["organization network", apiOrgMemberHandler, "org-1"],
+	])("%s: stores a change after the controller took it", async (_, handler, org) => {
+		const db = setupDatabase(org, [{ id }]);
+
+		const { status } = await send(handler, "POST", { authorized: true, name: "printer" });
+
+		expect(status).toBe(200);
+		expect(db.network.update).toHaveBeenCalledTimes(1);
+		expect(db.network.update.mock.calls[0][0].data.networkMembers.update.data).toEqual({
+			authorized: true,
+			name: "printer",
+		});
+		expect(zt.member_update.mock.invocationCallOrder[0]).toBeLessThan(
+			db.network.update.mock.invocationCallOrder[0],
+		);
+	});
+
 	test("organization network: adds a new member after the controller took it", async () => {
 		const db = setupDatabase("org-1", []);
 
@@ -104,8 +123,11 @@ describe("REST member changes", () => {
 		expect(db.network_members.upsert).toHaveBeenCalledWith({
 			where: { id_nwid: { id, nwid } },
 			update: { authorized: true, name: "printer" },
-			create: expect.objectContaining({ id, authorized: true, name: "printer" }),
+			create: expect.objectContaining({ id, nwid, authorized: true, name: "printer" }),
 		});
+		expect(zt.member_update.mock.invocationCallOrder[0]).toBeLessThan(
+			db.network_members.upsert.mock.invocationCallOrder[0],
+		);
 	});
 
 	test("organization network: GET returns the name set in ZTNET", async () => {
